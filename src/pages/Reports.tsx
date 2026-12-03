@@ -453,19 +453,17 @@ export default function Reports() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-[#FFB800]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#FFB800]">Pusat Laporan</span> & Rekapitulasi Dokumen
+              <span className="text-[#E5E7EB]">Pusat Laporan</span> & Rekapitulasi Dokumen
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Rekapitulasi sirkulasi peminjaman, agenda pemeliharaan rutin, buku inventaris induk, dan Kartu Inventaris Ruangan (KIR).
@@ -476,14 +474,14 @@ export default function Reports() {
             <Button 
               onClick={handleExportCurrentTabExcel} 
               variant="outline"
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
               title="Download lembar kerja format Microsoft Excel (.xlsx)"
             >
               <FileSpreadsheet className="w-4 h-4 mr-1.5 text-emerald-300" /> Ekspor Excel (.xlsx)
             </Button>
             <Button 
               onClick={handleExportCurrentTabPdf} 
-              className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-extrabold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-extrabold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
               title="Download langsung berkas PDF laporan resmi"
             >
               <Download className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Ekspor PDF
@@ -491,7 +489,7 @@ export default function Reports() {
             <Button 
               onClick={handlePrint} 
               variant="outline"
-              className="bg-[#064237]/40 hover:bg-[#085244] text-emerald-200 border-[#0F5C4E]/60 text-xs px-2.5 h-9"
+              className="bg-[#3B4148]/40 hover:bg-[#474E56] text-emerald-200 border-[#525A63]/60 text-xs px-2.5 h-9"
               title="Buka dialog cetak browser"
             >
               <Printer className="w-3.5 h-3.5 mr-1 text-emerald-300" /> Print
@@ -501,48 +499,48 @@ export default function Reports() {
       </div>
 
       {/* Tabs with Theme Accents */}
-      <div className="inline-flex flex-wrap items-center p-1.5 bg-[#032C24]/10 dark:bg-[#032C24]/60 border border-[#095445]/30 rounded-2xl print:hidden gap-1">
+      <div className="inline-flex flex-wrap items-center p-1.5 bg-[#2B3035]/10 dark:bg-[#2B3035]/60 border border-[#4A5159]/30 rounded-2xl print:hidden gap-1">
         <button 
           onClick={() => setActiveTab('peminjaman')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'peminjaman' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'peminjaman' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <CalendarClock className={`w-4 h-4 mr-2 ${activeTab === 'peminjaman' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> Laporan Peminjaman
+          <CalendarClock className={`w-4 h-4 mr-2 ${activeTab === 'peminjaman' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> Laporan Peminjaman
         </button>
         <button 
           onClick={() => setActiveTab('pemeliharaan')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'pemeliharaan' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'pemeliharaan' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <Wrench className={`w-4 h-4 mr-2 ${activeTab === 'pemeliharaan' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> Jadwal Pemeliharaan
+          <Wrench className={`w-4 h-4 mr-2 ${activeTab === 'pemeliharaan' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> Jadwal Pemeliharaan
         </button>
         <button 
           onClick={() => setActiveTab('inventaris')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'inventaris' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'inventaris' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <Boxes className={`w-4 h-4 mr-2 ${activeTab === 'inventaris' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> Inventaris
+          <Boxes className={`w-4 h-4 mr-2 ${activeTab === 'inventaris' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> Inventaris
         </button>
         <button 
           onClick={() => setActiveTab('kir')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'kir' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'kir' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <DoorOpen className={`w-4 h-4 mr-2 ${activeTab === 'kir' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> KIR Ruangan
+          <DoorOpen className={`w-4 h-4 mr-2 ${activeTab === 'kir' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> KIR Ruangan
         </button>
         <button 
           onClick={() => setActiveTab('perpustakaan')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'perpustakaan' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'perpustakaan' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <BookOpen className={`w-4 h-4 mr-2 ${activeTab === 'perpustakaan' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> Perpustakaan
+          <BookOpen className={`w-4 h-4 mr-2 ${activeTab === 'perpustakaan' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> Perpustakaan
         </button>
         <button 
           onClick={() => setActiveTab('bhp')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'bhp' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'bhp' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <ClipboardList className={`w-4 h-4 mr-2 ${activeTab === 'bhp' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> Barang Habis Pakai (BHP)
+          <ClipboardList className={`w-4 h-4 mr-2 ${activeTab === 'bhp' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> Barang Habis Pakai (BHP)
         </button>
         <button 
           onClick={() => setActiveTab('stock-opname')}
-          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'stock-opname' ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
+          className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${activeTab === 'stock-opname' ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md shadow-amber-950/20' : 'text-slate-700 dark:text-emerald-100/80 hover:text-slate-950 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'}`}
         >
-          <ClipboardCheck className={`w-4 h-4 mr-2 ${activeTab === 'stock-opname' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#FFB800]'}`} /> Stok Opname
+          <ClipboardCheck className={`w-4 h-4 mr-2 ${activeTab === 'stock-opname' ? 'text-slate-950' : 'text-emerald-600 dark:text-[#E5E7EB]'}`} /> Stok Opname
         </button>
       </div>
       
@@ -582,10 +580,10 @@ export default function Reports() {
                 </Button>
                 <Button 
                   onClick={handleExportLoansPdf} 
-                  className="bg-[#032C24] hover:bg-[#064237] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
+                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
                   title="Unduh langsung berkas PDF Laporan Peminjaman"
                 >
-                  <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Ekspor PDF Peminjaman
+                  <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Peminjaman
                 </Button>
               </div>
             </div>
@@ -677,10 +675,10 @@ export default function Reports() {
                 </Button>
                 <Button 
                   onClick={handleExportMaintenancePdf} 
-                  className="bg-[#032C24] hover:bg-[#064237] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
+                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
                   title="Unduh langsung berkas PDF Jadwal Servis & Pemeliharaan"
                 >
-                  <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Ekspor PDF Jadwal Servis
+                  <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Jadwal Servis
                 </Button>
               </div>
             </div>
@@ -771,10 +769,10 @@ export default function Reports() {
                 </Button>
                 <Button 
                   onClick={handleExportAssetsPdf} 
-                  className="bg-[#032C24] hover:bg-[#064237] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
+                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
                   title="Unduh langsung berkas PDF Buku Induk Inventaris"
                 >
-                  <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Ekspor PDF Inventaris
+                  <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Inventaris
                 </Button>
               </div>
             </div>
@@ -836,7 +834,7 @@ export default function Reports() {
           <div className="space-y-6">
             <div className="p-6 rounded-2xl border border-emerald-100 bg-white dark:bg-slate-950 dark:border-slate-800 shadow-sm max-w-xl print:border-none print:shadow-none">
               <div className="flex items-center gap-3 mb-4">
-                <DoorOpen className="w-5 h-5 text-[#047857]" />
+                <DoorOpen className="w-5 h-5 text-[#374151]" />
                 <h3 className="text-lg font-bold text-slate-800 dark:text-white">Kartu Inventaris Ruangan (KIR)</h3>
               </div>
               <p className="text-sm text-slate-500 mb-6 print:hidden">Pilih ruangan lalu ekspor ke Excel atau cetak lembar KIR resmi.</p>
@@ -997,10 +995,10 @@ export default function Reports() {
                 </Button>
                 <Button 
                   onClick={handleExportBooksPdf} 
-                  className="bg-[#032C24] hover:bg-[#064237] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
+                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
                   title="Unduh langsung berkas PDF Buku Induk Perpustakaan"
                 >
-                  <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Ekspor PDF Perpustakaan
+                  <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Perpustakaan
                 </Button>
               </div>
             </div>
@@ -1140,10 +1138,10 @@ export default function Reports() {
                 </Button>
                 <Button 
                   onClick={handleExportBhpPdf} 
-                  className="bg-[#032C24] hover:bg-[#064237] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
+                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-xs transition-all hover:scale-[1.01]"
                   title="Unduh langsung berkas PDF Rekapitulasi Stok BHP"
                 >
-                  <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Ekspor PDF Rekap BHP
+                  <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Rekap BHP
                 </Button>
               </div>
             </div>
@@ -1353,7 +1351,7 @@ export default function Reports() {
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                   <h3 className="font-bold text-slate-800 dark:text-white text-base flex items-center gap-2">
-                    <ClipboardCheck className="w-5 h-5 text-emerald-600 dark:text-[#FFB800]" />
+                    <ClipboardCheck className="w-5 h-5 text-emerald-600 dark:text-[#E5E7EB]" />
                     Pilih Sesi Audit Stok Opname
                   </h3>
                   <p className="text-xs text-slate-500">Pilih sesi opname fisik untuk melihat berita acara, rincian temuan selisih, dan mengunduh berkas PDF/Excel.</p>
@@ -1362,7 +1360,7 @@ export default function Reports() {
                   <select 
                     value={selectedStockOpnameId} 
                     onChange={e => setSelectedStockOpnameId(e.target.value)}
-                    className="w-full h-10 px-3 py-1.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium focus:outline-hidden focus:ring-2 focus:ring-[#032C24]"
+                    className="w-full h-10 px-3 py-1.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium focus:outline-hidden focus:ring-2 focus:ring-[#2B3035]"
                   >
                     {stockOpnames.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1420,9 +1418,9 @@ export default function Reports() {
                       </Button>
                       <Button 
                         onClick={handleExportStockOpnamePdf} 
-                        className="bg-[#032C24] hover:bg-[#064237] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-sm"
+                        className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-sm h-10 px-4 rounded-xl shadow-sm"
                       >
-                        <Download className="w-4 h-4 mr-1.5 text-[#FFB800]" /> Unduh Berita Acara PDF
+                        <Download className="w-4 h-4 mr-1.5 text-[#E5E7EB]" /> Unduh Berita Acara PDF
                       </Button>
                     </div>
                   </div>

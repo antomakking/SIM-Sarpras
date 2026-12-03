@@ -119,19 +119,17 @@ export default function UserManagement() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-[#FFB800]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#FFB800]">Kelola Pengguna</span> & Akun Login
+              <span className="text-[#E5E7EB]">Kelola Pengguna</span> & Akun Login
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Manajemen kredensial login (email & kata sandi), penetapan hak akses (Admin, Sarpras, Guru, Siswa), dan status keaktifan akun.
@@ -141,7 +139,7 @@ export default function UserManagement() {
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
             <Button 
               onClick={() => { setEditingId(null); setFormError(null); setNewUser(defaultUser); setShowFormPassword(false); setShowAddForm(true); }} 
-              className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Pengguna
             </Button>
@@ -150,8 +148,8 @@ export default function UserManagement() {
       </div>
 
       {/* Info Banner */}
-      <div className="bg-emerald-50/80 dark:bg-[#032C24]/40 border border-emerald-200/80 dark:border-[#095445] p-4 rounded-2xl flex items-center gap-3 text-sm text-emerald-950 dark:text-emerald-100 shadow-xs">
-        <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-[#064237] flex items-center justify-center shrink-0 text-emerald-800 dark:text-[#FFB800]">
+      <div className="bg-emerald-50/80 dark:bg-[#2B3035]/40 border border-emerald-200/80 dark:border-[#4A5159] p-4 rounded-2xl flex items-center gap-3 text-sm text-emerald-950 dark:text-emerald-100 shadow-xs">
+        <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-[#3B4148] flex items-center justify-center shrink-0 text-emerald-800 dark:text-[#E5E7EB]">
           <KeyRound className="w-4 h-4" />
         </div>
         <p className="text-xs sm:text-sm">
@@ -251,7 +249,7 @@ export default function UserManagement() {
                         ) : user.defaultPassword ? (
                           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200 font-semibold"><Lock className="w-3.5 h-3.5" /> Bawaan / belum diganti</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 font-semibold"><Lock className="w-3.5 h-3.5" /> Sudah diatur pemilik</span>
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200 font-semibold"><Lock className="w-3.5 h-3.5" /> Sudah diatur pemilik</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -263,7 +261,7 @@ export default function UserManagement() {
                       <TableCell>
                         <Badge 
                           className={`font-medium px-2.5 py-0.5 rounded-full border-none shadow-none text-xs
-                            ${user.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-400'}
+                            ${user.status === 'Aktif' ? 'bg-green-100 text-green-700 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-400'}
                           `}
                         >
                           {user.status}
@@ -296,7 +294,7 @@ export default function UserManagement() {
               <X className="h-5 w-5" />
             </Button>
             <h3 className="text-xl font-bold mb-6 text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-4 flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-[#FFB800]" />
+              <KeyRound className="w-5 h-5 text-[#E5E7EB]" />
               {editingId ? 'Edit Akun Pengguna & Password' : 'Tambah Akun Pengguna Baru'}
             </h3>
             
@@ -385,7 +383,7 @@ export default function UserManagement() {
               
               <div className="flex justify-end gap-3 pt-6 border-t border-slate-100 dark:border-slate-800 mt-6">
                 <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setEditingId(null); setNewUser(defaultUser); }}>Batal</Button>
-                <Button type="submit" disabled={saving} className="bg-[#047857] hover:bg-[#065f46] text-white">
+                <Button type="submit" disabled={saving} className="bg-[#374151] hover:bg-[#1F2937] text-white">
                   <Save className="w-4 h-4 mr-2" /> {saving ? 'Menyimpan…' : 'Simpan Data Pengguna'}
                 </Button>
               </div>

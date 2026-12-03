@@ -341,22 +341,22 @@ export default function AssetHistoryModal({
       <div className="relative w-full max-w-5xl bg-white dark:bg-slate-950 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto flex flex-col max-h-[92vh]">
         
         {/* Header Section */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#032C24] via-[#02241D] to-[#011813] text-white p-5 sm:p-6 shrink-0 border-b border-[#095445]/50">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#2B3035] via-[#25292E] to-[#1F2327] text-white p-5 sm:p-6 shrink-0 border-b border-[#4A5159]/50">
           <div className="absolute -right-12 -top-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -left-12 -bottom-12 w-64 h-64 bg-[#FFB800]/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -left-12 -bottom-12 w-64 h-64 bg-[#E5E7EB]/10 rounded-full blur-2xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim
+                <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
                 </span>
                 <span className="font-mono text-[11px] font-semibold bg-white/10 text-emerald-200 px-2.5 py-0.5 rounded-full border border-white/10">
                   {asset.assetCode}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
-                <History className="w-6 h-6 text-[#FFB800]" />
+                <History className="w-6 h-6 text-[#E5E7EB]" />
                 <span>Riwayat & Rekam Jejak Siklus Hidup Aset</span>
               </h2>
               <p className="text-xs sm:text-sm text-emerald-100/80">
@@ -369,16 +369,16 @@ export default function AssetHistoryModal({
                 onClick={handleDownloadPdf}
                 size="sm"
                 variant="outline"
-                className="bg-[#064237]/90 hover:bg-[#085244] text-white border-[#0F5C4E] text-xs font-semibold shadow-xs"
+                className="bg-[#3B4148]/90 hover:bg-[#474E56] text-white border-[#525A63] text-xs font-semibold shadow-xs"
                 title="Cetak Kartu Riwayat PDF resmi sekolah"
               >
-                <Printer className="w-3.5 h-3.5 mr-1.5 text-[#FFB800]" /> Cetak PDF
+                <Printer className="w-3.5 h-3.5 mr-1.5 text-[#E5E7EB]" /> Cetak PDF
               </Button>
               <Button
                 onClick={handleDownloadExcel}
                 size="sm"
                 variant="outline"
-                className="bg-[#064237]/90 hover:bg-[#085244] text-white border-[#0F5C4E] text-xs font-semibold shadow-xs"
+                className="bg-[#3B4148]/90 hover:bg-[#474E56] text-white border-[#525A63] text-xs font-semibold shadow-xs"
                 title="Ekspor seluruh kronologi ke Excel"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-emerald-400" /> Excel

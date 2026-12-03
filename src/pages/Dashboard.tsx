@@ -140,7 +140,7 @@ export default function Dashboard() {
       desc: 'Alokasi Prestasi & Kinerja Kemendikbudristek'
     },
     'Operasional Sekolah': { 
-      hex: '#059669', 
+      hex: '#4B5563', 
       bg: 'bg-emerald-50 dark:bg-emerald-950/50', 
       text: 'text-emerald-700 dark:text-emerald-300', 
       border: 'border-emerald-200 dark:border-emerald-800',
@@ -278,20 +278,18 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Header section with HSI / Mahazi Inspired Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
         {/* Subtle Ambient Radial Glow */}
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-[#FFB800]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#FFB800]">Ringkasan Inventaris</span> & Sarpras Terpadu.
+              <span className="text-[#E5E7EB]">Ringkasan Inventaris</span> & Sarpras Terpadu.
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Sistem informasi monitoring sarana prasarana sekolah secara komprehensif, akurat, dan transparan sesuai standar mutu kelembagaan.
@@ -302,20 +300,20 @@ export default function Dashboard() {
             <Button 
               variant="outline" 
               onClick={() => navigate('/stock-opname')} 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <ClipboardCheck className="w-4 h-4 mr-2 text-[#FFB800]" /> Stok Opname
+              <ClipboardCheck className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Stok Opname
             </Button>
             <Button 
               variant="outline" 
               onClick={() => navigate('/inventory')} 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Layers className="w-4 h-4 mr-2 text-[#FFB800]" /> Kelola Daftar Aset
+              <Layers className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Kelola Daftar Aset
             </Button>
             <Button 
               onClick={() => navigate('/scanner')} 
-              className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <QrCode className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Pindai QR / Barcode
             </Button>
@@ -806,7 +804,7 @@ export default function Dashboard() {
             </div>
 
             <div className="flex items-center gap-2 text-slate-400 text-xs mt-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" />
               <span>Arahkan kursor ke cincin grafik untuk melihat rincian</span>
             </div>
           </div>
@@ -864,7 +862,7 @@ export default function Dashboard() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                <BookOpen className="w-3 h-3 text-[#FFB800]" /> Literasi & Sumber Belajar
+                <BookOpen className="w-3 h-3 text-[#E5E7EB]" /> Literasi & Sumber Belajar
               </span>
               <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                 Kurikulum Merdeka Vokasi
@@ -886,7 +884,7 @@ export default function Dashboard() {
               onClick={() => navigate('/books')}
               className="text-xs h-9 gap-1.5 border-emerald-200 text-emerald-800 dark:border-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-bold"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#FFB800]" /> Buka Modul Perpustakaan &rarr;
+              <BookOpen className="w-3.5 h-3.5 text-[#E5E7EB]" /> Buka Modul Perpustakaan &rarr;
             </Button>
           </div>
         </div>
@@ -1007,8 +1005,8 @@ export default function Dashboard() {
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94A3B8' }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8' }} />
                   <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="peminjaman" fill="#10B981" radius={[4, 4, 0, 0]} name="Peminjaman" barSize={32} />
-                  <Bar dataKey="pengembalian" fill="#34D399" radius={[4, 4, 0, 0]} name="Pengembalian" barSize={32} />
+                  <Bar dataKey="peminjaman" fill="#4B5563" radius={[4, 4, 0, 0]} name="Peminjaman" barSize={32} />
+                  <Bar dataKey="pengembalian" fill="#9CA3AF" radius={[4, 4, 0, 0]} name="Pengembalian" barSize={32} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -1016,9 +1014,9 @@ export default function Dashboard() {
         </Card>
 
         {/* Quick Action Box */}
-        <div className="bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] rounded-2xl shadow-lg p-6 text-white flex flex-col justify-between border border-[#095445]/50">
+        <div className="bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] rounded-2xl shadow-lg p-6 text-white flex flex-col justify-between border border-[#4A5159]/50">
           <div>
-            <h4 className="font-bold mb-1 text-[#FFB800] flex items-center gap-2">
+            <h4 className="font-bold mb-1 text-[#E5E7EB] flex items-center gap-2">
               <span>⚡</span> Menu Cepat Sarpras
             </h4>
             <p className="text-xs text-emerald-100/70 mb-5">Pintasan operasional tata usaha dan petugas inventaris</p>
@@ -1026,7 +1024,7 @@ export default function Dashboard() {
             <div className="space-y-2.5">
               <button 
                 onClick={() => navigate('/inventory')} 
-                className="w-full bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] py-3 px-4 rounded-xl font-bold text-sm text-slate-950 flex items-center justify-between transition-all shadow-md shadow-amber-950/20 cursor-pointer"
+                className="w-full bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] py-3 px-4 rounded-xl font-bold text-sm text-slate-950 flex items-center justify-between transition-all shadow-md shadow-amber-950/20 cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 text-slate-950">
                   <Box className="w-4 h-4 text-slate-950" /> Kelola Master Aset & Unit
@@ -1036,42 +1034,42 @@ export default function Dashboard() {
 
               <button 
                 onClick={() => navigate('/loans')} 
-                className="w-full bg-[#064237]/60 hover:bg-[#064237] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#0F5C4E]/50 cursor-pointer"
+                className="w-full bg-[#3B4148]/60 hover:bg-[#3B4148] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#525A63]/50 cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 text-emerald-100">
-                  <Clock className="w-4 h-4 text-[#FFB800]" /> Peminjaman ({pendingLoansCount} Menunggu)
+                  <Clock className="w-4 h-4 text-[#E5E7EB]" /> Peminjaman ({pendingLoansCount} Menunggu)
                 </span>
                 <ChevronRight className="w-4 h-4 text-emerald-300" />
               </button>
 
               <button 
                 onClick={() => navigate('/consumables')} 
-                className="w-full bg-[#064237]/60 hover:bg-[#064237] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#0F5C4E]/50 cursor-pointer"
+                className="w-full bg-[#3B4148]/60 hover:bg-[#3B4148] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#525A63]/50 cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 text-emerald-100">
-                  <CheckCircle2 className="w-4 h-4 text-[#FFB800]" /> Restok Barang Habis Pakai
+                  <CheckCircle2 className="w-4 h-4 text-[#E5E7EB]" /> Restok Barang Habis Pakai
                 </span>
                 <ChevronRight className="w-4 h-4 text-emerald-300" />
               </button>
 
               <button 
                 onClick={() => navigate('/facilities')} 
-                className="w-full bg-[#064237]/60 hover:bg-[#064237] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#0F5C4E]/50 cursor-pointer"
+                className="w-full bg-[#3B4148]/60 hover:bg-[#3B4148] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#525A63]/50 cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 text-emerald-100">
-                  <Building2 className="w-4 h-4 text-[#FFB800]" /> Reservasi Lab & Ruangan
+                  <Building2 className="w-4 h-4 text-[#E5E7EB]" /> Reservasi Lab & Ruangan
                 </span>
                 <ChevronRight className="w-4 h-4 text-emerald-300" />
               </button>
             </div>
           </div>
 
-          <div className="mt-6 bg-[#021C16]/90 rounded-xl p-3.5 border border-[#08483B] flex items-center justify-between">
+          <div className="mt-6 bg-[#181B1F]/90 rounded-xl p-3.5 border border-[#3B4148] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#FFB800] animate-pulse"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#E5E7EB] animate-pulse"></div>
               <span className="text-xs text-emerald-100/90 font-medium">Sistem Sarpras Online</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-[#FFB800] bg-[#032C24] px-2.5 py-0.5 rounded border border-[#095445]">
+            <span className="text-[10px] font-mono font-bold text-[#E5E7EB] bg-[#2B3035] px-2.5 py-0.5 rounded border border-[#4A5159]">
               v2.4 Ready
             </span>
           </div>
@@ -1184,7 +1182,7 @@ export default function Dashboard() {
         <Card className="p-5 border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col bg-white dark:bg-slate-900">
           <div className="flex items-center justify-between mb-4">
             <h4 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <Users className="h-4 w-4 text-[#047857]" />
+              <Users className="h-4 w-4 text-[#374151]" />
               Sedang Dipinjam
             </h4>
             <span className="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-full text-xs font-bold">

@@ -275,7 +275,7 @@ export default function Procurement() {
         title="Barang & Perencanaan Kebutuhan"
         desc="Alur: usulan kebutuhan → persetujuan Kepala Sekolah → pembelian → penerimaan barang (BAST). Barang yang diterima otomatis tercatat di Inventaris atau stok BHP."
         actions={
-          <Button onClick={openNew} className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 font-bold border-none">
+          <Button onClick={openNew} className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-bold border-none">
             <Plus className="w-4 h-4 mr-1.5" /> Buat Usulan
           </Button>
         }

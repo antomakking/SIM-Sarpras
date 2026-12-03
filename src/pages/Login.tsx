@@ -96,8 +96,8 @@ export default function Login() {
             style={{ transitionProperty: 'opacity, transform' }}
           >
             {/* Latar bawaan bila foto sekolah belum dipasang di public/cover-N.jpg */}
-            <div className={`absolute inset-0 bg-gradient-to-br ${['from-[#032C24] via-[#05493B] to-[#0B6B57]', 'from-[#02241D] via-[#064237] to-[#8A6A00]', 'from-[#011813] via-[#032C24] to-[#0E5B4C]'][index % 3]}`} />
-            <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #FFB800 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+            <div className={`absolute inset-0 bg-gradient-to-br ${['from-[#2B3035] via-[#3B4148] to-[#5B636C]', 'from-[#25292E] via-[#3B4148] to-[#4B5563]', 'from-[#1F2327] via-[#2B3035] to-[#525A63]'][index % 3]}`} />
+            <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #E5E7EB 1px, transparent 0)', backgroundSize: '28px 28px' }} />
             <img 
               src={slide.image} 
               alt={slide.title} 
@@ -316,8 +316,8 @@ export default function Login() {
               </div>
             </div>
 
-            <Button type="submit" disabled={submitting} className="w-full h-11 bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 rounded-xl text-sm font-bold tracking-wide mt-1 shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.01] active:scale-[0.99]">
-              <ShieldCheck className="w-4 h-4 mr-2 text-slate-950 font-bold" /> {submitting ? 'Memeriksa akun…' : 'Masuk ke Dashboard Sarpras'}
+            <Button type="submit" disabled={submitting} className="w-full h-11 bg-[#2B3035] hover:bg-[#1F2327] text-white rounded-xl text-sm font-bold tracking-wide mt-1 border-none transition-colors">
+              <ShieldCheck className="w-4 h-4 mr-2" /> {submitting ? 'Memeriksa akun…' : 'Masuk ke Dashboard Sarpras'}
             </Button>
           </form>
         </div>

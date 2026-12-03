@@ -608,19 +608,17 @@ export default function Inventory() {
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx, .xls, .csv" onChange={handleFileChange} />
 
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-[#FFB800]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
 
         <div className="relative z-10 space-y-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#FFB800]">Inventaris</span> & Buku Aset
+              <span className="text-[#E5E7EB]">Inventaris</span> & Buku Aset
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Data aset tetap: pemantauan kondisi fisik per unit, pencetakan stiker QR label, lokasi ruangan, dan kalkulasi penyusutan.
@@ -631,42 +629,42 @@ export default function Inventory() {
             <Button 
               onClick={() => setShowDepreciationModal(true)} 
               variant="outline" 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <TrendingDown className="w-4 h-4 mr-2 text-[#FFB800]" /> Info Penyusutan
+              <TrendingDown className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Info Penyusutan
             </Button>
             <Button 
               onClick={handleScan} 
               variant="outline" 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Scan className="w-4 h-4 mr-2 text-[#FFB800]" /> Pindai QR
+              <Scan className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Pindai QR
             </Button>
             <Button 
               onClick={handlePrint} 
               variant="outline" 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Printer className="w-4 h-4 mr-2 text-[#FFB800]" /> Cetak Label Massal
+              <Printer className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Cetak Label Massal
             </Button>
             <Button 
               onClick={() => downloadTemplate('asset')} 
               variant="outline" 
               title="Unduh templat Excel untuk impor"
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Unduh Templat
+              <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Unduh Templat
             </Button>
             <Button 
               onClick={handleImportClick} 
               variant="outline" 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Upload className="w-4 h-4 mr-2 text-[#FFB800]" /> Impor Excel
+              <Upload className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Impor Excel
             </Button>
             <Button 
               onClick={() => { setEditingId(null); setNewAsset(defaultAsset); setShowAddForm(true); }} 
-              className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Inventaris
             </Button>
@@ -2100,7 +2098,7 @@ export default function Inventory() {
               
               <div className="flex justify-end gap-3 pt-6 border-t mt-6">
                 <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setEditingId(null); setNewAsset(defaultAsset); }}>Batal</Button>
-                <Button type="submit" className="bg-[#047857] hover:bg-[#065f46] text-white">
+                <Button type="submit" className="bg-[#374151] hover:bg-[#1F2937] text-white">
                   <Save className="w-4 h-4 mr-2" /> Simpan Data Inventaris
                 </Button>
               </div>

@@ -59,7 +59,7 @@ function SyncIndicator() {
     );
   }
   const map = {
-    idle: { icon: Cloud, text: 'Tersimpan', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' },
+    idle: { icon: Cloud, text: 'Tersimpan', cls: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-800' },
     saving: { icon: Loader2, text: 'Menyimpan…', cls: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800' },
     offline: { icon: CloudOff, text: 'Offline', cls: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800' },
     error: { icon: AlertOctagon, text: 'Gagal simpan', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800' },
@@ -173,11 +173,11 @@ export default function MainLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F7F5] dark:bg-[#021C16] flex flex-col md:flex-row font-sans text-slate-900 dark:text-slate-100 selection:bg-[#FFB800] selection:text-slate-950">
+    <div className="min-h-screen bg-[#F3F4F6] dark:bg-[#181B1F] flex flex-col md:flex-row font-sans text-slate-900 dark:text-slate-100 selection:bg-slate-300 selection:text-slate-950">
       {/* Mobile Topbar */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-[#032C24] text-white border-b border-[#0A473B] shadow-md">
+      <div className="md:hidden flex items-center justify-between p-4 bg-[#2B3035] text-white border-b border-[#3B4148] shadow-md">
         <div className="flex items-center gap-2.5 font-bold text-lg text-white">
-          <div className="w-9 h-9 rounded-lg bg-[#064237] p-1 border border-[#0E5B4C] flex items-center justify-center shadow-inner">
+          <div className="w-9 h-9 rounded-lg bg-[#3B4148] p-1 border border-[#525A63] flex items-center justify-center shadow-inner">
             <img 
               src="/logo.svg" 
               alt="Logo SMK IT" 
@@ -186,20 +186,20 @@ export default function MainLayout() {
           </div>
           <div>
             <span className="text-sm font-bold text-white block leading-tight">SMK IT Ibnul Qayyim</span>
-            <span className="text-[10px] font-medium text-[#FFB800] block tracking-wide">SIM Sarpras Terpadu</span>
+            <span className="text-[10px] font-medium text-[#E5E7EB] block tracking-wide">SIM Sarpras Terpadu</span>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           <button 
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} 
-            className="p-2 text-slate-200 hover:bg-[#064237] rounded-lg transition-colors"
+            className="p-2 text-slate-200 hover:bg-[#3B4148] rounded-lg transition-colors"
             title="Ganti Tema"
           >
-            {theme === 'dark' ? <Sun className="h-5 w-5 text-[#FFB800]" /> : <Moon className="h-5 w-5 text-slate-200" />}
+            {theme === 'dark' ? <Sun className="h-5 w-5 text-[#E5E7EB]" /> : <Moon className="h-5 w-5 text-slate-200" />}
           </button>
           <button 
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
-            className="p-2 text-slate-200 hover:bg-[#064237] rounded-lg transition-colors"
+            className="p-2 text-slate-200 hover:bg-[#3B4148] rounded-lg transition-colors"
           >
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -208,11 +208,11 @@ export default function MainLayout() {
 
       {/* Harmonized Sidebar: Deep Islamic Forest Teal with Gold Accents */}
       <aside className={cn(
-        "bg-[#032C24] dark:bg-[#021F19] border-r border-[#08483B] dark:border-[#073D32] w-64 flex flex-col fixed md:sticky top-0 h-screen z-40 transition-transform shadow-2xl",
+        "bg-[#2B3035] dark:bg-[#1F2327] border-r border-[#3B4148] dark:border-[#353B41] w-64 flex flex-col fixed md:sticky top-0 h-screen z-40 transition-transform shadow-2xl",
         mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       )}>
-        <div className="h-20 shrink-0 bg-transparent border-b border-[#08483B] dark:border-[#073D32] hidden md:flex items-center px-4 gap-3">
-          <div className="w-11 h-11 shrink-0 rounded-xl bg-[#064237] p-1.5 border border-[#0F5C4E] flex items-center justify-center shadow-md">
+        <div className="h-20 shrink-0 bg-transparent border-b border-[#3B4148] dark:border-[#353B41] hidden md:flex items-center px-4 gap-3">
+          <div className="w-11 h-11 shrink-0 rounded-xl bg-[#3B4148] p-1.5 border border-[#525A63] flex items-center justify-center shadow-md">
             <img 
               src="/logo.svg" 
               alt="Logo SMK IT Ibnul Qayyim" 
@@ -221,7 +221,7 @@ export default function MainLayout() {
           </div>
           <div className="overflow-hidden">
             <h1 className="text-white font-bold text-sm tracking-tight truncate">SMK IT Ibnul Qayyim</h1>
-            <p className="text-[#FFB800] text-[11px] font-semibold tracking-wide flex items-center gap-1">
+            <p className="text-[#E5E7EB] text-[11px] font-semibold tracking-wide flex items-center gap-1">
               SIM Sarpras Terpadu
             </p>
           </div>
@@ -243,8 +243,8 @@ export default function MainLayout() {
                         cn(
                           "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer",
                           isActive
-                            ? "bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 font-bold shadow-md shadow-amber-950/30"
-                            : "text-emerald-100/80 hover:bg-[#064237] hover:text-white dark:text-emerald-200/70 dark:hover:bg-[#05392F] dark:hover:text-white"
+                            ? "bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-bold shadow-md"
+                            : "text-emerald-100/80 hover:bg-[#3B4148] hover:text-white dark:text-emerald-200/70 dark:hover:bg-[#353B41] dark:hover:text-white"
                         )
                       }
                     >
@@ -258,13 +258,13 @@ export default function MainLayout() {
           </nav>
         </div>
         
-        <div className="mt-auto p-3.5 border-t border-[#08483B] dark:border-[#073D32] shrink-0 bg-[#02231C]/90">
+        <div className="mt-auto p-3.5 border-t border-[#3B4148] dark:border-[#353B41] shrink-0 bg-[#23272B]/90">
           <div 
             onClick={() => setShowChangePassword(true)}
-            className="flex items-center gap-3 p-2.5 bg-[#064237]/60 hover:bg-[#064237] rounded-xl mb-3 cursor-pointer transition-colors border border-[#0F5C4E]/50"
+            className="flex items-center gap-3 p-2.5 bg-[#3B4148]/60 hover:bg-[#3B4148] rounded-xl mb-3 cursor-pointer transition-colors border border-[#525A63]/50"
             title="Ganti kata sandi akun saya"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FFB800] to-[#E67E00] text-slate-950 font-extrabold flex items-center justify-center text-xs shadow-xs uppercase">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-extrabold flex items-center justify-center text-xs shadow-xs uppercase">
               {currentUser?.name ? currentUser.name.split(' ').map((n: string) => n[0]).slice(0, 2).join('') : 'AD'}
             </div>
             <div className="flex-1 min-w-0">

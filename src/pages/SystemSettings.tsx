@@ -33,7 +33,7 @@ function Section({ icon: Icon, title, desc, children }: { icon: any; title: stri
 
 function Notice({ kind, text }: { kind: 'ok' | 'err'; text: string }) {
   return (
-    <div className={`flex items-start gap-2 p-3 rounded-xl text-sm border ${kind === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200' : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'}`}>
+    <div className={`flex items-start gap-2 p-3 rounded-xl text-sm border ${kind === 'ok' ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-950/40 dark:border-green-800 dark:text-green-200' : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'}`}>
       {kind === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />}
       {text}
     </div>
@@ -162,10 +162,10 @@ export default function SystemSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
         <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight flex items-center gap-3">
-          <Settings className="w-7 h-7 text-[#FFB800]" />
-          <span><span className="text-[#FFB800]">Pengaturan</span> Sistem</span>
+          <Settings className="w-7 h-7 text-[#E5E7EB]" />
+          <span><span className="text-[#E5E7EB]">Pengaturan</span> Sistem</span>
         </h1>
         <p className="text-emerald-100/90 text-sm mt-1.5 max-w-3xl">
           Identitas sekolah untuk kop laporan, pejabat penandatangan, serta backup, pemulihan, dan pengosongan data.
