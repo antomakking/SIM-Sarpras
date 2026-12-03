@@ -1,3 +1,6 @@
+import { getSignatorySettings } from '../utils/pdfExport';
+import { getCurrentUser } from '../store/auth';
+import { readSheetRows, mapConsumableRows, downloadTemplate } from '../utils/excelImport';
 import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -203,8 +206,12 @@ export default function Consumables() {
   };
 
   const generateNextCode = (catCode: string) => {
-    const existingInCat = consumables.filter((c: any) => c.category === catCode || (c.itemCode && c.itemCode.startsWith(catCode)));
-    const nextNum = existingInCat.length + 1;
+    const nums = consumables
+      .map((c: any) => String(c.itemCode || ''))
+      .filter((code: string) => code.startsWith(`${catCode}-`))
+      .map((code: string) => parseInt(code.slice(catCode.length + 1), 10))
+      .filter((n: number) => Number.isFinite(n));
+    const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
     return `${catCode}-${nextNum.toString().padStart(2, '0')}`;
   };
 
@@ -264,42 +271,23 @@ export default function Consumables() {
     });
   };
 
-  const handleImportExcel = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      const today = new Date();
-      const dateStr = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()} ${today.getHours().toString().padStart(2, '0')}:${today.getMinutes().toString().padStart(2, '0')}:${today.getSeconds().toString().padStart(2, '0')}`;
-      
-      const importedItems = [
-        {
-          id: 'bhp_' + Date.now() + '_1',
-          itemCode: generateNextCode('BHP-ADM'),
-          name: `Kertas Amplop Resmi Sekolah (${file.name})`,
-          category: 'BHP-ADM',
-          subcategory: 'Kertas & Cetak',
-          stock: 25,
-          unit: 'pack',
-          reorderPoint: 5,
-          location: 'Gudang TU',
-          history: [{ id: 'h_' + Date.now(), type: 'Masuk', qty: 25, finalStock: 25, actor: 'Import Excel', notes: `Impor dari file ${file.name}`, date: dateStr }]
-        },
-        {
-          id: 'bhp_' + Date.now() + '_2',
-          itemCode: generateNextCode('BHP-LAB'),
-          name: `Kabel LAN RJ45 Cat6 Belden (${file.name})`,
-          category: 'BHP-LAB',
-          subcategory: 'Kabel & Konektor',
-          stock: 15,
-          unit: 'roll',
-          reorderPoint: 3,
-          location: 'Lab Komputer',
-          history: [{ id: 'h_' + (Date.now() + 1), type: 'Masuk', qty: 15, finalStock: 15, actor: 'Import Excel', notes: `Impor dari file ${file.name}`, date: dateStr }]
-        }
-      ];
-
-      setConsumables([...importedItems, ...consumables]);
-      alert(`Berhasil mengimpor data barang dari ${file.name}`);
-      e.target.value = '';
+  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const rows = await readSheetRows(file);
+      const { items, skipped } = mapConsumableRows(rows, consumables, getCurrentUser()?.name || 'Import Excel');
+      if (items.length === 0) {
+        alert(`Tidak ada data yang dapat diimpor dari ${file.name}.\n${skipped.slice(0, 10).join('\n')}\n\nGunakan tombol "Unduh Templat" agar format kolom sesuai.`);
+        return;
+      }
+      if (!window.confirm(`Impor ${items.length} barang BHP dari ${file.name}?${skipped.length ? `\n${skipped.length} baris dilewati.` : ''}`)) return;
+      setConsumables((prev: any[]) => [...items, ...prev]);
+      alert(`Berhasil mengimpor ${items.length} barang.${skipped.length ? `\n\nBaris dilewati:\n${skipped.slice(0, 15).join('\n')}` : ''}`);
+    } catch (err) {
+      console.error(err);
+      alert('File tidak dapat dibaca. Pastikan formatnya .xlsx, .xls, atau .csv.');
     }
   };
 
@@ -326,7 +314,7 @@ export default function Consumables() {
           type: 'Masuk',
           qty: Number(newItem.stock) || 0,
           finalStock: Number(newItem.stock) || 0,
-          actor: 'Admin',
+          actor: getCurrentUser()?.name || 'Petugas',
           notes: 'Registrasi Barang Baru',
           date: dateStr
         }
@@ -355,7 +343,7 @@ export default function Consumables() {
           type: 'Masuk',
           qty: qty,
           finalStock: newStock,
-          actor: 'Admin',
+          actor: getCurrentUser()?.name || 'Petugas',
           notes: notes || 'Restock Barang Masuk',
           date: dateStr
         };
@@ -385,7 +373,7 @@ export default function Consumables() {
           type: 'Keluar',
           qty: qty,
           finalStock: newStock,
-          actor: 'Admin',
+          actor: getCurrentUser()?.name || 'Petugas',
           notes: notes || 'Pengeluaran Barang',
           date: dateStr
         };
@@ -452,6 +440,14 @@ export default function Consumables() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Button 
+              onClick={() => downloadTemplate('consumable')} 
+              variant="outline" 
+              title="Unduh templat Excel untuk impor"
+              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+            >
+              <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Unduh Templat
+            </Button>
             <Button 
               variant="outline" 
               onClick={() => fileInputRef.current?.click()} 
@@ -1341,21 +1337,21 @@ export default function Consumables() {
                     alt="Logo Sekolah" 
                     className="w-16 h-16 object-contain"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/logo.png';
+                      (e.target as HTMLImageElement).style.visibility = 'hidden';
                     }}
                   />
                 </div>
                 <div className="flex-1 text-center">
-                  <h3 className="font-bold text-sm tracking-wider uppercase text-slate-800">YAYASAN DA'WAH ISLAM IBNUL QAYYIM MAKASSAR</h3>
-                  <h1 className="font-extrabold text-xl sm:text-2xl text-slate-950 tracking-tight uppercase">SMK IT IBNUL QAYYIM MAKASSAR</h1>
+                  <h3 className="font-bold text-sm tracking-wider uppercase text-slate-800">{getSignatorySettings().foundationName}</h3>
+                  <h1 className="font-extrabold text-xl sm:text-2xl text-slate-950 tracking-tight uppercase">{getSignatorySettings().schoolName}</h1>
                   <p className="text-xs font-semibold text-slate-700 mt-0.5">
-                    KOMPETENSI KEAHLIAN: REKAYASA PERANGKAT LUNAK & TEKNIK KOMPUTER JARINGAN
+                    {getSignatorySettings().schoolInfo}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
-                    NPSN: 69989528 | Alamat: Jl. Perintis Kemerdekaan KM. 10 Tamalanrea, Makassar - Sulawesi Selatan 90245
+                    Alamat: {getSignatorySettings().schoolAddress}
                   </p>
                   <p className="text-[10px] text-slate-500">
-                    Website: www.smkit-ibnulqayyim.sch.id | Email: smkit@ibnulqayyim.sch.id | SIM-SARPRAS Terpadu
+                    {getSignatorySettings().schoolContact} | SIM-SARPRAS Terpadu
                   </p>
                 </div>
               </div>

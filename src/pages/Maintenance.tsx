@@ -1,3 +1,4 @@
+import { getCurrentUser } from '../store/auth';
 import React, { useState, useMemo } from 'react';
 import { 
   Wrench, 
@@ -299,7 +300,7 @@ export default function Maintenance() {
       vendorCompany: formState.vendorCompany,
       partsReplaced: formState.partsReplaced,
       notes: formState.notes,
-      documentedBy: 'Admin Sarpras',
+      documentedBy: getCurrentUser()?.name || 'Admin Sarpras',
       createdAt: `${new Date().toISOString().split('T')[0]} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
     };
 
@@ -384,7 +385,7 @@ export default function Maintenance() {
       vendorCompany: 'CV Berkah Sejuk AC',
       partsReplaced: 'Pembersihan evaporator, filter udara, dan cek tekanan freon',
       notes: `Pencucian berkala telah dilaksanakan pada ${todayStr}. Tekanan freon stabil, pendinginan optimal, dan talang pembuangan air bersih lancar. Jadwal cuci berikutnya: ${nextDueDate}.`,
-      documentedBy: 'Sarpras Sekolah',
+      documentedBy: getCurrentUser()?.name || 'Sarpras Sekolah',
       createdAt: `${todayStr} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
     };
 
@@ -434,7 +435,7 @@ export default function Maintenance() {
       vendorCompany: isAC ? 'Sejuk Abadi Service' : 'Mitra Teknisi Sarpras',
       partsReplaced: 'Suku cadang diganti & disetel ulang',
       notes: `Perbaikan kerusakan pada unit ${damagedItem.unitCode || damagedItem.assetCode} berhasil diselesaikan. Seluruh fungsi telah diuji coba dan kembali beroperasi normal (Status: BAIK).`,
-      documentedBy: 'Admin Sarpras',
+      documentedBy: getCurrentUser()?.name || 'Admin Sarpras',
       createdAt: `${todayStr} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
     };
 

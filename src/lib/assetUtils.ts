@@ -266,7 +266,7 @@ export function calculateAssetAge(purchaseDate?: string): { years: number; month
   if (!purchaseDate) return { years: 0, months: 0, text: 'Tidak diketahui' };
   
   const start = new Date(purchaseDate);
-  const now = new Date('2026-08-26'); // System reference date
+  const now = new Date();
   
   if (isNaN(start.getTime())) return { years: 0, months: 0, text: 'Format tanggal salah' };
 

@@ -1,84 +1,130 @@
-import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate, Navigate } from 'react-router-dom';
-import { LayoutDashboard, Box, Warehouse, QrCode, ClipboardList, Menu, X, LogOut, Search, Sun, Moon, CalendarClock, History, Users, Bell, AlertTriangle, CheckCircle, Clock, Wrench, BookOpen, ClipboardCheck } from 'lucide-react';
+import React, { useState, useSyncExternalStore } from 'react';
+import { NavLink, Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { LayoutDashboard, Box, Warehouse, QrCode, ClipboardList, Menu, X, LogOut, Search, Sun, Moon, CalendarClock, History, Users, Bell, AlertTriangle, CheckCircle, Wrench, BookOpen, ClipboardCheck, ShoppingCart, Trash2, Settings, KeyRound, CloudOff, Loader2, Cloud, AlertOctagon, FileBarChart } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { useTheme } from '../components/ThemeProvider';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialAssets, initialConsumables, initialRooms, defaultCurrentUser, initialMaintenanceRecords, initialBooks, initialStockOpnames } from '../store/data';
+import { initialAssets, initialConsumables, initialRooms, defaultCurrentUser, initialMaintenanceRecords, initialBooks, initialStockOpnames, initialLoans, initialBookLoans, initialBookings } from '../store/data';
+import { initialProcurements, initialDisposals } from '../store/lifecycleData';
+import { logout } from '../store/auth';
+import { getMode, getStatus, subscribeStatus } from '../store/sync';
+import { canApprove, isAdmin } from '../store/keys';
+import { buildNotifications } from '../lib/notifications';
+import ChangePasswordModal from '../components/ChangePasswordModal';
 
-const sidebarLinks = [
-  { name: 'Dashboard', to: '/', icon: LayoutDashboard },
-  { name: 'Bahan Habis Pakai', to: '/consumables', icon: ClipboardList },
-  { name: 'Inventaris Sarpras', to: '/inventory', icon: Box },
-  { name: 'Stok Opname', to: '/stock-opname', icon: ClipboardCheck },
-  { name: 'Perpustakaan', to: '/books', icon: BookOpen },
-  { name: 'Pemeliharaan', to: '/maintenance', icon: Wrench },
-  { name: 'Fasilitas dan Ruangan', to: '/facilities', icon: Warehouse },
-  { name: 'Peminjaman', to: '/loans', icon: CalendarClock },
-  { name: 'Laporan', to: '/reports', icon: ClipboardList },
-  { name: 'Pindai QR / Barcode', to: '/scanner', icon: QrCode },
-  { name: 'Log Aktivitas', to: '/activity-log', icon: History },
-  { name: 'Kelola Pengguna', to: '/users', icon: Users },
+type SidebarLink = { name: string; to: string; icon: React.ComponentType<{ className?: string }>; adminOnly?: boolean };
+
+const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
+  { label: 'Utama', links: [{ name: 'Dashboard', to: '/', icon: LayoutDashboard }] },
+  {
+    label: 'Siklus Aset',
+    links: [
+      { name: 'Pengadaan', to: '/procurement', icon: ShoppingCart },
+      { name: 'Inventaris Sarpras', to: '/inventory', icon: Box },
+      { name: 'Bahan Habis Pakai', to: '/consumables', icon: ClipboardList },
+      { name: 'Perpustakaan', to: '/books', icon: BookOpen },
+      { name: 'Pemeliharaan', to: '/maintenance', icon: Wrench },
+      { name: 'Stok Opname', to: '/stock-opname', icon: ClipboardCheck },
+      { name: 'Penghapusan Aset', to: '/disposals', icon: Trash2 },
+    ],
+  },
+  {
+    label: 'Layanan',
+    links: [
+      { name: 'Fasilitas dan Ruangan', to: '/facilities', icon: Warehouse },
+      { name: 'Peminjaman', to: '/loans', icon: CalendarClock },
+      { name: 'Pindai QR / Barcode', to: '/scanner', icon: QrCode },
+    ],
+  },
+  {
+    label: 'Administrasi',
+    links: [
+      { name: 'Laporan', to: '/reports', icon: FileBarChart },
+      { name: 'Log Aktivitas', to: '/activity-log', icon: History },
+      { name: 'Kelola Pengguna', to: '/users', icon: Users, adminOnly: true },
+      { name: 'Pengaturan Sistem', to: '/settings', icon: Settings, adminOnly: true },
+    ],
+  },
 ];
+
+function SyncIndicator() {
+  const { status, lastError } = useSyncExternalStore(subscribeStatus, getStatus);
+  if (getMode() === 'local') {
+    return (
+      <span title="Data hanya tersimpan di browser ini" className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800">
+        <CloudOff className="w-3.5 h-3.5" /> Mode Demo (lokal)
+      </span>
+    );
+  }
+  const map = {
+    idle: { icon: Cloud, text: 'Tersimpan', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' },
+    saving: { icon: Loader2, text: 'Menyimpan…', cls: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800' },
+    offline: { icon: CloudOff, text: 'Offline', cls: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800' },
+    error: { icon: AlertOctagon, text: 'Gagal simpan', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800' },
+  }[status];
+  const Icon = map.icon;
+  return (
+    <span title={lastError || 'Semua perubahan tersimpan di server sekolah'} className={cn('inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border', map.cls)}>
+      <Icon className={cn('w-3.5 h-3.5', status === 'saving' && 'animate-spin')} /> {map.text}
+    </span>
+  );
+}
+
+function SyncErrorBanner() {
+  const { status, lastError } = useSyncExternalStore(subscribeStatus, getStatus);
+  if (status !== 'error' && status !== 'offline') return null;
+  return (
+    <div className={cn('mb-4 rounded-xl border px-4 py-2.5 text-xs flex items-center gap-2', status === 'error' ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200' : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100')}>
+      <AlertTriangle className="w-4 h-4 shrink-0" />
+      <span>{lastError}</span>
+    </div>
+  );
+}
 
 export default function MainLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { theme, setTheme } = useTheme();
   
-  const [assets] = useLocalStorage('iq-assets', initialAssets);
-  const [consumables] = useLocalStorage('iq-consumables', initialConsumables);
-  const [rooms] = useLocalStorage('iq-rooms', initialRooms);
-  const [currentUser, setCurrentUser] = useLocalStorage<any>('iq-current-user', defaultCurrentUser);
-  const [isAuthenticated, setIsAuthenticated] = useLocalStorage<boolean>('iq-auth-logged-in', false);
-  const [maintenances] = useLocalStorage('iq-maintenances', initialMaintenanceRecords);
-  const [books] = useLocalStorage('iq-books', initialBooks);
-  const [stockOpnames] = useLocalStorage('iq-stock-opnames', initialStockOpnames);
+  const [assets] = useLocalStorage<any[]>('iq-assets', initialAssets);
+  const [consumables] = useLocalStorage<any[]>('iq-consumables', initialConsumables);
+  const [rooms] = useLocalStorage<any[]>('iq-rooms', initialRooms);
+  const [currentUser] = useLocalStorage<any>('iq-current-user', defaultCurrentUser);
+  const [isAuthenticated] = useLocalStorage<boolean>('iq-auth-logged-in', false);
+  const [maintenances] = useLocalStorage<any[]>('iq-maintenances', initialMaintenanceRecords);
+  const [books] = useLocalStorage<any[]>('iq-books', initialBooks);
+  const [stockOpnames] = useLocalStorage<any[]>('iq-stock-opnames', initialStockOpnames);
+  const [loans] = useLocalStorage<any[]>('iq-loans', initialLoans);
+  const [bookLoans] = useLocalStorage<any[]>('iq-book-loans', initialBookLoans);
+  const [bookings] = useLocalStorage<any[]>('iq-bookings', initialBookings);
+  const [procurements] = useLocalStorage<any[]>('iq-procurements', initialProcurements);
+  const [disposals] = useLocalStorage<any[]>('iq-disposals', initialDisposals);
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    setCurrentUser(null);
+  const handleLogout = async () => {
+    await logout();
     navigate('/login', { replace: true });
   };
 
-  // Redirect to login if unauthenticated
-  if (!isAuthenticated || !currentUser) {
-    return <Navigate to="/login" replace />;
-  }
+  const userIsAdmin = isAdmin(currentUser?.role);
+  const visibleGroups = sidebarGroups
+    .map((g) => ({ ...g, links: g.links.filter((l) => !l.adminOnly || userIsAdmin) }))
+    .filter((g) => g.links.length);
 
-  const lowStockCount = consumables.filter((c: any) => c.stock <= (c.reorderPoint || 5)).length;
-
-  const notifications = [
-    {
-      id: 1,
-      title: 'Jadwal Cuci AC & Servis Berkala',
-      desc: 'AC Split Panasonic (Studio Bisnis) sudah jatuh tempo cuci rutin.',
-      time: 'Hari ini',
-      type: 'warning',
-      link: '/maintenance'
-    },
-    {
-      id: 2,
-      title: 'Peringatan Stok BHP Menipis',
-      desc: `${lowStockCount} barang membutuhkan pengadaan baru segera.`,
-      time: '10 menit lalu',
-      type: 'warning',
-      link: '/consumables'
-    },
-    {
-      id: 3,
-      title: 'Permintaan Peminjaman Baru',
-      desc: 'Peminjaman Proyektor Epson menunggu persetujuan.',
-      time: 'Hari ini',
-      type: 'success',
-      link: '/loans'
-    }
-  ];
+  const notifications = React.useMemo(
+    () =>
+      buildNotifications({
+        assets, consumables, loans, bookLoans, maintenances, bookings, procurements, disposals,
+        canApprove: canApprove(currentUser?.role),
+      }),
+    [assets, consumables, loans, bookLoans, maintenances, bookings, procurements, disposals, currentUser?.role],
+  );
 
   const searchResults = React.useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -117,6 +163,15 @@ export default function MainLayout() {
     return results.slice(0, 5);
   }, [searchQuery, assets, consumables, rooms, maintenances, books, stockOpnames]);
 
+  // Redirect ke login bila belum masuk (setelah semua hooks dipanggil)
+  if (!isAuthenticated || !currentUser) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+  const adminOnlyPath = ['/users', '/settings'].some((p) => location.pathname.startsWith(p));
+  if (adminOnlyPath && !userIsAdmin) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F7F5] dark:bg-[#021C16] flex flex-col md:flex-row font-sans text-slate-900 dark:text-slate-100 selection:bg-[#FFB800] selection:text-slate-950">
       {/* Mobile Topbar */}
@@ -127,9 +182,6 @@ export default function MainLayout() {
               src="/logo.svg" 
               alt="Logo SMK IT" 
               className="w-full h-full object-contain" 
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo.png';
-              }}
             />
           </div>
           <div>
@@ -165,9 +217,6 @@ export default function MainLayout() {
               src="/logo.svg" 
               alt="Logo SMK IT Ibnul Qayyim" 
               className="w-full h-full object-contain" 
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo.png';
-              }}
             />
           </div>
           <div className="overflow-hidden">
@@ -178,44 +227,51 @@ export default function MainLayout() {
           </div>
         </div>
         <div className="px-3.5 py-4 flex-1 overflow-y-auto sidebar-scrollbar">
-          <nav className="space-y-1">
-            {sidebarLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer",
-                      isActive
-                        ? "bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 font-bold shadow-md shadow-amber-950/30"
-                        : "text-emerald-100/80 hover:bg-[#064237] hover:text-white dark:text-emerald-200/70 dark:hover:bg-[#05392F] dark:hover:text-white"
-                    )
-                  }
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{link.name}</span>
-                </NavLink>
-              );
-            })}
+          <nav className="space-y-4">
+            {visibleGroups.map((group) => (
+              <div key={group.label} className="space-y-1">
+                <p className="px-3.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300/50">{group.label}</p>
+                {group.links.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      end={link.to === '/'}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer",
+                          isActive
+                            ? "bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 font-bold shadow-md shadow-amber-950/30"
+                            : "text-emerald-100/80 hover:bg-[#064237] hover:text-white dark:text-emerald-200/70 dark:hover:bg-[#05392F] dark:hover:text-white"
+                        )
+                      }
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{link.name}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </div>
         
         <div className="mt-auto p-3.5 border-t border-[#08483B] dark:border-[#073D32] shrink-0 bg-[#02231C]/90">
           <div 
-            onClick={() => navigate('/users')}
+            onClick={() => setShowChangePassword(true)}
             className="flex items-center gap-3 p-2.5 bg-[#064237]/60 hover:bg-[#064237] rounded-xl mb-3 cursor-pointer transition-colors border border-[#0F5C4E]/50"
-            title="Kelola Akun Pengguna"
+            title="Ganti kata sandi akun saya"
           >
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FFB800] to-[#E67E00] text-slate-950 font-extrabold flex items-center justify-center text-xs shadow-xs uppercase">
               {currentUser?.name ? currentUser.name.split(' ').map((n: string) => n[0]).slice(0, 2).join('') : 'AD'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-white truncate">{currentUser?.name || 'Admin Sarpras'}</p>
-              <p className="text-[10px] text-emerald-200/70 truncate">{currentUser?.email || 'admin@smkit.sch.id'}</p>
+              <p className="text-xs font-bold text-white truncate">{currentUser?.name || 'Pengguna'}</p>
+              <p className="text-[10px] text-emerald-200/70 truncate">{currentUser?.email}</p>
             </div>
+            <KeyRound className="w-3.5 h-3.5 text-emerald-200/60 shrink-0" />
           </div>
           <Button 
             onClick={handleLogout} 
@@ -280,6 +336,7 @@ export default function MainLayout() {
           </div>
           
           <div className="flex items-center gap-2">
+             <SyncIndicator />
              <button 
                 onClick={() => navigate('/scanner')}
                 className="w-9 h-9 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center border border-slate-200/70 dark:border-slate-700 cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 dark:hover:border-emerald-800 transition-colors shadow-xs"
@@ -304,7 +361,9 @@ export default function MainLayout() {
                  title="Pemberitahuan Sistem"
                >
                  <Bell className="h-4 w-4" />
-                 <span className="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
+                 {notifications.length > 0 && (
+                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full ring-2 ring-white dark:ring-slate-900 flex items-center justify-center">{notifications.length}</span>
+                 )}
                </button>
 
                {notificationsOpen && (
@@ -313,7 +372,10 @@ export default function MainLayout() {
                      <h4 className="font-bold text-sm text-slate-900 dark:text-white">Pemberitahuan ({notifications.length})</h4>
                      <button onClick={() => setNotificationsOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xs">Tutup</button>
                    </div>
-                   <div className="space-y-2.5">
+                   <div className="space-y-2.5 max-h-[60vh] overflow-y-auto">
+                     {notifications.length === 0 && (
+                       <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">Tidak ada pemberitahuan. Semua terkendali.</p>
+                     )}
                      {notifications.map((notif) => (
                        <div 
                          key={notif.id} 
@@ -321,11 +383,10 @@ export default function MainLayout() {
                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 border border-slate-100 dark:border-slate-800 cursor-pointer transition-colors"
                        >
                          <div className="flex items-start gap-2.5">
-                           {notif.type === 'warning' ? <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" /> : <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />}
+                           {notif.type === 'warning' ? <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" /> : notif.type === 'danger' ? <AlertOctagon className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" /> : <CheckCircle className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />}
                            <div className="flex-1 min-w-0">
                              <p className="font-semibold text-xs text-slate-800 dark:text-slate-200">{notif.title}</p>
-                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{notif.desc}</p>
-                             <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1"><Clock className="w-3 h-3" /> {notif.time}</p>
+                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-3">{notif.desc}</p>
                            </div>
                          </div>
                        </div>
@@ -338,11 +399,11 @@ export default function MainLayout() {
              {/* User Profile Pill & Logout in Header */}
              <div className="flex items-center gap-2 pl-3 ml-1 border-l border-slate-200 dark:border-slate-800">
                <div 
-                 onClick={() => navigate('/users')}
+                 onClick={() => setShowChangePassword(true)}
                  className="text-right hidden xl:block cursor-pointer hover:opacity-80 transition-opacity"
-                 title="Lihat Profil Pengguna"
+                 title="Ganti kata sandi"
                >
-                 <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-[150px]">{currentUser?.name || 'Admin Sarpras'}</p>
+                 <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-[150px]">{currentUser?.name || 'Pengguna'}</p>
                  <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium truncate max-w-[150px]">{currentUser?.role || 'Pengguna'}</p>
                </div>
                <button
@@ -360,11 +421,20 @@ export default function MainLayout() {
         {/* Page Content */}
         <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto main-scrollbar">
           <div className="w-full max-w-7xl mx-auto">
+             <SyncErrorBanner />
+             {currentUser?.defaultPassword && getMode() === 'server' && (
+               <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-900 dark:text-amber-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                 <span className="flex items-center gap-2"><KeyRound className="w-4 h-4 shrink-0" /> Akun Anda masih memakai kata sandi bawaan. Demi keamanan data sekolah, segera ganti kata sandi.</span>
+                 <Button size="sm" onClick={() => setShowChangePassword(true)} className="bg-amber-500 hover:bg-amber-600 text-slate-950 h-8 text-xs font-bold">Ganti Sekarang</Button>
+               </div>
+             )}
              <Outlet />
           </div>
         </div>
       </main>
       
+      {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
+
       {/* Mobile Overlay */}
       {mobileMenuOpen && (
         <div 

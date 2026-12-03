@@ -5,12 +5,13 @@ import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialUsers, defaultCurrentUser } from '../store/data';
+import { defaultCurrentUser } from '../store/data';
+import { login, logout } from '../store/auth';
+import { getMode } from '../store/sync';
 
 const CAROUSEL_SLIDES = [
   {
     image: '/cover-1.jpg',
-    fallback: '/cover.jpg',
     title: 'Gedung Kampus SMK IT Ibnul Qayyim',
     subtitle: 'Mewujudkan lingkungan pendidikan vokasi islami yang modern, berkarakter, dan berdaya saing global.',
     icon: Building2,
@@ -18,7 +19,6 @@ const CAROUSEL_SLIDES = [
   },
   {
     image: '/cover-2.jpg',
-    fallback: '/cover-lab.jpg',
     title: 'Laboratorium Komputer & Teknologi Informasi',
     subtitle: 'Dukungan sarana prasarana canggih untuk mencetak talenta digital dan ahli teknologi masa depan.',
     icon: Laptop,
@@ -26,7 +26,6 @@ const CAROUSEL_SLIDES = [
   },
   {
     image: '/cover-3.jpg',
-    fallback: '/cover-perpus.jpg',
     title: 'Pusat Riset & Perpustakaan Terpadu',
     subtitle: 'Inventarisasi dan pengelolaan aset pendidikan yang tertib, transparan, dan akuntabel.',
     icon: BookOpen,
@@ -35,18 +34,19 @@ const CAROUSEL_SLIDES = [
 ];
 
 export default function Login() {
-  const [users] = useLocalStorage('iq-users', initialUsers);
-  const [currentUser, setCurrentUser] = useLocalStorage<any>('iq-current-user', defaultCurrentUser);
-  const [isAuthenticated, setIsAuthenticated] = useLocalStorage<boolean>('iq-auth-logged-in', false);
+  const [currentUser] = useLocalStorage<any>('iq-current-user', defaultCurrentUser);
+  const [isAuthenticated] = useLocalStorage<boolean>('iq-auth-logged-in', false);
 
-  const [email, setEmail] = useState('admin@smkit.sch.id');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
+  const isDemoMode = getMode() === 'local';
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -63,43 +63,20 @@ export default function Login() {
     setCurrentSlide((prev) => (prev + 1) % CAROUSEL_SLIDES.length);
   };
 
-  const executeLogin = (userToLogin: any) => {
-    setCurrentUser(userToLogin);
-    setIsAuthenticated(true);
-    setSuccessMessage(`Selamat datang, ${userToLogin.name}! Mengalihkan ke dashboard...`);
-    setTimeout(() => {
-      navigate('/');
-    }, 500);
-  };
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
-
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPassword = password.trim();
-
-    // Match against current users stored in localStorage
-    const matchedUser = users.find((u: any) => u.email.toLowerCase().trim() === cleanEmail);
-
-    if (!matchedUser) {
-      setErrorMessage(`Email "${email}" tidak terdaftar dalam sistem kelola pengguna.`);
-      return;
+    setSubmitting(true);
+    try {
+      const user = await login(email.trim(), password);
+      setSuccessMessage(`Selamat datang, ${user.name}! Mengalihkan ke dashboard...`);
+      setTimeout(() => navigate('/', { replace: true }), 400);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Gagal login. Periksa koneksi ke server sekolah.');
+    } finally {
+      setSubmitting(false);
     }
-
-    const expectedPassword = matchedUser.password || 'password123';
-    if (cleanPassword !== expectedPassword) {
-      setErrorMessage('Kata sandi yang Anda masukkan salah. Silakan coba lagi.');
-      return;
-    }
-
-    if (matchedUser.status === 'Nonaktif') {
-      setErrorMessage('Akun Anda saat ini berstatus Nonaktif. Silakan hubungi Administrator.');
-      return;
-    }
-
-    executeLogin(matchedUser);
   };
 
   const activeSlide = CAROUSEL_SLIDES[currentSlide];
@@ -118,15 +95,15 @@ export default function Login() {
             }`}
             style={{ transitionProperty: 'opacity, transform' }}
           >
+            {/* Latar bawaan bila foto sekolah belum dipasang di public/cover-N.jpg */}
+            <div className={`absolute inset-0 bg-gradient-to-br ${['from-[#032C24] via-[#05493B] to-[#0B6B57]', 'from-[#02241D] via-[#064237] to-[#8A6A00]', 'from-[#011813] via-[#032C24] to-[#0E5B4C]'][index % 3]}`} />
+            <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #FFB800 1px, transparent 0)', backgroundSize: '28px 28px' }} />
             <img 
               src={slide.image} 
               alt={slide.title} 
               className="absolute inset-0 w-full h-full object-cover"
               onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                if (target.src !== window.location.origin + slide.fallback) {
-                  target.src = slide.fallback;
-                }
+                (e.target as HTMLImageElement).style.display = 'none';
               }}
             />
             {/* Elegant dark overlay gradient */}
@@ -140,9 +117,6 @@ export default function Login() {
             src="/logo.svg" 
             alt="Logo SMK IT" 
             className="w-7 h-7 object-contain"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/logo.png';
-            }}
           />
           <span className="text-white font-semibold text-xs tracking-wider uppercase">SMK IT Ibnul Qayyim</span>
         </div>
@@ -219,9 +193,6 @@ export default function Login() {
                 src="/logo.svg" 
                 alt="Logo SMK IT Ibnul Qayyim" 
                 className="h-16 w-16 object-contain" 
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/logo.png';
-                }}
               />
             </div>
             <div>
@@ -263,9 +234,8 @@ export default function Login() {
                 <Button 
                   size="sm" 
                   variant="outline" 
-                  onClick={() => {
-                    setIsAuthenticated(false);
-                    setCurrentUser(null);
+                  onClick={async () => {
+                    await logout();
                     setSuccessMessage(null);
                     setErrorMessage(null);
                   }}
@@ -274,6 +244,13 @@ export default function Login() {
                   Ganti Akun
                 </Button>
               </div>
+            </div>
+          )}
+
+          {isDemoMode && (
+            <div className="p-3 rounded-xl border border-amber-300 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 text-[11px] leading-relaxed text-amber-900 dark:text-amber-100">
+              <strong>Mode Demo (tanpa server).</strong> Data hanya tersimpan di browser ini. Akun contoh: <code>admin@smkit.sch.id</code> / <code>password123</code>.
+              Untuk dipakai bersama di sekolah, jalankan aplikasi dengan <code>npm start</code> (lihat README).
             </div>
           )}
 
@@ -305,6 +282,8 @@ export default function Login() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@smkit.sch.id" 
                   className="pl-11 h-11 rounded-xl border-slate-200 dark:border-slate-800 focus-visible:ring-emerald-600 bg-slate-50/50 dark:bg-slate-900 text-sm"
+                  autoComplete="username"
+                  autoFocus
                   required
                 />
               </div>
@@ -323,6 +302,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi" 
+                  autoComplete="current-password"
                   className="pl-11 pr-11 h-11 rounded-xl border-slate-200 dark:border-slate-800 focus-visible:ring-emerald-600 bg-slate-50/50 dark:bg-slate-900 text-sm"
                   required
                 />
@@ -336,15 +316,8 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-0.5">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <input type="checkbox" defaultChecked className="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
-                <span className="text-xs text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200 transition-colors">Ingat sesi saya</span>
-              </label>
-            </div>
-
-            <Button type="submit" className="w-full h-11 bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 rounded-xl text-sm font-bold tracking-wide mt-1 shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.01] active:scale-[0.99]">
-              <ShieldCheck className="w-4 h-4 mr-2 text-slate-950 font-bold" /> Masuk ke Dashboard Sarpras
+            <Button type="submit" disabled={submitting} className="w-full h-11 bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 rounded-xl text-sm font-bold tracking-wide mt-1 shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.01] active:scale-[0.99]">
+              <ShieldCheck className="w-4 h-4 mr-2 text-slate-950 font-bold" /> {submitting ? 'Memeriksa akun…' : 'Masuk ke Dashboard Sarpras'}
             </Button>
           </form>
         </div>

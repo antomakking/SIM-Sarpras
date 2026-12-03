@@ -3,25 +3,31 @@ import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
-import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Sparkles, Lock, Eye, EyeOff, KeyRound, Check, Copy } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Sparkles, Lock, Eye, EyeOff, KeyRound, AlertCircle } from 'lucide-react';
+import { commit, getMode } from '../store/sync';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialUsers } from '../store/data';
 
 export default function UserManagement() {
-  const [users, setUsers] = useLocalStorage('iq-users', initialUsers);
+  const [users] = useLocalStorage<any[]>('iq-users', initialUsers);
+  const [currentUser] = useLocalStorage<any>('iq-current-user', null);
   const [searchTerm, setSearchTerm] = useState('');
+  const serverMode = getMode() === 'server';
   
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [showPasswordMap, setShowPasswordMap] = useState<Record<string, boolean>>({});
   const [showFormPassword, setShowFormPassword] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [deleteTargetUser, setDeleteTargetUser] = useState<any | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const defaultUser = {
     name: '',
     email: '',
-    password: 'password123',
+    password: '',
+    niy: '',
+    position: '',
     role: 'Guru & Staf (User Umum)',
     status: 'Aktif',
     description: ''
@@ -29,45 +35,58 @@ export default function UserManagement() {
 
   const [newUser, setNewUser] = useState(defaultUser);
 
-  const toggleShowPassword = (id: string) => {
-    setShowPasswordMap(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
-  };
-
-  const handleCopyPassword = (id: string, pass: string) => {
-    navigator.clipboard.writeText(pass || 'password123');
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
   const filteredUsers = users.filter((user: any) => {
     const term = searchTerm.toLowerCase();
-    return user.name.toLowerCase().includes(term) || 
-           user.email.toLowerCase().includes(term) || 
-           user.role.toLowerCase().includes(term);
+    return String(user.name || '').toLowerCase().includes(term) || 
+           String(user.email || '').toLowerCase().includes(term) || 
+           String(user.role || '').toLowerCase().includes(term);
   });
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const persist = async (next: any[]) => {
+    await commit('iq-users', next, initialUsers);
+  };
+
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
-      setUsers(users.map((u: any) => u.id === editingId ? { ...newUser, id: editingId } : u));
-    } else {
-      setUsers([{ ...newUser, id: Date.now().toString() }, ...users]);
+    setFormError(null);
+    const email = newUser.email.trim().toLowerCase();
+    if (users.some((u: any) => String(u.email).toLowerCase() === email && u.id !== editingId)) {
+      setFormError(`Email ${email} sudah dipakai akun lain.`);
+      return;
     }
-    
-    setShowAddForm(false);
-    setEditingId(null);
-    setNewUser(defaultUser);
-    setShowFormPassword(false);
+    if ((!editingId || newUser.password) && newUser.password.length < 8) {
+      setFormError('Kata sandi minimal 8 karakter.');
+      return;
+    }
+    const payload: any = { ...newUser, email };
+    if (!payload.password) delete payload.password; // kosong = tidak diubah
+    setSaving(true);
+    try {
+      if (editingId) {
+        // Pertahankan field lain (mis. data penandatangan) saat mengedit
+        await persist(users.map((u: any) => u.id === editingId ? { ...u, ...payload, id: editingId } : u));
+      } else {
+        await persist([{ ...payload, id: Date.now().toString() }, ...users]);
+      }
+      setShowAddForm(false);
+      setEditingId(null);
+      setNewUser(defaultUser);
+      setShowFormPassword(false);
+    } catch (err: any) {
+      setFormError(err?.message || 'Gagal menyimpan pengguna.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const openEditForm = (user: any) => {
+    setFormError(null);
     setNewUser({
       name: user.name,
       email: user.email,
-      password: user.password || 'password123',
+      password: '',
+      niy: user.niy || '',
+      position: user.position || '',
       role: user.role,
       status: user.status,
       description: user.description || ''
@@ -78,12 +97,21 @@ export default function UserManagement() {
   };
 
   const handleDelete = (user: any) => {
+    setPageError(null);
+    if (user.id === currentUser?.id) {
+      setPageError('Anda tidak dapat menghapus akun yang sedang dipakai login.');
+      return;
+    }
     setDeleteTargetUser(user);
   };
 
-  const confirmDeleteUser = () => {
+  const confirmDeleteUser = async () => {
     if (deleteTargetUser) {
-      setUsers(users.filter((u: any) => u.id !== deleteTargetUser.id));
+      try {
+        await persist(users.filter((u: any) => u.id !== deleteTargetUser.id));
+      } catch (err: any) {
+        setPageError(err?.message || 'Gagal menghapus pengguna.');
+      }
       setDeleteTargetUser(null);
     }
   };
@@ -112,7 +140,7 @@ export default function UserManagement() {
           
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
             <Button 
-              onClick={() => { setEditingId(null); setNewUser(defaultUser); setShowFormPassword(false); setShowAddForm(true); }} 
+              onClick={() => { setEditingId(null); setFormError(null); setNewUser(defaultUser); setShowFormPassword(false); setShowAddForm(true); }} 
               className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Pengguna
@@ -161,6 +189,12 @@ export default function UserManagement() {
         </div>
       </div>
 
+      {pageError && (
+        <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-sm border border-rose-200 dark:border-rose-900">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {pageError}
+        </div>
+      )}
+
       {/* Search Area */}
       <div className="pt-1">
         <div className="relative max-w-[400px] w-full">
@@ -182,7 +216,7 @@ export default function UserManagement() {
               <TableRow className="border-b border-emerald-100 dark:border-slate-800 hover:bg-transparent">
                 <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Pengguna</TableHead>
                 <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Email</TableHead>
-                <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Password Login</TableHead>
+                <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Kata Sandi</TableHead>
                 <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Peran / Hak Akses</TableHead>
                 <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Status</TableHead>
                 <TableHead className="font-semibold text-slate-600 dark:text-slate-300 text-right pr-6">Aksi</TableHead>
@@ -195,10 +229,6 @@ export default function UserManagement() {
                 </TableRow>
               ) : (
                 filteredUsers.map((user: any) => {
-                  const password = user.password || 'password123';
-                  const isVisible = !!showPasswordMap[user.id];
-                  const isCopied = copiedId === user.id;
-
                   return (
                     <TableRow key={user.id} className="border-b border-emerald-50 dark:border-slate-800/50 hover:bg-slate-50/80 dark:hover:bg-slate-900/50">
                       <TableCell>
@@ -215,29 +245,14 @@ export default function UserManagement() {
                           {user.email}
                         </div>
                       </TableCell>
-                      <TableCell className="text-slate-600 dark:text-slate-300">
-                        <div className="flex items-center gap-2">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
-                            <Lock className="w-3.5 h-3.5 text-amber-500" />
-                            <span>{isVisible ? password : '••••••••'}</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleShowPassword(user.id)}
-                            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                            title={isVisible ? 'Sembunyikan Kata Sandi' : 'Tampilkan Kata Sandi'}
-                          >
-                            {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyPassword(user.id, password)}
-                            className="p-1 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
-                            title="Salin Kata Sandi"
-                          >
-                            {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
+                      <TableCell className="text-xs">
+                        {!serverMode ? (
+                          <span className="inline-flex items-center gap-1.5 text-slate-500"><Lock className="w-3.5 h-3.5" /> Mode demo</span>
+                        ) : user.defaultPassword ? (
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200 font-semibold"><Lock className="w-3.5 h-3.5" /> Bawaan / belum diganti</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 font-semibold"><Lock className="w-3.5 h-3.5" /> Sudah diatur pemilik</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
@@ -286,6 +301,11 @@ export default function UserManagement() {
             </h3>
             
             <form onSubmit={handleAddSubmit} className="space-y-4">
+              {formError && (
+                <div className="flex items-start gap-2 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs border border-rose-200 dark:border-rose-900">
+                  <AlertCircle className="w-4 h-4 shrink-0" /> {formError}
+                </div>
+              )}
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Nama Lengkap *</label>
                 <div className="relative">
@@ -301,16 +321,18 @@ export default function UserManagement() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Kata Sandi (Password Login) *</label>
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">{editingId ? 'Kata Sandi Baru (opsional)' : 'Kata Sandi Awal *'}</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <Input 
-                    required 
+                    required={!editingId}
+                    minLength={8}
+                    autoComplete="new-password"
                     type={showFormPassword ? 'text' : 'password'} 
                     className="pl-9 pr-10" 
                     value={newUser.password} 
                     onChange={e => setNewUser({...newUser, password: e.target.value})} 
-                    placeholder="Masukkan kata sandi login" 
+                    placeholder={editingId ? 'Kosongkan jika tidak diubah' : 'Minimal 8 karakter'} 
                   />
                   <button
                     type="button"
@@ -320,7 +342,17 @@ export default function UserManagement() {
                     {showFormPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-500">Kata sandi ini digunakan untuk masuk saat login ke sistem.</p>
+                <p className="text-[11px] text-slate-500">Kata sandi disimpan terenkripsi. Berikan kepada pemilik akun; ia akan diminta menggantinya setelah login.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">NIY / NIP</label>
+                  <Input value={newUser.niy} onChange={e => setNewUser({...newUser, niy: e.target.value})} placeholder="NIY. ..." />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Jabatan</label>
+                  <Input value={newUser.position} onChange={e => setNewUser({...newUser, position: e.target.value})} placeholder="mis. Kepala Lab RPL" />
+                </div>
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Peran / Hak Akses *</label>
@@ -353,8 +385,8 @@ export default function UserManagement() {
               
               <div className="flex justify-end gap-3 pt-6 border-t border-slate-100 dark:border-slate-800 mt-6">
                 <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setEditingId(null); setNewUser(defaultUser); }}>Batal</Button>
-                <Button type="submit" className="bg-[#047857] hover:bg-[#065f46] text-white">
-                  <Save className="w-4 h-4 mr-2" /> Simpan Data Pengguna
+                <Button type="submit" disabled={saving} className="bg-[#047857] hover:bg-[#065f46] text-white">
+                  <Save className="w-4 h-4 mr-2" /> {saving ? 'Menyimpan…' : 'Simpan Data Pengguna'}
                 </Button>
               </div>
             </form>

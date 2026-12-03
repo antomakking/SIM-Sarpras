@@ -1,25 +1,23 @@
-import React from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { getValue, setValue, subscribe } from '../store/sync';
 
+/**
+ * Hook data bersama aplikasi.
+ *
+ * Nama tetap `useLocalStorage` agar kompatibel dengan seluruh halaman, tetapi kini
+ * data disimpan di server sekolah (bila tersedia) dan dibagikan ke semua komponen.
+ * Setter mendukung bentuk fungsi `set(prev => next)` dan selalu memakai nilai terbaru,
+ * sehingga beberapa pembaruan berturut-turut tidak saling menimpa.
+ */
 export const useLocalStorage = <T>(key: string, initialValue: T) => {
-  const [storedValue, setStoredValue] = React.useState<T>(() => {
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch (error) {
-      console.warn(error);
-      return initialValue;
-    }
-  });
-
-  const setValue = (value: T | ((val: T) => T)) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
-    } catch (error) {
-      console.warn(error);
-    }
-  };
-
-  return [storedValue, setValue] as const;
+  const initialRef = useRef(initialValue);
+  const value = useSyncExternalStore(
+    useCallback((cb) => subscribe(key, cb), [key]),
+    () => getValue<T>(key, initialRef.current),
+  );
+  const set = useCallback(
+    (next: T | ((val: T) => T)) => setValue<T>(key, next, initialRef.current),
+    [key],
+  );
+  return [value, set] as const;
 };

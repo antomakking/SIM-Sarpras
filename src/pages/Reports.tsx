@@ -1,3 +1,4 @@
+import { getSignatorySettings } from '../utils/pdfExport';
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Input } from '../components/ui/input';
@@ -1157,21 +1158,21 @@ export default function Reports() {
                     alt="Logo Sekolah" 
                     className="w-16 h-16 object-contain"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/logo.png';
+                      (e.target as HTMLImageElement).style.visibility = 'hidden';
                     }}
                   />
                 </div>
                 <div className="flex-1 text-center">
-                  <h3 className="font-bold text-sm tracking-wider uppercase text-slate-800">YAYASAN DA'WAH ISLAM IBNUL QAYYIM MAKASSAR</h3>
-                  <h1 className="font-extrabold text-xl sm:text-2xl text-slate-950 tracking-tight uppercase">SMK IT IBNUL QAYYIM MAKASSAR</h1>
+                  <h3 className="font-bold text-sm tracking-wider uppercase text-slate-800">{getSignatorySettings().foundationName}</h3>
+                  <h1 className="font-extrabold text-xl sm:text-2xl text-slate-950 tracking-tight uppercase">{getSignatorySettings().schoolName}</h1>
                   <p className="text-xs font-semibold text-slate-700 mt-0.5">
-                    KOMPETENSI KEAHLIAN: REKAYASA PERANGKAT LUNAK & TEKNIK KOMPUTER JARINGAN
+                    {getSignatorySettings().schoolInfo}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
-                    NPSN: 69989528 | Alamat: Jl. Perintis Kemerdekaan KM. 10 Tamalanrea, Makassar - Sulawesi Selatan 90245
+                    Alamat: {getSignatorySettings().schoolAddress}
                   </p>
                   <p className="text-[10px] text-slate-500">
-                    Website: www.smkit-ibnulqayyim.sch.id | Email: smkit@ibnulqayyim.sch.id | SIM-SARPRAS Terpadu
+                    {getSignatorySettings().schoolContact} | SIM-SARPRAS Terpadu
                   </p>
                 </div>
               </div>
@@ -1454,7 +1455,7 @@ export default function Reports() {
                       <h2 className="text-lg sm:text-xl font-extrabold uppercase tracking-tight text-slate-900">
                         BERITA ACARA HASIL STOCK OPNAME SARANA & PRASARANA
                       </h2>
-                      <p className="text-xs text-slate-600">SMK IT IBNUL QAYYIM MAKASSAR — TAHUN AJARAN 2026/2027</p>
+                      <p className="text-xs text-slate-600">{(getSignatorySettings().schoolName || '').toUpperCase()} — TAHUN AJARAN {(() => { const d = new Date(); const y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return `${y}/${y + 1}`; })()}</p>
                       <p className="text-[11px] text-slate-500">Jl. Berua Raya No. 12, Daya, Kec. Biringkanaya, Kota Makassar, Sulawesi Selatan</p>
                     </div>
 

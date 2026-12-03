@@ -11,7 +11,7 @@ import {
   TrendingDown, ChevronDown, ChevronUp, Layers, CheckCircle2, AlertTriangle, XCircle, 
   Filter, Sparkles, SlidersHorizontal, DollarSign, Wallet, Building2, Calendar, Handshake, Info,
   CheckSquare, XOctagon, ToggleLeft, ToggleRight, Share2, Lock, Unlock, Tag, FileText,
-  MapPin, User, Settings2, RotateCcw, LayoutGrid, Check, Copy, ExternalLink, History
+  MapPin, User, Settings2, RotateCcw, LayoutGrid, Check, Copy, ExternalLink, History, Download
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -25,6 +25,7 @@ import {
   AssetUnit 
 } from '../lib/assetUtils';
 import AssetHistoryModal from '../components/AssetHistoryModal';
+import { readSheetRows, mapAssetRows, nextAssetCode, downloadTemplate } from '../utils/excelImport';
 
 export default function Inventory() {
   const navigate = useNavigate();
@@ -134,7 +135,7 @@ export default function Inventory() {
 
   const calculateDepreciation = (asset: any) => {
     const purchaseDate = asset.purchaseDate ? new Date(asset.purchaseDate) : new Date();
-    const currentDate = new Date('2026-08-21');
+    const currentDate = new Date();
     const diffTime = Math.abs(currentDate.getTime() - purchaseDate.getTime());
     const diffYears = diffTime / (1000 * 60 * 60 * 24 * 365.25);
     
@@ -293,44 +294,23 @@ export default function Inventory() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      setTimeout(() => {
-        const mockImport = [
-          { 
-            id: Date.now().toString() + '1', 
-            assetCode: `INV-IMP-${Math.floor(Math.random()*1000)}`, 
-            name: `Aset dari ${file.name} (1)`, 
-            category: 'Elektronik', 
-            condition: 'BAIK', 
-            quantity: 5, 
-            price: 1500000, 
-            location: 'Gudang', 
-            purchaseDate: new Date().toISOString().split('T')[0], 
-            responsible: 'Admin', 
-            depreciationGroup: 'Kelompok 1 (4 Tahun / 25%)',
-            units: []
-          },
-          { 
-            id: Date.now().toString() + '2', 
-            assetCode: `INV-IMP-${Math.floor(Math.random()*1000)}`, 
-            name: `Aset dari ${file.name} (2)`, 
-            category: 'Furnitur', 
-            condition: 'BAIK', 
-            quantity: 10, 
-            price: 250000, 
-            location: 'Gudang', 
-            purchaseDate: new Date().toISOString().split('T')[0], 
-            responsible: 'Admin', 
-            depreciationGroup: 'Kelompok 2 (8 Tahun / 12.5%)',
-            units: []
-          }
-        ].map(item => ({ ...item, units: ensureAssetUnits(item) }));
-        setAssets([...mockImport, ...assets]);
-        alert(`Berhasil mengimpor data dari file ${file.name}.`);
-      }, 500);
-      e.target.value = '';
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const rows = await readSheetRows(file);
+      const { items, skipped } = mapAssetRows(rows, assets);
+      if (items.length === 0) {
+        alert(`Tidak ada data yang dapat diimpor dari ${file.name}.\n${skipped.slice(0, 10).join('\n')}\n\nGunakan tombol "Unduh Templat" agar format kolom sesuai.`);
+        return;
+      }
+      if (!window.confirm(`Impor ${items.length} aset dari ${file.name}?${skipped.length ? `\n${skipped.length} baris dilewati.` : ''}`)) return;
+      setAssets((prev: any[]) => [...items, ...prev]);
+      alert(`Berhasil mengimpor ${items.length} aset.${skipped.length ? `\n\nBaris dilewati:\n${skipped.slice(0, 15).join('\n')}` : ''}`);
+    } catch (err) {
+      console.error(err);
+      alert('File tidak dapat dibaca. Pastikan formatnya .xlsx, .xls, atau .csv.');
     }
   };
 
@@ -351,7 +331,11 @@ export default function Inventory() {
     } else {
       // Add new
       const id = Date.now().toString();
-      const code = newAsset.assetCode || `INV-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`;
+      const code = newAsset.assetCode?.trim() || nextAssetCode(assets.map((a: any) => String(a.assetCode)), newAsset.category);
+      if (assets.some((a: any) => a.assetCode === code)) {
+        alert(`Kode aset ${code} sudah dipakai. Gunakan kode lain atau kosongkan agar dibuat otomatis.`);
+        return;
+      }
       const assetToAdd: any = {
         ...newAsset,
         id,
@@ -664,6 +648,14 @@ export default function Inventory() {
               className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
             >
               <Printer className="w-4 h-4 mr-2 text-[#FFB800]" /> Cetak Label Massal
+            </Button>
+            <Button 
+              onClick={() => downloadTemplate('asset')} 
+              variant="outline" 
+              title="Unduh templat Excel untuk impor"
+              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+            >
+              <Download className="w-4 h-4 mr-2 text-[#FFB800]" /> Unduh Templat
             </Button>
             <Button 
               onClick={handleImportClick} 

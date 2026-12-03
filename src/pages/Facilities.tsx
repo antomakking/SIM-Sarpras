@@ -1,3 +1,4 @@
+import { getSignatorySettings } from '../utils/pdfExport';
 import React, { useState, useMemo } from 'react';
 import {
   DndContext,
@@ -1170,15 +1171,15 @@ export default function Facilities() {
               {/* KOP RESMI SEKOLAH */}
               <div className="border-b-2 border-slate-900 pb-4 text-center relative">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-800">
-                  YAYASAN PENDIDIKAN IBNUL QAYYIM MAKASSAR
+                  {getSignatorySettings().foundationName}
                 </h3>
                 <h1 className="text-xl sm:text-2xl font-black uppercase text-slate-950 tracking-wide mt-0.5">
-                  SMK IT IBNUL QAYYIM MAKASSAR
+                  {getSignatorySettings().schoolName}
                 </h1>
                 <p className="text-xs text-slate-600 mt-1">
-                  NPSN: 69987654 • NSS: 321046001234 • Status: Terakreditasi Baik Sekali<br />
-                  Jl. Berua Raya No. 12, Daya, Kec. Biringkanaya, Kota Makassar, Sulawesi Selatan 90243<br />
-                  Email: info@smkit.sch.id • Website: https://smkit-ibnulqayyim.sch.id
+                  {getSignatorySettings().schoolInfo}<br />
+                  {getSignatorySettings().schoolAddress}<br />
+                  {getSignatorySettings().schoolContact}
                 </p>
               </div>
 
