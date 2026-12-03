@@ -608,17 +608,17 @@ export default function Inventory() {
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx, .xls, .csv" onChange={handleFileChange} />
 
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
 
         <div className="relative z-10 space-y-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#E5E7EB]">Inventaris</span> & Buku Aset
+              <span className="text-[#EAF0F6]">Inventaris</span> & Buku Aset
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Data aset tetap: pemantauan kondisi fisik per unit, pencetakan stiker QR label, lokasi ruangan, dan kalkulasi penyusutan.
@@ -629,42 +629,42 @@ export default function Inventory() {
             <Button 
               onClick={() => setShowDepreciationModal(true)} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <TrendingDown className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Info Penyusutan
+              <TrendingDown className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Info Penyusutan
             </Button>
             <Button 
               onClick={handleScan} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <Scan className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Pindai QR
+              <Scan className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Pindai QR
             </Button>
             <Button 
               onClick={handlePrint} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <Printer className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Cetak Label Massal
+              <Printer className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Cetak Label Massal
             </Button>
             <Button 
               onClick={() => downloadTemplate('asset')} 
               variant="outline" 
               title="Unduh templat Excel untuk impor"
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Unduh Templat
+              <Download className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Unduh Templat
             </Button>
             <Button 
               onClick={handleImportClick} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <Upload className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Impor Excel
+              <Upload className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Impor Excel
             </Button>
             <Button 
               onClick={() => { setEditingId(null); setNewAsset(defaultAsset); setShowAddForm(true); }} 
-              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Inventaris
             </Button>
@@ -1593,7 +1593,7 @@ export default function Inventory() {
             <div className="hidden print:block mb-4 pb-2 border-b-2 border-slate-900">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <img src="/logo.svg" alt="Logo" className="w-6 h-6 object-contain" />
+                  <img src="/logo.png" alt="Logo" className="w-6 h-6 object-contain" />
                   <div>
                     <h1 className="text-sm font-black uppercase tracking-wider text-slate-900">SMK IT IBNUL QAYYIM MAKASSAR</h1>
                     <p className="text-[10px] text-slate-600 font-medium">Sistem Inventarisasi & Pelacakan Sarana Prasarana Fisik</p>
@@ -1634,7 +1634,7 @@ export default function Inventory() {
                           <div className="w-full flex items-center justify-between border-b border-slate-300 pb-1.5 mb-1.5">
                             {printShowLogo ? (
                               <div className="flex items-center gap-1">
-                                <img src="/logo.svg" alt="Logo" className="w-3.5 h-3.5 object-contain" />
+                                <img src="/logo.png" alt="Logo" className="w-3.5 h-3.5 object-contain" />
                                 <span className="text-[9px] font-black uppercase tracking-tight text-slate-900">SMK IT Ibnul Qayyim</span>
                               </div>
                             ) : (
@@ -1758,7 +1758,7 @@ export default function Inventory() {
                           {/* Kop Formal */}
                           <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2.5 mb-3">
                             <div className="flex items-center gap-2">
-                              <img src="/logo.svg" alt="Logo" className="w-6 h-6 object-contain" />
+                              <img src="/logo.png" alt="Logo" className="w-6 h-6 object-contain" />
                               <div>
                                 <h3 className="font-black text-xs uppercase tracking-tight text-slate-900">SMK IT IBNUL QAYYIM MAKASSAR</h3>
                                 <p className="text-[9px] font-bold text-emerald-800 uppercase">KARTU IDENTITAS INVENTARIS SARPRAS</p>
@@ -2098,7 +2098,7 @@ export default function Inventory() {
               
               <div className="flex justify-end gap-3 pt-6 border-t mt-6">
                 <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setEditingId(null); setNewAsset(defaultAsset); }}>Batal</Button>
-                <Button type="submit" className="bg-[#374151] hover:bg-[#1F2937] text-white">
+                <Button type="submit" className="bg-[#4A6987] hover:bg-[#3A5470] text-white">
                   <Save className="w-4 h-4 mr-2" /> Simpan Data Inventaris
                 </Button>
               </div>
@@ -2138,7 +2138,7 @@ export default function Inventory() {
               {/* Printable Header */}
               <div className="hidden print:flex items-center gap-4 mb-6 text-left border-b-2 border-slate-900 pb-4">
                 <img 
-                  src="/logo.svg" 
+                  src="/logo.png" 
                   alt="Logo SMK IT Ibnul Qayyim" 
                   className="w-16 h-16 object-contain shrink-0" 
                 />
@@ -2274,7 +2274,7 @@ export default function Inventory() {
               <div className="border-2 border-slate-900 rounded-xl p-5 bg-white text-slate-900 flex flex-col items-center text-center shadow-sm">
                 <div className="w-full border-b border-slate-300 pb-2 mb-3 flex justify-between items-center text-xs font-bold uppercase tracking-wider text-slate-600">
                   <div className="flex items-center gap-1.5">
-                    <img src="/logo.svg" alt="Logo" className="w-4 h-4 object-contain" />
+                    <img src="/logo.png" alt="Logo" className="w-4 h-4 object-contain" />
                     <span>SMK IT Ibnul Qayyim</span>
                   </div>
                   <span>{currentAsset.category}</span>

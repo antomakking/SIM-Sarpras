@@ -32,7 +32,7 @@ export function unitBookValue(asset: any, at = new Date()): number {
 const tableStyle = {
   theme: 'grid' as const,
   styles: { fontSize: 8, cellPadding: 2.2, textColor: [30, 41, 59] as [number, number, number], lineColor: [203, 213, 225] as [number, number, number], lineWidth: 0.15 },
-  headStyles: { fillColor: [55, 65, 81] as [number, number, number], textColor: [255, 255, 255] as [number, number, number], fontStyle: 'bold' as const },
+  headStyles: { fillColor: [70, 94, 120] as [number, number, number], textColor: [255, 255, 255] as [number, number, number], fontStyle: 'bold' as const },
 };
 
 function infoBlock(doc: any, startY: number, rows: [string, string][]) {

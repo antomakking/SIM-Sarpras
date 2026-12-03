@@ -414,23 +414,23 @@ export default function Consumables() {
       />
 
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
 
         <div className="relative z-10 flex flex-col gap-5">
           <div className="w-full">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
               </span>
               <button 
                 onClick={() => setIsGuideOpen(true)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-200 hover:text-[#E5E7EB] bg-white/5 hover:bg-white/10 px-3 py-0.5 rounded-full border border-emerald-400/20 transition-colors shadow-xs"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-200 hover:text-[#EAF0F6] bg-white/5 hover:bg-white/10 px-3 py-0.5 rounded-full border border-emerald-400/20 transition-colors shadow-xs"
               >
-                <Info className="w-3.5 h-3.5 text-[#E5E7EB]" /> Panduan 5 Kategori BHP
+                <Info className="w-3.5 h-3.5 text-[#EAF0F6]" /> Panduan 5 Kategori BHP
               </button>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#E5E7EB]">Barang</span> Habis Pakai (BHP)
+              <span className="text-[#EAF0F6]">Barang</span> Habis Pakai (BHP)
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 truncate whitespace-nowrap">
               Klasifikasi logistik sekolah: Administrasi & Kantor (BHP-ADM), Belajar & KBM (BHP-KBM), Lab Komputer (BHP-LAB), Kebersihan (BHP-KBR), serta UKS & Konsumsi (BHP-UKS).
@@ -442,28 +442,28 @@ export default function Consumables() {
               onClick={() => downloadTemplate('consumable')} 
               variant="outline" 
               title="Unduh templat Excel untuk impor"
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Unduh Templat
+              <Download className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Unduh Templat
             </Button>
             <Button 
               variant="outline" 
               onClick={() => fileInputRef.current?.click()} 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <Upload className="h-4 w-4 mr-2 text-[#E5E7EB]" /> Impor Excel
+              <Upload className="h-4 w-4 mr-2 text-[#EAF0F6]" /> Impor Excel
             </Button>
             <Button 
               variant="outline" 
               onClick={() => { resetForm(); setIsRestockOpen(true); }}
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
               <ArrowUpFromLine className="h-4 w-4 mr-2 text-emerald-400" /> Restok Masuk
             </Button>
             <Button 
               variant="outline" 
               onClick={() => { resetForm(); setIsOutOpen(true); }}
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-rose-200 border-rose-900/50 font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-rose-200 border-rose-900/50 font-medium transition-all shadow-xs"
             >
               <ArrowDownToLine className="h-4 w-4 mr-2 text-rose-400" /> Catat Keluar
             </Button>
@@ -475,9 +475,9 @@ export default function Consumables() {
                 setPdfFilterLocation('ALL');
                 setIsPdfExportOpen(true); 
               }}
-              className="bg-[#3B4148]/90 hover:bg-[#474E56] text-[#E5E7EB] border-[#E5E7EB]/50 hover:border-[#E5E7EB] font-semibold transition-all shadow-xs"
+              className="bg-[#3D546B]/90 hover:bg-[#4A6580] text-[#EAF0F6] border-[#EAF0F6]/50 hover:border-[#EAF0F6] font-semibold transition-all shadow-xs"
             >
-              <FileText className="h-4 w-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Stok
+              <FileText className="h-4 w-4 mr-2 text-[#EAF0F6]" /> Ekspor PDF Stok
             </Button>
             <Button 
               onClick={() => { 
@@ -488,7 +488,7 @@ export default function Consumables() {
                 });
                 setIsNewItemOpen(true); 
               }} 
-              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <PackagePlus className="h-4 w-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Barang Baru
             </Button>
@@ -522,7 +522,7 @@ export default function Consumables() {
               onClick={() => setSelectedCategoryTab(cat.code)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 border-amber-400 font-bold shadow-xs'
+                  ? 'bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 border-amber-400 font-bold shadow-xs'
                   : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-300 dark:hover:border-emerald-700'
               }`}
             >
@@ -711,7 +711,7 @@ export default function Consumables() {
           <Card className="w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200 border border-slate-200 dark:border-slate-800">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-[#C9CED6]">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-[#D3DEEA]">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
@@ -896,7 +896,7 @@ export default function Consumables() {
 
                 <div className="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                   <Button type="button" variant="outline" size="sm" onClick={() => { setIsNewItemOpen(false); resetForm(); }}>Batal</Button>
-                  <Button type="submit" size="sm" className="bg-[#374151] hover:bg-[#1F2937] text-white">
+                  <Button type="submit" size="sm" className="bg-[#4A6987] hover:bg-[#3A5470] text-white">
                     <PackagePlus className="w-4 h-4 mr-1.5" /> Simpan Barang BHP
                   </Button>
                 </div>
@@ -960,7 +960,7 @@ export default function Consumables() {
                 </div>
                 <div className="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                   <Button type="button" variant="outline" size="sm" onClick={() => { setIsRestockOpen(false); resetForm(); }}>Batal</Button>
-                  <Button type="submit" size="sm" className="bg-[#374151] hover:bg-[#1F2937] text-white">Simpan Restock</Button>
+                  <Button type="submit" size="sm" className="bg-[#4A6987] hover:bg-[#3A5470] text-white">Simpan Restock</Button>
                 </div>
               </form>
             </CardContent>
@@ -1262,7 +1262,7 @@ export default function Consumables() {
             {/* Action Bar (Hidden on Print) */}
             <div className="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 shadow-2xl flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 print:hidden">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-bold">
+                <div className="p-2 rounded-xl bg-gradient-to-br from-[#EAF0F6] to-[#D3DEEA] text-slate-950 font-bold">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
@@ -1277,7 +1277,7 @@ export default function Consumables() {
                 <select
                   value={pdfFilterCategory}
                   onChange={(e) => setPdfFilterCategory(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#E5E7EB]"
+                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#EAF0F6]"
                 >
                   <option value="ALL">Semua Kategori ({consumables.length})</option>
                   {BHP_CATEGORIES.map(c => (
@@ -1289,7 +1289,7 @@ export default function Consumables() {
                 <select
                   value={pdfFilterStatus}
                   onChange={(e) => setPdfFilterStatus(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#E5E7EB]"
+                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#EAF0F6]"
                 >
                   <option value="ALL">Semua Status Stok</option>
                   <option value="MENIPIS">⚠️ Stok Menipis / Reorder Saja</option>
@@ -1300,7 +1300,7 @@ export default function Consumables() {
                 <select
                   value={pdfFilterLocation}
                   onChange={(e) => setPdfFilterLocation(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#E5E7EB]"
+                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#EAF0F6]"
                 >
                   <option value="ALL">Semua Lokasi Ruangan</option>
                   {rooms.map((r: any) => (
@@ -1310,7 +1310,7 @@ export default function Consumables() {
 
                 <Button
                   onClick={() => window.print()}
-                  className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold shadow-md border-none text-xs px-3.5 py-2 h-9"
+                  className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold shadow-md border-none text-xs px-3.5 py-2 h-9"
                 >
                   <Printer className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Cetak / Simpan PDF
                 </Button>
@@ -1331,7 +1331,7 @@ export default function Consumables() {
               <div className="flex items-center gap-4 pb-4 border-b-2 border-slate-900">
                 <div className="w-20 h-20 shrink-0 flex items-center justify-center">
                   <img 
-                    src="/logo.svg" 
+                    src="/logo.png" 
                     alt="Logo Sekolah" 
                     className="w-16 h-16 object-contain"
                     onError={(e) => {

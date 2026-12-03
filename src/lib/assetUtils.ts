@@ -220,7 +220,7 @@ export function getFundingSourceBadgeColor(source?: string): { bg: string; text:
         text: 'text-emerald-700 dark:text-emerald-300',
         border: 'border-emerald-200 dark:border-emerald-800',
         dot: 'bg-emerald-500',
-        color: '#4B5563'
+        color: '#5E7C9A'
       };
     case 'Hibah':
       return {

@@ -173,33 +173,33 @@ export default function MainLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] dark:bg-[#181B1F] flex flex-col md:flex-row font-sans text-slate-900 dark:text-slate-100 selection:bg-slate-300 selection:text-slate-950">
+    <div className="min-h-screen bg-[#F5F7FA] dark:bg-[#141B24] flex flex-col md:flex-row font-sans text-slate-900 dark:text-slate-100 selection:bg-slate-300 selection:text-slate-950">
       {/* Mobile Topbar */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-[#2B3035] text-white border-b border-[#3B4148] shadow-md">
+      <div className="md:hidden flex items-center justify-between p-4 bg-[#33475C] text-white border-b border-[#3D546B] shadow-md">
         <div className="flex items-center gap-2.5 font-bold text-lg text-white">
-          <div className="w-9 h-9 rounded-lg bg-[#3B4148] p-1 border border-[#525A63] flex items-center justify-center shadow-inner">
+          <div className="w-9 h-9 rounded-lg bg-white p-0.5 flex items-center justify-center shadow-sm">
             <img 
-              src="/logo.svg" 
+              src="/logo.png" 
               alt="Logo SMK IT" 
               className="w-full h-full object-contain" 
             />
           </div>
           <div>
             <span className="text-sm font-bold text-white block leading-tight">SMK IT Ibnul Qayyim</span>
-            <span className="text-[10px] font-medium text-[#E5E7EB] block tracking-wide">SIM Sarpras Terpadu</span>
+            <span className="text-[10px] font-medium text-[#EAF0F6] block tracking-wide">SIM Sarpras Terpadu</span>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           <button 
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} 
-            className="p-2 text-slate-200 hover:bg-[#3B4148] rounded-lg transition-colors"
+            className="p-2 text-slate-200 hover:bg-[#3D546B] rounded-lg transition-colors"
             title="Ganti Tema"
           >
-            {theme === 'dark' ? <Sun className="h-5 w-5 text-[#E5E7EB]" /> : <Moon className="h-5 w-5 text-slate-200" />}
+            {theme === 'dark' ? <Sun className="h-5 w-5 text-[#EAF0F6]" /> : <Moon className="h-5 w-5 text-slate-200" />}
           </button>
           <button 
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
-            className="p-2 text-slate-200 hover:bg-[#3B4148] rounded-lg transition-colors"
+            className="p-2 text-slate-200 hover:bg-[#3D546B] rounded-lg transition-colors"
           >
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -208,20 +208,20 @@ export default function MainLayout() {
 
       {/* Harmonized Sidebar: Deep Islamic Forest Teal with Gold Accents */}
       <aside className={cn(
-        "bg-[#2B3035] dark:bg-[#1F2327] border-r border-[#3B4148] dark:border-[#353B41] w-64 flex flex-col fixed md:sticky top-0 h-screen z-40 transition-transform shadow-2xl",
+        "bg-[#33475C] dark:bg-[#263646] border-r border-[#3D546B] dark:border-[#3A5068] w-64 flex flex-col fixed md:sticky top-0 h-screen z-40 transition-transform shadow-2xl",
         mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       )}>
-        <div className="h-20 shrink-0 bg-transparent border-b border-[#3B4148] dark:border-[#353B41] hidden md:flex items-center px-4 gap-3">
-          <div className="w-11 h-11 shrink-0 rounded-xl bg-[#3B4148] p-1.5 border border-[#525A63] flex items-center justify-center shadow-md">
+        <div className="h-20 shrink-0 bg-transparent border-b border-[#3D546B] dark:border-[#3A5068] hidden md:flex items-center px-4 gap-3">
+          <div className="w-11 h-11 shrink-0 rounded-xl bg-white p-1 flex items-center justify-center shadow-md">
             <img 
-              src="/logo.svg" 
+              src="/logo.png" 
               alt="Logo SMK IT Ibnul Qayyim" 
               className="w-full h-full object-contain" 
             />
           </div>
           <div className="overflow-hidden">
             <h1 className="text-white font-bold text-sm tracking-tight truncate">SMK IT Ibnul Qayyim</h1>
-            <p className="text-[#E5E7EB] text-[11px] font-semibold tracking-wide flex items-center gap-1">
+            <p className="text-[#EAF0F6] text-[11px] font-semibold tracking-wide flex items-center gap-1">
               SIM Sarpras Terpadu
             </p>
           </div>
@@ -243,8 +243,8 @@ export default function MainLayout() {
                         cn(
                           "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer",
                           isActive
-                            ? "bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-bold shadow-md"
-                            : "text-emerald-100/80 hover:bg-[#3B4148] hover:text-white dark:text-emerald-200/70 dark:hover:bg-[#353B41] dark:hover:text-white"
+                            ? "bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 font-bold shadow-md"
+                            : "text-emerald-100/80 hover:bg-[#3D546B] hover:text-white dark:text-emerald-200/70 dark:hover:bg-[#3A5068] dark:hover:text-white"
                         )
                       }
                     >
@@ -258,13 +258,13 @@ export default function MainLayout() {
           </nav>
         </div>
         
-        <div className="mt-auto p-3.5 border-t border-[#3B4148] dark:border-[#353B41] shrink-0 bg-[#23272B]/90">
+        <div className="mt-auto p-3.5 border-t border-[#3D546B] dark:border-[#3A5068] shrink-0 bg-[#2A3B4D]/90">
           <div 
             onClick={() => setShowChangePassword(true)}
-            className="flex items-center gap-3 p-2.5 bg-[#3B4148]/60 hover:bg-[#3B4148] rounded-xl mb-3 cursor-pointer transition-colors border border-[#525A63]/50"
+            className="flex items-center gap-3 p-2.5 bg-[#3D546B]/60 hover:bg-[#3D546B] rounded-xl mb-3 cursor-pointer transition-colors border border-[#4F6A85]/50"
             title="Ganti kata sandi akun saya"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-extrabold flex items-center justify-center text-xs shadow-xs uppercase">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#EAF0F6] to-[#D3DEEA] text-slate-950 font-extrabold flex items-center justify-center text-xs shadow-xs uppercase">
               {currentUser?.name ? currentUser.name.split(' ').map((n: string) => n[0]).slice(0, 2).join('') : 'AD'}
             </div>
             <div className="flex-1 min-w-0">

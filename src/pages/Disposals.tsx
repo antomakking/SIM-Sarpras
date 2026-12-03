@@ -209,7 +209,7 @@ export default function Disposals() {
         title="Barang Inventaris"
         desc="Alur: usulan (aset rusak berat / hilang / usang) → pemeriksaan tim → persetujuan Kepala Sekolah → pelaksanaan & Berita Acara. Unit yang dihapus otomatis keluar dari Buku Inventaris dan KIR."
         actions={
-          <Button onClick={openCreate} className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-bold border-none">
+          <Button onClick={openCreate} className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 font-bold border-none">
             <Plus className="w-4 h-4 mr-1.5" /> Buat Usulan Penghapusan
           </Button>
         }

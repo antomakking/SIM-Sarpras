@@ -96,8 +96,8 @@ export default function Login() {
             style={{ transitionProperty: 'opacity, transform' }}
           >
             {/* Latar bawaan bila foto sekolah belum dipasang di public/cover-N.jpg */}
-            <div className={`absolute inset-0 bg-gradient-to-br ${['from-[#2B3035] via-[#3B4148] to-[#5B636C]', 'from-[#25292E] via-[#3B4148] to-[#4B5563]', 'from-[#1F2327] via-[#2B3035] to-[#525A63]'][index % 3]}`} />
-            <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #E5E7EB 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+            <div className={`absolute inset-0 bg-gradient-to-br ${['from-[#33475C] via-[#3D546B] to-[#5A7590]', 'from-[#2C3E51] via-[#3D546B] to-[#5E7C9A]', 'from-[#263646] via-[#33475C] to-[#4F6A85]'][index % 3]}`} />
+            <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #EAF0F6 1px, transparent 0)', backgroundSize: '28px 28px' }} />
             <img 
               src={slide.image} 
               alt={slide.title} 
@@ -114,7 +114,7 @@ export default function Login() {
         {/* Top Branding Badge on Cover */}
         <div className="absolute top-8 left-8 flex items-center gap-3 z-10 bg-slate-950/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg">
           <img 
-            src="/logo.svg" 
+            src="/logo.png" 
             alt="Logo SMK IT" 
             className="w-7 h-7 object-contain"
           />
@@ -190,7 +190,7 @@ export default function Login() {
           <div className="flex flex-col items-center text-center space-y-2.5">
             <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/50 shadow-sm">
               <img 
-                src="/logo.svg" 
+                src="/logo.png" 
                 alt="Logo SMK IT Ibnul Qayyim" 
                 className="h-16 w-16 object-contain" 
               />
@@ -316,7 +316,7 @@ export default function Login() {
               </div>
             </div>
 
-            <Button type="submit" disabled={submitting} className="w-full h-11 bg-[#2B3035] hover:bg-[#1F2327] text-white rounded-xl text-sm font-bold tracking-wide mt-1 border-none transition-colors">
+            <Button type="submit" disabled={submitting} className="w-full h-11 bg-[#33475C] hover:bg-[#263646] text-white rounded-xl text-sm font-bold tracking-wide mt-1 border-none transition-colors">
               <ShieldCheck className="w-4 h-4 mr-2" /> {submitting ? 'Memeriksa akun…' : 'Masuk ke Dashboard Sarpras'}
             </Button>
           </form>

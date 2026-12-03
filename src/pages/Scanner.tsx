@@ -149,7 +149,7 @@ export default function Scanner() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
 
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -157,18 +157,18 @@ export default function Scanner() {
               variant="outline" 
               size="icon" 
               onClick={() => navigate(-1)} 
-              className="rounded-xl bg-[#3B4148]/80 hover:bg-[#474E56] text-white border-[#525A63] shrink-0"
+              className="rounded-xl bg-[#3D546B]/80 hover:bg-[#4A6580] text-white border-[#4F6A85] shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
+                <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                <span className="text-[#E5E7EB]">Pemindai QR</span> & Barcode
+                <span className="text-[#EAF0F6]">Pemindai QR</span> & Barcode
               </h1>
               <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed">
                 Scan label fisik atau verifikasi kode unit aset secara langsung dengan kamera perangkat.
@@ -178,7 +178,7 @@ export default function Scanner() {
           <Button 
             variant="outline" 
             onClick={() => navigate('/inventory')} 
-            className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium rounded-xl transition-all shadow-xs"
+            className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium rounded-xl transition-all shadow-xs"
           >
             Lihat Daftar Inventaris
           </Button>
@@ -222,7 +222,7 @@ export default function Scanner() {
                     onChange={(e) => setManualCode(e.target.value)}
                     className="rounded-xl"
                   />
-                  <Button type="submit" className="bg-[#374151] hover:bg-[#1F2937] text-white rounded-xl">
+                  <Button type="submit" className="bg-[#4A6987] hover:bg-[#3A5470] text-white rounded-xl">
                     <Search className="w-4 h-4 mr-1.5" /> Cari
                   </Button>
                 </form>
@@ -351,7 +351,7 @@ export default function Scanner() {
                             className={`w-full rounded-xl h-11 transition-all ${
                               isNotBorrowable 
                                 ? 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-600 cursor-not-allowed' 
-                                : 'bg-[#374151] hover:bg-[#1F2937] text-white'
+                                : 'bg-[#4A6987] hover:bg-[#3A5470] text-white'
                             }`}
                           >
                             {isNotBorrowable ? (
@@ -400,11 +400,11 @@ export default function Scanner() {
                     </div>
                   </>
                 ) : matchedBook ? (
-                  <Button onClick={() => navigate('/books')} className="w-full bg-[#2B3035] hover:bg-[#3B4148] text-white rounded-xl h-11">
-                    <BookOpen className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Buka di Sirkulasi Perpustakaan
+                  <Button onClick={() => navigate('/books')} className="w-full bg-[#33475C] hover:bg-[#3D546B] text-white rounded-xl h-11">
+                    <BookOpen className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Buka di Sirkulasi Perpustakaan
                   </Button>
                 ) : (
-                  <Button onClick={() => navigate('/inventory')} className="w-full bg-[#374151] hover:bg-[#1F2937] text-white rounded-xl">
+                  <Button onClick={() => navigate('/inventory')} className="w-full bg-[#4A6987] hover:bg-[#3A5470] text-white rounded-xl">
                     <PlusCircle className="w-4 h-4 mr-2" /> Daftarkan Sebagai Aset Baru
                   </Button>
                 )}
@@ -454,7 +454,7 @@ export default function Scanner() {
               </div>
               <div className="flex justify-end gap-2 pt-4 border-t">
                 <Button type="button" variant="outline" onClick={() => setShowBorrowModal(false)}>Batal</Button>
-                <Button type="submit" className="bg-[#374151] hover:bg-[#1F2937] text-white">Konfirmasi Pinjam</Button>
+                <Button type="submit" className="bg-[#4A6987] hover:bg-[#3A5470] text-white">Konfirmasi Pinjam</Button>
               </div>
             </form>
           </div>
