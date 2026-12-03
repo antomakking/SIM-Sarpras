@@ -33,7 +33,7 @@ export function createSchoolPdfDocument(options: ReportHeaderOptions): { doc: js
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
-  doc.setTextColor(31, 41, 55);
+  doc.setTextColor(56, 75, 96);
   const school = getSignatorySettings();
   doc.text((school.schoolName || 'SMK IT IBNUL QAYYIM MAKASSAR').toUpperCase(), pageWidth / 2, 18, { align: 'center' });
 
@@ -48,7 +48,7 @@ export function createSchoolPdfDocument(options: ReportHeaderOptions): { doc: js
   const leftMargin = 14;
   const rightMargin = pageWidth - 14;
   
-  doc.setDrawColor(55, 65, 81);
+  doc.setDrawColor(70, 94, 120);
   doc.setLineWidth(0.7);
   doc.line(leftMargin, 30, rightMargin, 30);
   
@@ -184,7 +184,7 @@ export function downloadLoansPdf(loans: any[], startDate?: string, endDate?: str
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81], 
+      fillColor: [70, 94, 120], 
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -247,7 +247,7 @@ export function downloadMaintenancePdf(maintenanceList: any[]) {
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81],
+      fillColor: [70, 94, 120],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -332,7 +332,7 @@ export function downloadAssetsPdf(assets: any[]) {
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81],
+      fillColor: [70, 94, 120],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -411,7 +411,7 @@ export function downloadKIRPdf(assets: any[], roomName: string, rooms: any[] = [
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81],
+      fillColor: [70, 94, 120],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -485,7 +485,7 @@ export function downloadBooksPdf(books: any[], fundingFilter = 'SEMUA', category
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81],
+      fillColor: [70, 94, 120],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -573,7 +573,7 @@ export function downloadBhpPdf(consumables: any[], categoryFilter = 'SEMUA', sta
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81],
+      fillColor: [70, 94, 120],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -672,7 +672,7 @@ export function downloadStockOpnamePdf(session: any, customItems?: any[], filter
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [55, 65, 81],
+      fillColor: [70, 94, 120],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -850,7 +850,7 @@ export function downloadAssetHistoryPdf(
       lineWidth: 0.2
     },
     headStyles: {
-      fillColor: [55, 65, 81], 
+      fillColor: [70, 94, 120], 
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center',

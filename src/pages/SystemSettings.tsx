@@ -162,10 +162,10 @@ export default function SystemSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
         <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight flex items-center gap-3">
-          <Settings className="w-7 h-7 text-[#E5E7EB]" />
-          <span><span className="text-[#E5E7EB]">Pengaturan</span> Sistem</span>
+          <Settings className="w-7 h-7 text-[#EAF0F6]" />
+          <span><span className="text-[#EAF0F6]">Pengaturan</span> Sistem</span>
         </h1>
         <p className="text-emerald-100/90 text-sm mt-1.5 max-w-3xl">
           Identitas sekolah untuk kop laporan, pejabat penandatangan, serta backup, pemulihan, dan pengosongan data.

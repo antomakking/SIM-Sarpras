@@ -139,17 +139,17 @@ export default function Loans() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#E5E7EB]">Peminjaman</span> & Pengembalian Aset
+              <span className="text-[#EAF0F6]">Peminjaman</span> & Pengembalian Aset
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Pencatatan sirkulasi peminjaman sarana pembelajaran dan reservasi ruangan secara tertib.
@@ -160,21 +160,21 @@ export default function Loans() {
             <Button 
               onClick={handleExportLoansExcel} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
             >
-              <FileSpreadsheet className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor Excel
+              <FileSpreadsheet className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Ekspor Excel
             </Button>
             <Button 
               onClick={() => downloadLoansPdf(filteredLoans)} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
               title="Unduh langsung berkas PDF data peminjaman"
             >
-              <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF
+              <Download className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Ekspor PDF
             </Button>
             <Button 
               onClick={() => { setEditingId(null); setNewLoan(defaultLoan); setShowAddForm(true); }} 
-              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Buat Peminjaman
             </Button>
@@ -356,7 +356,7 @@ export default function Loans() {
               
               <div className="flex justify-end gap-3 pt-6 border-t mt-6">
                 <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setEditingId(null); setNewLoan(defaultLoan); }}>Batal</Button>
-                <Button type="submit" className="bg-[#374151] hover:bg-[#1F2937] text-white">
+                <Button type="submit" className="bg-[#4A6987] hover:bg-[#3A5470] text-white">
                   <Save className="w-4 h-4 mr-2" /> Simpan Peminjaman
                 </Button>
               </div>

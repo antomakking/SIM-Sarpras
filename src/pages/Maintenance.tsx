@@ -489,17 +489,17 @@ export default function Maintenance() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#E5E7EB]">Pemeliharaan</span> & Perbaikan Aset
+              <span className="text-[#EAF0F6]">Pemeliharaan</span> & Perbaikan Aset
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Jadwal servis berkala, pencatatan perbaikan barang rusak, riwayat pengerjaan teknisi, dan pembaruan otomatis status kelayakan aset.
@@ -509,7 +509,7 @@ export default function Maintenance() {
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
             <Button 
               onClick={() => handleOpenAddModal()} 
-              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Catat Servis / Perbaikan
             </Button>
@@ -519,7 +519,7 @@ export default function Maintenance() {
                 setTimeout(() => window.print(), 200);
               }} 
               variant="outline" 
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium"
             >
               <Printer className="w-4 h-4 mr-1.5" /> Cetak SPK / Rekap
             </Button>
@@ -618,7 +618,7 @@ export default function Maintenance() {
           onClick={() => setActiveTab('jadwal')}
           className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${
             activeTab === 'jadwal'
-              ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md'
+              ? 'bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 shadow-md'
               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
@@ -634,7 +634,7 @@ export default function Maintenance() {
           onClick={() => setActiveTab('perbaikan')}
           className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${
             activeTab === 'perbaikan'
-              ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md'
+              ? 'bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 shadow-md'
               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
@@ -650,7 +650,7 @@ export default function Maintenance() {
           onClick={() => setActiveTab('riwayat')}
           className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${
             activeTab === 'riwayat'
-              ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md'
+              ? 'bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 shadow-md'
               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
@@ -661,7 +661,7 @@ export default function Maintenance() {
           onClick={() => setActiveTab('spk')}
           className={`flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all ${
             activeTab === 'spk'
-              ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 shadow-md'
+              ? 'bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] text-slate-950 shadow-md'
               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
@@ -1062,7 +1062,7 @@ export default function Maintenance() {
           {/* Printable Official Header */}
           <div className="bg-white text-slate-950 p-8 rounded-2xl border border-slate-300 print:border-none print:p-0">
             <div className="flex items-center gap-4 mb-6 border-b-2 border-slate-900 pb-4 text-left">
-              <img src="/logo.svg" alt="Logo SMK IT Ibnul Qayyim" className="w-16 h-16 object-contain shrink-0" />
+              <img src="/logo.png" alt="Logo SMK IT Ibnul Qayyim" className="w-16 h-16 object-contain shrink-0" />
               <div className="flex-1">
                 <h1 className="text-base font-bold uppercase tracking-wider text-slate-900">SMK IT IBNUL QAYYIM</h1>
                 <h2 className="text-sm font-semibold uppercase text-slate-800">Laporan Rekapitulasi Pemeliharaan & Jadwal Servis Aset</h2>

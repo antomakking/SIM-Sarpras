@@ -4,14 +4,14 @@ import { cn } from '../lib/utils';
 
 export function PageHeader({ title, highlight, desc, actions }: { title: string; highlight: string; desc: string; actions?: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+    <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
       <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
         <div className="min-w-0">
-          <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 mb-2">
+          <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 mb-2">
             <Sparkles className="w-3.5 h-3.5" /> Siklus Hidup Aset
           </span>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
-            <span className="text-[#E5E7EB]">{highlight}</span> {title}
+            <span className="text-[#EAF0F6]">{highlight}</span> {title}
           </h1>
           <p className="text-emerald-100/90 text-sm mt-1.5 max-w-3xl">{desc}</p>
         </div>

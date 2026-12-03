@@ -478,20 +478,20 @@ export default function Books() {
       {/* ========================================================================= */}
       {/* HEADER SECTION: FOREST TEAL & GOLDEN AMBER ARCHETYPE                      */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Library className="w-3.5 h-3.5 text-[#E5E7EB]" /> Perpustakaan & Sumber Belajar
+              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Library className="w-3.5 h-3.5 text-[#EAF0F6]" /> Perpustakaan & Sumber Belajar
               </span>
               <span className="bg-emerald-950/60 text-emerald-300 border border-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                 SMK IT Ibnul Qayyim
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              Manajemen <span className="text-[#E5E7EB]">Koleksi Buku</span> & Sirkulasi
+              Manajemen <span className="text-[#EAF0F6]">Koleksi Buku</span> & Sirkulasi
             </h1>
             <p className="text-emerald-100/90 text-xs sm:text-sm mt-1.5 leading-relaxed max-w-3xl">
               Informasi lengkap judul, ketersediaan stok fisik per eksemplar, sirkulasi peminjaman siswa/guru, serta monitoring kondisi buku pembelajaran vokasi.
@@ -505,10 +505,10 @@ export default function Books() {
                 setTimeout(() => window.print(), 200);
               }}
               variant="outline"
-              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs cursor-pointer active:scale-95"
+              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs cursor-pointer active:scale-95"
               title="Buka dialog pratinjau & cetak label QR Code koleksi buku"
             >
-              <QrCode className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Cetak QR Code & Label
+              <QrCode className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Cetak QR Code & Label
             </Button>
             <Button
               onClick={() => {
@@ -516,7 +516,7 @@ export default function Books() {
                 setBookFormData(defaultBookForm);
                 setShowAddBookModal(true);
               }}
-              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Judul Buku
             </Button>
@@ -610,7 +610,7 @@ export default function Books() {
             onClick={() => setActiveTab('CATALOG')}
             variant={activeTab === 'CATALOG' ? 'default' : 'ghost'}
             className={activeTab === 'CATALOG' 
-              ? 'bg-[#2B3035] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
+              ? 'bg-[#33475C] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
               : 'text-slate-600 dark:text-slate-400 text-xs h-9'}
           >
             <BookOpen className="w-3.5 h-3.5 mr-1.5" />
@@ -621,7 +621,7 @@ export default function Books() {
             onClick={() => setActiveTab('LOANS')}
             variant={activeTab === 'LOANS' ? 'default' : 'ghost'}
             className={activeTab === 'LOANS' 
-              ? 'bg-[#2B3035] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
+              ? 'bg-[#33475C] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
               : 'text-slate-600 dark:text-slate-400 text-xs h-9'}
           >
             <CalendarClock className="w-3.5 h-3.5 mr-1.5" />
@@ -632,7 +632,7 @@ export default function Books() {
             onClick={() => setActiveTab('CONDITIONS')}
             variant={activeTab === 'CONDITIONS' ? 'default' : 'ghost'}
             className={activeTab === 'CONDITIONS' 
-              ? 'bg-[#2B3035] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
+              ? 'bg-[#33475C] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
               : 'text-slate-600 dark:text-slate-400 text-xs h-9'}
           >
             <BadgeCheck className="w-3.5 h-3.5 mr-1.5" />
@@ -643,7 +643,7 @@ export default function Books() {
             onClick={() => setActiveTab('PRINT_LABELS')}
             variant={activeTab === 'PRINT_LABELS' ? 'default' : 'ghost'}
             className={activeTab === 'PRINT_LABELS' 
-              ? 'bg-[#2B3035] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
+              ? 'bg-[#33475C] dark:bg-emerald-950 text-white font-bold text-xs h-9 rounded-xl shadow-xs' 
               : 'text-slate-600 dark:text-slate-400 text-xs h-9'}
           >
             <QrCode className="w-3.5 h-3.5 mr-1.5" />
@@ -792,7 +792,7 @@ export default function Books() {
                               {book.category}
                             </span>
                             <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium">
-                              <Bookmark className="w-3 h-3 text-[#E5E7EB]" /> {book.rackLocation}
+                              <Bookmark className="w-3 h-3 text-[#EAF0F6]" /> {book.rackLocation}
                             </span>
                           </TableCell>
 
@@ -837,10 +837,10 @@ export default function Books() {
                                 size="sm"
                                 disabled={book.availableCopies <= 0}
                                 onClick={() => openNewLoanForBook(book)}
-                                className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-8 px-3 rounded-lg shadow-xs gap-1"
+                                className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-8 px-3 rounded-lg shadow-xs gap-1"
                                 title={book.availableCopies <= 0 ? "Semua eksemplar sedang dipinjam" : "Catat peminjaman buku ini"}
                               >
-                                <CalendarClock className="w-3.5 h-3.5 text-[#E5E7EB]" /> Pinjam
+                                <CalendarClock className="w-3.5 h-3.5 text-[#EAF0F6]" /> Pinjam
                               </Button>
                               <Button
                                 size="sm"
@@ -908,7 +908,7 @@ export default function Books() {
                                       >
                                         <div className="flex items-center justify-between">
                                           <span className="font-mono font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                                            <Bookmark className="w-3 h-3 text-[#E5E7EB]" /> Eksemplar #{copy.copyNumber}
+                                            <Bookmark className="w-3 h-3 text-[#EAF0F6]" /> Eksemplar #{copy.copyNumber}
                                           </span>
                                           <span className={`text-[10px] font-bold px-2 py-0.2 rounded-full uppercase ${
                                             copy.status === 'TERSEDIA' 
@@ -971,7 +971,7 @@ export default function Books() {
                                               className="text-[10px] h-6 px-1.5 text-slate-600 dark:text-slate-400 hover:text-emerald-600 gap-1"
                                               title="Pratinjau & Cetak QR Code Eksemplar Ini"
                                             >
-                                              <QrCode className="w-3 h-3 text-[#E5E7EB]" /> QR Label
+                                              <QrCode className="w-3 h-3 text-[#EAF0F6]" /> QR Label
                                             </Button>
 
                                             {copy.status === 'TERSEDIA' && (
@@ -1039,9 +1039,9 @@ export default function Books() {
                   openNewLoanForBook(books[0]);
                 }
               }}
-              className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs gap-1.5"
+              className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs gap-1.5"
             >
-              <Plus className="w-4 h-4 text-[#E5E7EB]" /> Catat Peminjaman Baru
+              <Plus className="w-4 h-4 text-[#EAF0F6]" /> Catat Peminjaman Baru
             </Button>
           </div>
 
@@ -1306,9 +1306,9 @@ export default function Books() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <Button
                   onClick={() => window.print()}
-                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-9 px-4 rounded-xl gap-2 shadow-xs"
+                  className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-4 rounded-xl gap-2 shadow-xs"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#E5E7EB]" /> Cetak Semua ({filteredLabelItems.length} Label QR)
+                  <Printer className="w-3.5 h-3.5 text-[#EAF0F6]" /> Cetak Semua ({filteredLabelItems.length} Label QR)
                 </Button>
               </div>
             </div>
@@ -1359,7 +1359,7 @@ export default function Books() {
                   {/* Header Sticker */}
                   <div className="flex items-center justify-between border-b border-slate-300 pb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <img src="/logo.svg" alt="Logo" className="w-4 h-4 object-contain" />
+                      <img src="/logo.png" alt="Logo" className="w-4 h-4 object-contain" />
                       <span className="text-[9px] font-black uppercase tracking-tight text-slate-900">SMK IT Ibnul Qayyim</span>
                     </div>
                     <span className="text-[8px] font-bold px-1.5 py-0.2 bg-slate-100 text-slate-700 rounded uppercase">
@@ -1579,7 +1579,7 @@ export default function Books() {
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-9 px-5 rounded-xl shadow-xs"
+                  className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-5 rounded-xl shadow-xs"
                 >
                   {editingBook ? 'Perbarui Data Buku' : 'Simpan Judul & Buat Eksemplar'}
                 </Button>
@@ -1724,7 +1724,7 @@ export default function Books() {
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-9 px-5 rounded-xl shadow-xs"
+                  className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-5 rounded-xl shadow-xs"
                 >
                   Konfirmasi Peminjaman
                 </Button>
@@ -1838,7 +1838,7 @@ export default function Books() {
               {/* Modal Header */}
               <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-950/60 shrink-0 print:hidden">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#2B3035] text-[#E5E7EB] flex items-center justify-center shadow-xs">
+                  <div className="w-10 h-10 rounded-xl bg-[#33475C] text-[#EAF0F6] flex items-center justify-center shadow-xs">
                     <QrCode className="w-5 h-5" />
                   </div>
                   <div>
@@ -1919,7 +1919,7 @@ export default function Books() {
                         {/* Header */}
                         <div className="flex items-center justify-between border-b border-slate-300 pb-1.5">
                           <div className="flex items-center gap-1.5">
-                            <img src="/logo.svg" alt="Logo" className="w-4 h-4 object-contain" />
+                            <img src="/logo.png" alt="Logo" className="w-4 h-4 object-contain" />
                             <div className="leading-none">
                               <span className="text-[8.5px] font-black uppercase tracking-tight text-slate-900 block">SMK IT Ibnul Qayyim</span>
                               <span className="text-[7px] text-slate-500 font-semibold">Perpustakaan Vokasi</span>
@@ -1992,9 +1992,9 @@ export default function Books() {
                   </Button>
                   <Button
                     onClick={() => window.print()}
-                    className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-9 px-4 rounded-xl gap-2 shadow-xs"
+                    className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-4 rounded-xl gap-2 shadow-xs"
                   >
-                    <Printer className="w-4 h-4 text-[#E5E7EB]" /> Cetak Semua ({modalFilteredItems.length} Stiker QR)
+                    <Printer className="w-4 h-4 text-[#EAF0F6]" /> Cetak Semua ({modalFilteredItems.length} Stiker QR)
                   </Button>
                 </div>
               </div>
@@ -2012,7 +2012,7 @@ export default function Books() {
             <div className="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-800 print:hidden">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center">
-                  <QrCode className="w-4 h-4 text-[#E5E7EB]" />
+                  <QrCode className="w-4 h-4 text-[#EAF0F6]" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">
@@ -2036,7 +2036,7 @@ export default function Books() {
               {/* Header Sticker */}
               <div className="flex items-center justify-between border-b border-slate-300 pb-2">
                 <div className="flex items-center gap-1.5">
-                  <img src="/logo.svg" alt="Logo" className="w-5 h-5 object-contain" />
+                  <img src="/logo.png" alt="Logo" className="w-5 h-5 object-contain" />
                   <div className="leading-tight">
                     <span className="text-[9px] font-black uppercase tracking-tight text-slate-900 block">SMK IT Ibnul Qayyim</span>
                     <span className="text-[7.5px] text-slate-500 font-semibold">Perpustakaan Vokasi</span>
@@ -2109,9 +2109,9 @@ export default function Books() {
                 <Button
                   size="sm"
                   onClick={() => window.print()}
-                  className="bg-[#2B3035] hover:bg-[#3B4148] text-white font-bold text-xs h-9 px-4 rounded-xl gap-1.5 shadow-xs"
+                  className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-4 rounded-xl gap-1.5 shadow-xs"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#E5E7EB]" /> Cetak Stiker QR Ini
+                  <Printer className="w-3.5 h-3.5 text-[#EAF0F6]" /> Cetak Stiker QR Ini
                 </Button>
               </div>
             </div>
