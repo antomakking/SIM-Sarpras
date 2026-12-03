@@ -2,6 +2,43 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Tema abu-abu khas SMK.
+ * Kelas "emerald-*" yang dipakai di seluruh halaman diarahkan ke palet abu-abu,
+ * sehingga warna tema cukup diubah di sini. Warna status (hijau/kuning/merah)
+ * memakai kelas green/amber/rose dan tidak terpengaruh.
+ */
+@theme {
+  --color-emerald-50: #f8f9fa;
+  --color-emerald-100: #f1f3f5;
+  --color-emerald-200: #e2e5e9;
+  --color-emerald-300: #cbd0d6;
+  --color-emerald-400: #9aa1aa;
+  --color-emerald-500: #6b737d;
+  --color-emerald-600: #4b535c;
+  --color-emerald-700: #3a4149;
+  --color-emerald-800: #2b3137;
+  --color-emerald-900: #1d2126;
+  --color-emerald-950: #121518;
+
+  /* Abu-abu netral (tanpa semburat biru) untuk teks, garis, dan mode gelap */
+  --color-slate-50: #f8f9fa;
+  --color-slate-100: #f1f3f5;
+  --color-slate-200: #e4e6e9;
+  --color-slate-300: #cfd3d8;
+  --color-slate-400: #9ba1a9;
+  --color-slate-500: #6c727b;
+  --color-slate-600: #50565e;
+  --color-slate-700: #3d424a;
+  --color-slate-800: #2a2e34;
+  --color-slate-900: #1b1e22;
+  --color-slate-950: #111316;
+}
+
+body {
+  background-color: #f3f4f6;
+}
+
 /* Custom Scrollbar for Sidebar */
 .sidebar-scrollbar::-webkit-scrollbar {
   width: 6px;
@@ -26,11 +63,11 @@
   background: transparent;
 }
 .main-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(16, 185, 129, 0.3);
+  background-color: rgba(107, 114, 128, 0.3);
   border-radius: 10px;
 }
 .main-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(16, 185, 129, 0.6);
+  background-color: rgba(107, 114, 128, 0.55);
 }
 .dark .main-scrollbar::-webkit-scrollbar-thumb {
   background-color: rgba(148, 163, 184, 0.2);

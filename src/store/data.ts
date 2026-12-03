@@ -2253,6 +2253,12 @@ export const initialUsers: UserAccount[] = [
 ];
 
 export interface SignatorySettings {
+  /** Identitas sekolah untuk kop surat / laporan */
+  foundationName?: string;
+  schoolName?: string;
+  schoolContact?: string;
+  schoolInfo?: string;
+  schoolAddress?: string;
   city: string;
   headmaster: {
     name: string;
@@ -2616,6 +2622,11 @@ export const initialStockOpnames: StockOpnameSession[] = [
 ];
 
 export const initialSignatorySettings: SignatorySettings = {
+  foundationName: 'Yayasan Pendidikan Ibnul Qayyim Makassar',
+  schoolName: 'SMK IT Ibnul Qayyim Makassar',
+  schoolInfo: 'Program Keahlian: Rekayasa Perangkat Lunak & Bisnis Digital | NPSN: (isi di Pengaturan Sistem)',
+  schoolContact: 'Email: smkit@iqis.sch.id',
+  schoolAddress: 'Makassar, Sulawesi Selatan (isi alamat lengkap di Pengaturan Sistem)',
   city: 'Makassar',
   headmaster: {
     name: 'Anto, S.E.I., M.E., Gr., MCF.',

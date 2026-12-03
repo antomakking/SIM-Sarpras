@@ -1,3 +1,6 @@
+import { getSignatorySettings } from '../utils/pdfExport';
+import { getCurrentUser } from '../store/auth';
+import { readSheetRows, mapConsumableRows, downloadTemplate } from '../utils/excelImport';
 import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -203,8 +206,12 @@ export default function Consumables() {
   };
 
   const generateNextCode = (catCode: string) => {
-    const existingInCat = consumables.filter((c: any) => c.category === catCode || (c.itemCode && c.itemCode.startsWith(catCode)));
-    const nextNum = existingInCat.length + 1;
+    const nums = consumables
+      .map((c: any) => String(c.itemCode || ''))
+      .filter((code: string) => code.startsWith(`${catCode}-`))
+      .map((code: string) => parseInt(code.slice(catCode.length + 1), 10))
+      .filter((n: number) => Number.isFinite(n));
+    const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
     return `${catCode}-${nextNum.toString().padStart(2, '0')}`;
   };
 
@@ -264,42 +271,23 @@ export default function Consumables() {
     });
   };
 
-  const handleImportExcel = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      const today = new Date();
-      const dateStr = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()} ${today.getHours().toString().padStart(2, '0')}:${today.getMinutes().toString().padStart(2, '0')}:${today.getSeconds().toString().padStart(2, '0')}`;
-      
-      const importedItems = [
-        {
-          id: 'bhp_' + Date.now() + '_1',
-          itemCode: generateNextCode('BHP-ADM'),
-          name: `Kertas Amplop Resmi Sekolah (${file.name})`,
-          category: 'BHP-ADM',
-          subcategory: 'Kertas & Cetak',
-          stock: 25,
-          unit: 'pack',
-          reorderPoint: 5,
-          location: 'Gudang TU',
-          history: [{ id: 'h_' + Date.now(), type: 'Masuk', qty: 25, finalStock: 25, actor: 'Import Excel', notes: `Impor dari file ${file.name}`, date: dateStr }]
-        },
-        {
-          id: 'bhp_' + Date.now() + '_2',
-          itemCode: generateNextCode('BHP-LAB'),
-          name: `Kabel LAN RJ45 Cat6 Belden (${file.name})`,
-          category: 'BHP-LAB',
-          subcategory: 'Kabel & Konektor',
-          stock: 15,
-          unit: 'roll',
-          reorderPoint: 3,
-          location: 'Lab Komputer',
-          history: [{ id: 'h_' + (Date.now() + 1), type: 'Masuk', qty: 15, finalStock: 15, actor: 'Import Excel', notes: `Impor dari file ${file.name}`, date: dateStr }]
-        }
-      ];
-
-      setConsumables([...importedItems, ...consumables]);
-      alert(`Berhasil mengimpor data barang dari ${file.name}`);
-      e.target.value = '';
+  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const rows = await readSheetRows(file);
+      const { items, skipped } = mapConsumableRows(rows, consumables, getCurrentUser()?.name || 'Import Excel');
+      if (items.length === 0) {
+        alert(`Tidak ada data yang dapat diimpor dari ${file.name}.\n${skipped.slice(0, 10).join('\n')}\n\nGunakan tombol "Unduh Templat" agar format kolom sesuai.`);
+        return;
+      }
+      if (!window.confirm(`Impor ${items.length} barang BHP dari ${file.name}?${skipped.length ? `\n${skipped.length} baris dilewati.` : ''}`)) return;
+      setConsumables((prev: any[]) => [...items, ...prev]);
+      alert(`Berhasil mengimpor ${items.length} barang.${skipped.length ? `\n\nBaris dilewati:\n${skipped.slice(0, 15).join('\n')}` : ''}`);
+    } catch (err) {
+      console.error(err);
+      alert('File tidak dapat dibaca. Pastikan formatnya .xlsx, .xls, atau .csv.');
     }
   };
 
@@ -326,7 +314,7 @@ export default function Consumables() {
           type: 'Masuk',
           qty: Number(newItem.stock) || 0,
           finalStock: Number(newItem.stock) || 0,
-          actor: 'Admin',
+          actor: getCurrentUser()?.name || 'Petugas',
           notes: 'Registrasi Barang Baru',
           date: dateStr
         }
@@ -355,7 +343,7 @@ export default function Consumables() {
           type: 'Masuk',
           qty: qty,
           finalStock: newStock,
-          actor: 'Admin',
+          actor: getCurrentUser()?.name || 'Petugas',
           notes: notes || 'Restock Barang Masuk',
           date: dateStr
         };
@@ -385,7 +373,7 @@ export default function Consumables() {
           type: 'Keluar',
           qty: qty,
           finalStock: newStock,
-          actor: 'Admin',
+          actor: getCurrentUser()?.name || 'Petugas',
           notes: notes || 'Pengeluaran Barang',
           date: dateStr
         };
@@ -426,25 +414,23 @@ export default function Consumables() {
       />
 
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-[#FFB800]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
 
         <div className="relative z-10 flex flex-col gap-5">
           <div className="w-full">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim
+              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim
               </span>
               <button 
                 onClick={() => setIsGuideOpen(true)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-200 hover:text-[#FFB800] bg-white/5 hover:bg-white/10 px-3 py-0.5 rounded-full border border-emerald-400/20 transition-colors shadow-xs"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-200 hover:text-[#E5E7EB] bg-white/5 hover:bg-white/10 px-3 py-0.5 rounded-full border border-emerald-400/20 transition-colors shadow-xs"
               >
-                <Info className="w-3.5 h-3.5 text-[#FFB800]" /> Panduan 5 Kategori BHP
+                <Info className="w-3.5 h-3.5 text-[#E5E7EB]" /> Panduan 5 Kategori BHP
               </button>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#FFB800]">Barang</span> Habis Pakai (BHP)
+              <span className="text-[#E5E7EB]">Barang</span> Habis Pakai (BHP)
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 truncate whitespace-nowrap">
               Klasifikasi logistik sekolah: Administrasi & Kantor (BHP-ADM), Belajar & KBM (BHP-KBM), Lab Komputer (BHP-LAB), Kebersihan (BHP-KBR), serta UKS & Konsumsi (BHP-UKS).
@@ -453,23 +439,31 @@ export default function Consumables() {
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Button 
+              onClick={() => downloadTemplate('consumable')} 
+              variant="outline" 
+              title="Unduh templat Excel untuk impor"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
+            >
+              <Download className="w-4 h-4 mr-2 text-[#E5E7EB]" /> Unduh Templat
+            </Button>
+            <Button 
               variant="outline" 
               onClick={() => fileInputRef.current?.click()} 
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Upload className="h-4 w-4 mr-2 text-[#FFB800]" /> Impor Excel
+              <Upload className="h-4 w-4 mr-2 text-[#E5E7EB]" /> Impor Excel
             </Button>
             <Button 
               variant="outline" 
               onClick={() => { resetForm(); setIsRestockOpen(true); }}
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
               <ArrowUpFromLine className="h-4 w-4 mr-2 text-emerald-400" /> Restok Masuk
             </Button>
             <Button 
               variant="outline" 
               onClick={() => { resetForm(); setIsOutOpen(true); }}
-              className="bg-[#064237]/80 hover:bg-[#085244] text-rose-200 border-rose-900/50 font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-rose-200 border-rose-900/50 font-medium transition-all shadow-xs"
             >
               <ArrowDownToLine className="h-4 w-4 mr-2 text-rose-400" /> Catat Keluar
             </Button>
@@ -481,9 +475,9 @@ export default function Consumables() {
                 setPdfFilterLocation('ALL');
                 setIsPdfExportOpen(true); 
               }}
-              className="bg-[#064237]/90 hover:bg-[#085244] text-[#FFB800] border-[#FFB800]/50 hover:border-[#FFB800] font-semibold transition-all shadow-xs"
+              className="bg-[#3B4148]/90 hover:bg-[#474E56] text-[#E5E7EB] border-[#E5E7EB]/50 hover:border-[#E5E7EB] font-semibold transition-all shadow-xs"
             >
-              <FileText className="h-4 w-4 mr-2 text-[#FFB800]" /> Ekspor PDF Stok
+              <FileText className="h-4 w-4 mr-2 text-[#E5E7EB]" /> Ekspor PDF Stok
             </Button>
             <Button 
               onClick={() => { 
@@ -494,7 +488,7 @@ export default function Consumables() {
                 });
                 setIsNewItemOpen(true); 
               }} 
-              className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <PackagePlus className="h-4 w-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Barang Baru
             </Button>
@@ -528,7 +522,7 @@ export default function Consumables() {
               onClick={() => setSelectedCategoryTab(cat.code)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#FFB800] to-[#E67E00] text-slate-950 border-amber-400 font-bold shadow-xs'
+                  ? 'bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] text-slate-950 border-amber-400 font-bold shadow-xs'
                   : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-300 dark:hover:border-emerald-700'
               }`}
             >
@@ -717,7 +711,7 @@ export default function Consumables() {
           <Card className="w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200 border border-slate-200 dark:border-slate-800">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-[#E67E00]">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-[#C9CED6]">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
@@ -902,7 +896,7 @@ export default function Consumables() {
 
                 <div className="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                   <Button type="button" variant="outline" size="sm" onClick={() => { setIsNewItemOpen(false); resetForm(); }}>Batal</Button>
-                  <Button type="submit" size="sm" className="bg-[#047857] hover:bg-[#065f46] text-white">
+                  <Button type="submit" size="sm" className="bg-[#374151] hover:bg-[#1F2937] text-white">
                     <PackagePlus className="w-4 h-4 mr-1.5" /> Simpan Barang BHP
                   </Button>
                 </div>
@@ -966,7 +960,7 @@ export default function Consumables() {
                 </div>
                 <div className="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                   <Button type="button" variant="outline" size="sm" onClick={() => { setIsRestockOpen(false); resetForm(); }}>Batal</Button>
-                  <Button type="submit" size="sm" className="bg-[#047857] hover:bg-[#065f46] text-white">Simpan Restock</Button>
+                  <Button type="submit" size="sm" className="bg-[#374151] hover:bg-[#1F2937] text-white">Simpan Restock</Button>
                 </div>
               </form>
             </CardContent>
@@ -1268,7 +1262,7 @@ export default function Consumables() {
             {/* Action Bar (Hidden on Print) */}
             <div className="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 shadow-2xl flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 print:hidden">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-[#FFB800] to-[#E67E00] text-slate-950 font-bold">
+                <div className="p-2 rounded-xl bg-gradient-to-br from-[#E5E7EB] to-[#C9CED6] text-slate-950 font-bold">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
@@ -1283,7 +1277,7 @@ export default function Consumables() {
                 <select
                   value={pdfFilterCategory}
                   onChange={(e) => setPdfFilterCategory(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#FFB800]"
+                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#E5E7EB]"
                 >
                   <option value="ALL">Semua Kategori ({consumables.length})</option>
                   {BHP_CATEGORIES.map(c => (
@@ -1295,7 +1289,7 @@ export default function Consumables() {
                 <select
                   value={pdfFilterStatus}
                   onChange={(e) => setPdfFilterStatus(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#FFB800]"
+                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#E5E7EB]"
                 >
                   <option value="ALL">Semua Status Stok</option>
                   <option value="MENIPIS">⚠️ Stok Menipis / Reorder Saja</option>
@@ -1306,7 +1300,7 @@ export default function Consumables() {
                 <select
                   value={pdfFilterLocation}
                   onChange={(e) => setPdfFilterLocation(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#FFB800]"
+                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#E5E7EB]"
                 >
                   <option value="ALL">Semua Lokasi Ruangan</option>
                   {rooms.map((r: any) => (
@@ -1316,7 +1310,7 @@ export default function Consumables() {
 
                 <Button
                   onClick={() => window.print()}
-                  className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-md border-none text-xs px-3.5 py-2 h-9"
+                  className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold shadow-md border-none text-xs px-3.5 py-2 h-9"
                 >
                   <Printer className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Cetak / Simpan PDF
                 </Button>
@@ -1341,21 +1335,21 @@ export default function Consumables() {
                     alt="Logo Sekolah" 
                     className="w-16 h-16 object-contain"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/logo.png';
+                      (e.target as HTMLImageElement).style.visibility = 'hidden';
                     }}
                   />
                 </div>
                 <div className="flex-1 text-center">
-                  <h3 className="font-bold text-sm tracking-wider uppercase text-slate-800">YAYASAN DA'WAH ISLAM IBNUL QAYYIM MAKASSAR</h3>
-                  <h1 className="font-extrabold text-xl sm:text-2xl text-slate-950 tracking-tight uppercase">SMK IT IBNUL QAYYIM MAKASSAR</h1>
+                  <h3 className="font-bold text-sm tracking-wider uppercase text-slate-800">{getSignatorySettings().foundationName}</h3>
+                  <h1 className="font-extrabold text-xl sm:text-2xl text-slate-950 tracking-tight uppercase">{getSignatorySettings().schoolName}</h1>
                   <p className="text-xs font-semibold text-slate-700 mt-0.5">
-                    KOMPETENSI KEAHLIAN: REKAYASA PERANGKAT LUNAK & TEKNIK KOMPUTER JARINGAN
+                    {getSignatorySettings().schoolInfo}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
-                    NPSN: 69989528 | Alamat: Jl. Perintis Kemerdekaan KM. 10 Tamalanrea, Makassar - Sulawesi Selatan 90245
+                    Alamat: {getSignatorySettings().schoolAddress}
                   </p>
                   <p className="text-[10px] text-slate-500">
-                    Website: www.smkit-ibnulqayyim.sch.id | Email: smkit@ibnulqayyim.sch.id | SIM-SARPRAS Terpadu
+                    {getSignatorySettings().schoolContact} | SIM-SARPRAS Terpadu
                   </p>
                 </div>
               </div>

@@ -171,9 +171,9 @@ export function getConditionBadgeColor(condition: string): { bg: string; text: s
   switch (condition) {
     case 'BAIK':
       return {
-        bg: 'bg-emerald-100 dark:bg-emerald-950/60',
-        text: 'text-emerald-700 dark:text-emerald-300',
-        border: 'border-emerald-200 dark:border-emerald-800'
+        bg: 'bg-green-100 dark:bg-green-950/60',
+        text: 'text-green-700 dark:text-green-300',
+        border: 'border-green-200 dark:border-green-800'
       };
     case 'RUSAK_RINGAN':
       return {
@@ -220,7 +220,7 @@ export function getFundingSourceBadgeColor(source?: string): { bg: string; text:
         text: 'text-emerald-700 dark:text-emerald-300',
         border: 'border-emerald-200 dark:border-emerald-800',
         dot: 'bg-emerald-500',
-        color: '#059669'
+        color: '#4B5563'
       };
     case 'Hibah':
       return {
@@ -266,7 +266,7 @@ export function calculateAssetAge(purchaseDate?: string): { years: number; month
   if (!purchaseDate) return { years: 0, months: 0, text: 'Tidak diketahui' };
   
   const start = new Date(purchaseDate);
-  const now = new Date('2026-08-26'); // System reference date
+  const now = new Date();
   
   if (isNaN(start.getTime())) return { years: 0, months: 0, text: 'Format tanggal salah' };
 

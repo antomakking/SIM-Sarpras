@@ -1,3 +1,4 @@
+import { getSignatorySettings } from './pdfExport';
 import * as XLSX from 'xlsx';
 import { StockOpnameSession, StockOpnameItem } from '../store/data';
 
@@ -27,8 +28,8 @@ export function exportStockOpnameExcel(
 
   // Construct structured rows
   const rows: any[][] = [
-    ['YAYASAN PENDIDIKAN IBNUL QAYYIM MAKASSAR'],
-    ['SMK IT IBNUL QAYYIM MAKASSAR'],
+    [(getSignatorySettings().foundationName || '').toUpperCase()],
+    [(getSignatorySettings().schoolName || '').toUpperCase()],
     ['SISTEM INFORMASI MANAJEMEN SARANA, PRASARANA & LOGISTIK (SIM SARPRAS)'],
     ['LEMBAR VERIFIKASI FISIK & REKAPITULASI HASIL STOK OPNAME'],
     [],
@@ -172,8 +173,8 @@ export function exportAssetHistoryExcel(
   const cleanCode = (asset.assetCode || 'ASET').replace(/[^a-zA-Z0-9]/g, '_');
 
   const rows: any[][] = [
-    ['YAYASAN PENDIDIKAN IBNUL QAYYIM MAKASSAR'],
-    ['SMK IT IBNUL QAYYIM MAKASSAR'],
+    [(getSignatorySettings().foundationName || '').toUpperCase()],
+    [(getSignatorySettings().schoolName || '').toUpperCase()],
     ['SISTEM INFORMASI MANAJEMEN SARANA, PRASARANA & LOGISTIK (SIM SARPRAS)'],
     ['KARTU KENDALI RIWAYAT & REKAM JEJAK SIKLUS HIDUP ASET (ASSET LIFECYCLE LOG)'],
     [],

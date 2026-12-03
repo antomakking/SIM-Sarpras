@@ -1,3 +1,4 @@
+import { getSignatorySettings } from '../utils/pdfExport';
 import React, { useState, useMemo } from 'react';
 import {
   DndContext,
@@ -121,7 +122,7 @@ function SortableRoomCard({
         }`}
       >
         {/* Accent top bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-[#FFB800]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-[#E5E7EB]" />
 
         <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
           <div className="flex justify-between items-start gap-2">
@@ -477,22 +478,20 @@ export default function Facilities() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#032C24] via-[#02241D] to-[#011813] border border-[#095445]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-[#FFB800]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B3035] via-[#25292E] to-[#1F2327] border border-[#4A5159]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#064237]/90 text-[#FFB800] border border-[#0F5C4E] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFB800]" /> SMK IT Ibnul Qayyim Makassar
+              <span className="bg-[#3B4148]/90 text-[#E5E7EB] border border-[#525A63] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5E7EB]" /> SMK IT Ibnul Qayyim Makassar
               </span>
               <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                 Sistem Kartu Inventaris Ruangan (KIR)
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#FFB800]">Fasilitas</span> & Inventaris Ruangan
+              <span className="text-[#E5E7EB]">Fasilitas</span> & Inventaris Ruangan
             </h1>
             <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
               Klik pada kartu ruangan di bawah ini untuk menampilkan <strong>seluruh daftar inventaris barang</strong>, rincian unit fisik, status kondisi, QR Code, dan mencetak lembar KIR resmi.
@@ -503,13 +502,13 @@ export default function Facilities() {
             <Button 
               variant="outline" 
               onClick={() => setIsAddRoomOpen(true)}
-              className="bg-[#064237]/80 hover:bg-[#085244] text-emerald-100 border-[#0F5C4E] font-medium transition-all shadow-xs"
+              className="bg-[#3B4148]/80 hover:bg-[#474E56] text-emerald-100 border-[#525A63] font-medium transition-all shadow-xs"
             >
-              <Plus className="h-4 w-4 mr-2 text-[#FFB800]" /> Tambah Ruangan
+              <Plus className="h-4 w-4 mr-2 text-[#E5E7EB]" /> Tambah Ruangan
             </Button>
             <Button 
               onClick={() => setIsBookingOpen(true)}
-              className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 font-bold shadow-[0_4px_16px_rgba(245,158,11,0.25)] border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Calendar className="h-4 w-4 mr-1.5 text-slate-950 font-extrabold" /> Booking Ruangan
             </Button>
@@ -680,9 +679,9 @@ export default function Facilities() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
             
             {/* Modal Header Bar */}
-            <div className="bg-gradient-to-r from-[#032C24] via-[#043d32] to-[#02241D] text-white p-5 sm:p-6 border-b border-emerald-900/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
+            <div className="bg-gradient-to-r from-[#2B3035] via-[#353B41] to-[#25292E] text-white p-5 sm:p-6 border-b border-emerald-900/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
               <div className="flex items-start gap-3.5">
-                <div className="bg-[#FFB800] text-slate-950 p-2.5 sm:p-3 rounded-xl font-bold shadow-md shrink-0">
+                <div className="bg-[#E5E7EB] text-slate-950 p-2.5 sm:p-3 rounded-xl font-bold shadow-md shrink-0">
                   <DoorOpen className="h-6 w-6" />
                 </div>
                 <div>
@@ -713,12 +712,12 @@ export default function Facilities() {
                   }}
                   className="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold"
                 >
-                  <Printer className="h-3.5 w-3.5 mr-1.5 text-[#FFB800]" /> Cetak KIR
+                  <Printer className="h-3.5 w-3.5 mr-1.5 text-[#E5E7EB]" /> Cetak KIR
                 </Button>
                 <Button 
                   size="sm"
                   onClick={() => setIsQuickAddAssetOpen(true)}
-                  className="bg-gradient-to-r from-[#FFB800] to-[#E67E00] hover:from-[#FFA500] hover:to-[#D97000] text-slate-950 text-xs font-bold shadow-md"
+                  className="bg-gradient-to-r from-[#E5E7EB] to-[#C9CED6] hover:from-[#F3F4F6] hover:to-[#D1D5DB] text-slate-950 text-xs font-bold shadow-md"
                 >
                   <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Aset ke Ruangan
                 </Button>
@@ -787,7 +786,7 @@ export default function Facilities() {
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl shadow-xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
                     <span>Total Nilai Aset</span>
-                    <Sparkles className="h-4 w-4 text-[#FFB800]" />
+                    <Sparkles className="h-4 w-4 text-[#E5E7EB]" />
                   </div>
                   <div className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 truncate">
                     Rp {roomStats.totalValue.toLocaleString('id-ID')}
@@ -1144,14 +1143,14 @@ export default function Facilities() {
             {/* Top Toolbar */}
             <div className="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center shrink-0">
               <div className="flex items-center gap-2 font-bold text-sm">
-                <Printer className="h-4 w-4 text-[#FFB800]" />
+                <Printer className="h-4 w-4 text-[#E5E7EB]" />
                 Pratinjau Cetak: Kartu Inventaris Ruangan (KIR)
               </div>
               <div className="flex items-center gap-2">
                 <Button 
                   size="sm"
                   onClick={() => window.print()}
-                  className="bg-[#FFB800] hover:bg-[#FFA500] text-slate-950 font-bold text-xs shadow-sm"
+                  className="bg-[#E5E7EB] hover:bg-[#F3F4F6] text-slate-950 font-bold text-xs shadow-sm"
                 >
                   <Printer className="h-3.5 w-3.5 mr-1.5" /> Cetak Lembar KIR Sekarang
                 </Button>
@@ -1170,15 +1169,15 @@ export default function Facilities() {
               {/* KOP RESMI SEKOLAH */}
               <div className="border-b-2 border-slate-900 pb-4 text-center relative">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-800">
-                  YAYASAN PENDIDIKAN IBNUL QAYYIM MAKASSAR
+                  {getSignatorySettings().foundationName}
                 </h3>
                 <h1 className="text-xl sm:text-2xl font-black uppercase text-slate-950 tracking-wide mt-0.5">
-                  SMK IT IBNUL QAYYIM MAKASSAR
+                  {getSignatorySettings().schoolName}
                 </h1>
                 <p className="text-xs text-slate-600 mt-1">
-                  NPSN: 69987654 • NSS: 321046001234 • Status: Terakreditasi Baik Sekali<br />
-                  Jl. Berua Raya No. 12, Daya, Kec. Biringkanaya, Kota Makassar, Sulawesi Selatan 90243<br />
-                  Email: info@smkit.sch.id • Website: https://smkit-ibnulqayyim.sch.id
+                  {getSignatorySettings().schoolInfo}<br />
+                  {getSignatorySettings().schoolAddress}<br />
+                  {getSignatorySettings().schoolContact}
                 </p>
               </div>
 

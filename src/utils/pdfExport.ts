@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { initialSignatorySettings, SignatorySettings } from '../store/data';
+import { getValue } from '../store/sync';
 
 export interface ReportHeaderOptions {
   title: string;
@@ -10,15 +11,8 @@ export interface ReportHeaderOptions {
 }
 
 export function getSignatorySettings(): SignatorySettings {
-  try {
-    const saved = localStorage.getItem('iq-signatory-settings');
-    if (saved) {
-      return { ...initialSignatorySettings, ...JSON.parse(saved) };
-    }
-  } catch (err) {
-    console.error('Failed to load signatory settings:', err);
-  }
-  return initialSignatorySettings;
+  const saved = getValue<Partial<SignatorySettings>>('iq-signatory-settings', initialSignatorySettings);
+  return { ...initialSignatorySettings, ...(saved || {}) };
 }
 
 export function createSchoolPdfDocument(options: ReportHeaderOptions): { doc: jsPDF; startY: number } {
@@ -39,21 +33,22 @@ export function createSchoolPdfDocument(options: ReportHeaderOptions): { doc: js
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
-  doc.setTextColor(3, 44, 36); // Forest Teal #032C24
-  doc.text('SMK IT IBNUL QAYYIM MAKASSAR', pageWidth / 2, 18, { align: 'center' });
+  doc.setTextColor(31, 41, 55);
+  const school = getSignatorySettings();
+  doc.text((school.schoolName || 'SMK IT IBNUL QAYYIM MAKASSAR').toUpperCase(), pageWidth / 2, 18, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(70, 70, 70);
-  doc.text('Bidang Keahlian: Teknologi Informasi & Komunikasi | NSS: 402196001001 | NPSN: 69989098', pageWidth / 2, 23, { align: 'center' });
+  doc.text(school.schoolInfo || '', pageWidth / 2, 23, { align: 'center' });
   doc.setFontSize(7.5);
-  doc.text('Alamat: Jl. Goa Ria No. 10, Sudiang, Kec. Biringkanaya, Kota Makassar, Sulawesi Selatan 90242', pageWidth / 2, 27, { align: 'center' });
+  doc.text(school.schoolAddress ? `Alamat: ${school.schoolAddress}` : '', pageWidth / 2, 27, { align: 'center' });
 
   // Double Horizontal Line (Kop line)
   const leftMargin = 14;
   const rightMargin = pageWidth - 14;
   
-  doc.setDrawColor(3, 44, 36);
+  doc.setDrawColor(55, 65, 81);
   doc.setLineWidth(0.7);
   doc.line(leftMargin, 30, rightMargin, 30);
   
@@ -110,11 +105,11 @@ export function addSignaturesToPdf(
   const locationDate = options?.locationDate || `${settings.city || 'Makassar'}, ${todayStr}`;
   const signerLeftRole = options?.signerLeftRole || `Mengetahui,\n${settings.headmaster.title || 'Kepala Sekolah'}`;
   const signerLeftName = options?.signerLeftName || settings.headmaster.name;
-  const signerLeftNiy = options?.signerLeftNiy || settings.headmaster.niy;
+  const signerLeftNiy = options?.signerLeftNiy ?? settings.headmaster.niy;
 
   const signerRightRole = options?.signerRightRole || settings.sarprasOfficer.title;
   const signerRightName = options?.signerRightName || settings.sarprasOfficer.name;
-  const signerRightNiy = options?.signerRightNiy || settings.sarprasOfficer.niy;
+  const signerRightNiy = options?.signerRightNiy ?? settings.sarprasOfficer.niy;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
@@ -189,7 +184,7 @@ export function downloadLoansPdf(loans: any[], startDate?: string, endDate?: str
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36], // Forest Teal
+      fillColor: [55, 65, 81], 
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -252,7 +247,7 @@ export function downloadMaintenancePdf(maintenanceList: any[]) {
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36],
+      fillColor: [55, 65, 81],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -337,7 +332,7 @@ export function downloadAssetsPdf(assets: any[]) {
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36],
+      fillColor: [55, 65, 81],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -416,7 +411,7 @@ export function downloadKIRPdf(assets: any[], roomName: string, rooms: any[] = [
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36],
+      fillColor: [55, 65, 81],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -490,7 +485,7 @@ export function downloadBooksPdf(books: any[], fundingFilter = 'SEMUA', category
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36],
+      fillColor: [55, 65, 81],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -578,7 +573,7 @@ export function downloadBhpPdf(consumables: any[], categoryFilter = 'SEMUA', sta
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36],
+      fillColor: [55, 65, 81],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -677,7 +672,7 @@ export function downloadStockOpnamePdf(session: any, customItems?: any[], filter
       font: 'helvetica'
     },
     headStyles: {
-      fillColor: [3, 44, 36],
+      fillColor: [55, 65, 81],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center'
@@ -710,7 +705,7 @@ export function downloadStockOpnamePdf(session: any, customItems?: any[], filter
             data.cell.styles.textColor = [37, 99, 235]; // blue-600
             data.cell.styles.fontStyle = 'bold';
           } else {
-            data.cell.styles.textColor = [5, 150, 105]; // emerald-600
+            data.cell.styles.textColor = [22, 163, 74]; // green-600
           }
         }
         // Status column styling
@@ -720,7 +715,7 @@ export function downloadStockOpnamePdf(session: any, customItems?: any[], filter
             data.cell.styles.textColor = [180, 83, 9]; // amber-700
             data.cell.styles.fontStyle = 'bold';
           } else if (status === 'SESUAI') {
-            data.cell.styles.textColor = [4, 120, 87]; // emerald-700
+            data.cell.styles.textColor = [21, 128, 61]; // green-700
           }
         }
       }
@@ -855,7 +850,7 @@ export function downloadAssetHistoryPdf(
       lineWidth: 0.2
     },
     headStyles: {
-      fillColor: [3, 44, 36], // Forest Teal
+      fillColor: [55, 65, 81], 
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center',
