@@ -10,3 +10,6 @@ coverage/
 
 # Data sekolah (database & backup) — JANGAN di-commit ke GitHub
 data/
+
+# Hasil build Vercel
+.vercel/

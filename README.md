@@ -90,6 +90,24 @@ Agar server berjalan otomatis saat komputer menyala:
 - **Windows**: buat shortcut `start-windows.bat` di folder *Startup* (`Win+R` → `shell:startup`).
 - **Linux**: gunakan `pm2` (`npm i -g pm2 && pm2 start dist-server/index.cjs --name sim-sarpras && pm2 save && pm2 startup`).
 
+## Hosting di Vercel + Supabase (dapat diakses dari mana saja)
+
+Alternatif dari server sekolah: tampilan & API berjalan di **Vercel**, data tersimpan di **Supabase**.
+
+1. **Supabase** — buat proyek, lalu buka **Connect → Transaction pooler** dan salin *connection string* (port `6543`). Ganti `[YOUR-PASSWORD]` dengan kata sandi database proyek.
+   Tabel dibuat otomatis saat aplikasi pertama kali terhubung (skema: `supabase/schema.sql`).
+2. **Vercel** → proyek → **Settings → Environment Variables**, tambahkan:
+   - `DATABASE_URL` = connection string dari langkah 1 (centang Production, Preview, Development).
+   - (opsional) `SEED_MODE` = `empty` bila ingin mulai tanpa data contoh.
+3. **Vercel → Settings → Functions → Function Region**: pilih region yang sama/terdekat dengan Supabase (mis. Supabase `ap-southeast-2` → Vercel **Sydney (syd1)**, Supabase `ap-southeast-1` → **Singapore (sin1)**) agar aplikasi cepat.
+4. **Redeploy**. Halaman login tidak lagi menampilkan "Mode Demo"; login dengan `admin@smkit.sch.id` / `password123` lalu segera ganti kata sandi.
+
+Build Vercel memakai `npm run build:vercel` (sudah diatur di `vercel.json`). Tanpa `DATABASE_URL`, situs tetap berjalan dalam Mode Demo.
+
+Keamanan: semua tabel memakai Row Level Security tanpa policy, sehingga kunci publik Supabase tidak dapat membaca data. Hanya server aplikasi yang mengakses database. Kata sandi disimpan dalam bentuk hash, dan token sesi juga di-hash.
+
+Server sekolah (`npm start`) juga bisa memakai Supabase: isi `DATABASE_URL` di file `.env` atau variabel lingkungan.
+
 ## Pengembangan
 
 ```bash
@@ -102,7 +120,9 @@ npm run build      # build frontend (dist/) + server (dist-server/)
 Struktur kode:
 
 ```
-server/            API Express: autentikasi, data, log, backup
+server/            API Express: autentikasi, data, log, backup (file JSON / Postgres)
+scripts/           build khusus Vercel
+supabase/          skema database Supabase
 src/store/         sinkronisasi data klien ⇄ server, data awal, model pengadaan/penghapusan
 src/pages/         halaman aplikasi
 src/utils/         ekspor PDF/Excel, impor Excel

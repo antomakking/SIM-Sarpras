@@ -14,9 +14,12 @@ import {
 import { initialProcurements, initialDisposals } from '../src/store/lifecycleData';
 import { ADMIN_ROLE } from '../src/store/keys';
 import { hashPassword } from './password';
-import type { StoredUser } from './db';
+import type { StoredUser } from './storage';
 
 export const DEFAULT_PASSWORD = 'password123';
+
+/** Isi awal database baru: `demo` (data contoh, bawaan) atau `empty` (kosong). */
+export const seedMode = (): 'demo' | 'empty' => (process.env.SEED_MODE === 'empty' ? 'empty' : 'demo');
 
 /** Data awal untuk setiap store (selain pengguna). */
 export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown> {
