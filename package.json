@@ -52,6 +52,6 @@
   },
   "description": "Sistem Informasi Manajemen Sarana & Prasarana SMK IT Ibnul Qayyim",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }
