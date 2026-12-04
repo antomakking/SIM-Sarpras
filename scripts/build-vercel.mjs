@@ -18,7 +18,7 @@ await build({
   entryPoints: ['server/vercel.ts'],
   bundle: true,
   platform: 'node',
-  target: 'node20',
+  target: 'node22',
   format: 'cjs',
   outfile: path.join(out, 'functions/api.func/app.cjs'),
   external: ['pg-native'],
@@ -30,7 +30,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(out, 'functions/api.func/.vc-config.json'),
-  JSON.stringify({ runtime: 'nodejs20.x', handler: 'index.cjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 30 }, null, 2),
+  JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.cjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 30 }, null, 2),
 );
 
 fs.writeFileSync(
