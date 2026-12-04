@@ -39,7 +39,8 @@ export class PostgresStorage implements Storage {
   private pool: pg.Pool;
   private ready: Promise<void> | null = null;
 
-  constructor(connectionString: string) {
+  constructor(rawConnectionString: string) {
+    const connectionString = cleanConnectionString(rawConnectionString);
     const local = /localhost|127\.0\.0\.1|\/var\/run/.test(connectionString);
     this.pool = new pg.Pool({
       connectionString,
@@ -297,6 +298,24 @@ export class PostgresStorage implements Storage {
       this.pool.query('select count(*)::int as n from sarpras_logs'),
     ]);
     return { location: 'Database Supabase (Postgres)', backups: [], users: u.rows[0].n, logs: l.rows[0].n };
+  }
+}
+
+/**
+ * Rapikan alamat koneksi yang disalin dari Supabase/Vercel:
+ * - buang spasi & tanda kutip yang ikut tersalin;
+ * - buang parameter `sslmode`/`supa`, karena `sslmode=require` di library pg
+ *   memaksa verifikasi sertifikat penuh yang ditolak pooler Supabase.
+ *   Koneksi tetap terenkripsi (SSL) melalui opsi `ssl` di atas.
+ */
+export function cleanConnectionString(raw: string) {
+  const trimmed = raw.trim().replace(/^['"]|['"]$/g, '');
+  try {
+    const u = new URL(trimmed);
+    for (const k of ['sslmode', 'sslrootcert', 'supa', 'pgbouncer']) u.searchParams.delete(k);
+    return u.toString();
+  } catch {
+    return trimmed;
   }
 }
 
