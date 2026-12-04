@@ -224,7 +224,7 @@ export default function SystemSettings() {
         </Section>
       </form>
 
-      <Section icon={Database} title="Backup & Pemulihan Data" desc={serverMode ? 'Server membuat backup otomatis setiap hari (30 hari terakhir disimpan). Unduh backup manual secara berkala dan simpan di tempat terpisah.' : 'Mode demo: data tersimpan di browser ini saja.'}>
+      <Section icon={Database} title="Backup & Pemulihan Data" desc={!serverMode ? 'Mode demo: data tersimpan di browser ini saja.' : info?.storage === 'postgres' ? 'Data tersimpan di database Supabase. Unduh backup manual minimal seminggu sekali dan simpan di tempat terpisah (flashdisk / Google Drive sekolah).' : 'Server membuat backup otomatis setiap hari (30 hari terakhir disimpan). Unduh backup manual secara berkala dan simpan di tempat terpisah.'}>
         <div className="flex flex-wrap gap-3">
           <Button onClick={downloadBackup} className="bg-emerald-700 hover:bg-emerald-800 text-white">
             <Download className="w-4 h-4 mr-2" /> Unduh Backup Sekarang
@@ -237,11 +237,11 @@ export default function SystemSettings() {
         {info && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 space-y-1">
-              <p className="font-bold flex items-center gap-1.5"><HardDrive className="w-3.5 h-3.5" /> Lokasi data di server</p>
+              <p className="font-bold flex items-center gap-1.5"><HardDrive className="w-3.5 h-3.5" /> Lokasi data</p>
               <code className="block break-all text-slate-600 dark:text-slate-400">{info.dataDir}</code>
               <p className="text-slate-500">Dibuat: {new Date(info.createdAt).toLocaleString('id-ID')} • {info.users} akun • {info.logs} log</p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
+            {info.storage !== 'postgres' && <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
               <p className="font-bold mb-1">Backup otomatis di server ({info.backups.length})</p>
               <ul className="max-h-28 overflow-y-auto space-y-0.5 text-slate-600 dark:text-slate-400">
                 {info.backups.length === 0 && <li>Belum ada.</li>}
@@ -249,7 +249,7 @@ export default function SystemSettings() {
                   <li key={b.name} className="flex justify-between gap-2"><span className="font-mono">{b.name}</span><span>{(b.size / 1024).toFixed(0)} KB</span></li>
                 ))}
               </ul>
-            </div>
+            </div>}
           </div>
         )}
       </Section>
@@ -268,7 +268,7 @@ export default function SystemSettings() {
           </div>
           <p className="text-xs text-rose-800 dark:text-rose-200">
             Tindakan ini mengganti seluruh data inventaris, BHP, perpustakaan, peminjaman, pemeliharaan, stok opname, pengadaan, dan penghapusan.
-            {serverMode && ' Salinan data sebelum reset otomatis disimpan di folder backup server.'} Ketik <strong>HAPUS</strong> untuk konfirmasi.
+            {serverMode && info?.storage !== 'postgres' && ' Salinan data sebelum reset otomatis disimpan di folder backup server.'}{serverMode && info?.storage === 'postgres' && ' Unduh backup terlebih dahulu sebelum mereset.'} Ketik <strong>HAPUS</strong> untuk konfirmasi.
           </p>
           <div className="flex flex-wrap gap-2">
             <Input className="h-9 max-w-[200px]" value={resetConfirm} onChange={(e) => setResetConfirm(e.target.value)} placeholder="Ketik HAPUS" />
