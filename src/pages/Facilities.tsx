@@ -478,22 +478,19 @@ export default function Facilities() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="page-hero">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim Makassar
-              </span>
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
-                Sistem Kartu Inventaris Ruangan (KIR)
+              <span className="hero-badge">
+                <Sparkles className="w-3.5 h-3.5" /> Kartu Inventaris Ruangan (KIR)
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#EAF0F6]">Fasilitas</span> & Inventaris Ruangan
+            <h1 className="hero-title">
+              <span className="hero-accent">Fasilitas</span> & Inventaris Ruangan
             </h1>
-            <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
+            <p className="hero-desc">
               Klik pada kartu ruangan di bawah ini untuk menampilkan <strong>seluruh daftar inventaris barang</strong>, rincian unit fisik, status kondisi, QR Code, dan mencetak lembar KIR resmi.
             </p>
           </div>
@@ -502,15 +499,15 @@ export default function Facilities() {
             <Button 
               variant="outline" 
               onClick={() => setIsAddRoomOpen(true)}
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <Plus className="h-4 w-4 mr-2 text-[#EAF0F6]" /> Tambah Ruangan
+              <Plus className="h-4 w-4 mr-2" /> Tambah Ruangan
             </Button>
             <Button 
               onClick={() => setIsBookingOpen(true)}
-              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="hero-btn-primary"
             >
-              <Calendar className="h-4 w-4 mr-1.5 text-slate-950 font-extrabold" /> Booking Ruangan
+              <Calendar className="h-4 w-4 mr-1.5" /> Booking Ruangan
             </Button>
           </div>
         </div>

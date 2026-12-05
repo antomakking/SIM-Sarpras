@@ -162,12 +162,12 @@ export default function SystemSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight flex items-center gap-3">
-          <Settings className="w-7 h-7 text-[#EAF0F6]" />
-          <span><span className="text-[#EAF0F6]">Pengaturan</span> Sistem</span>
+      <div className="page-hero">
+        <h1 className="hero-title flex items-center gap-2.5">
+          <Settings className="w-6 h-6 text-slate-400" />
+          <span><span className="hero-accent">Pengaturan</span> Sistem</span>
         </h1>
-        <p className="text-emerald-100/90 text-sm mt-1.5 max-w-3xl">
+        <p className="hero-desc">
           Identitas sekolah untuk kop laporan, pejabat penandatangan, serta backup, pemulihan, dan pengosongan data.
         </p>
       </div>

@@ -478,20 +478,17 @@ export default function Books() {
       {/* ========================================================================= */}
       {/* HEADER SECTION: FOREST TEAL & GOLDEN AMBER ARCHETYPE                      */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
+      <div className="page-hero print:hidden">
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Library className="w-3.5 h-3.5 text-[#EAF0F6]" /> Perpustakaan & Sumber Belajar
-              </span>
-              <span className="bg-emerald-950/60 text-emerald-300 border border-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                SMK IT Ibnul Qayyim
+              <span className="hero-badge">
+                <Library className="w-3.5 h-3.5" /> Perpustakaan & Sumber Belajar
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              Manajemen <span className="text-[#EAF0F6]">Koleksi Buku</span> & Sirkulasi
+            <h1 className="hero-title">
+              Manajemen <span className="hero-accent">Koleksi Buku</span> & Sirkulasi
             </h1>
             <p className="text-emerald-100/90 text-xs sm:text-sm mt-1.5 leading-relaxed max-w-3xl">
               Informasi lengkap judul, ketersediaan stok fisik per eksemplar, sirkulasi peminjaman siswa/guru, serta monitoring kondisi buku pembelajaran vokasi.
@@ -505,10 +502,10 @@ export default function Books() {
                 setTimeout(() => window.print(), 200);
               }}
               variant="outline"
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs cursor-pointer active:scale-95"
+              className="hero-btn cursor-pointer active:scale-95"
               title="Buka dialog pratinjau & cetak label QR Code koleksi buku"
             >
-              <QrCode className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Cetak QR Code & Label
+              <QrCode className="w-4 h-4 mr-2" /> Cetak QR Code & Label
             </Button>
             <Button
               onClick={() => {
@@ -516,9 +513,9 @@ export default function Books() {
                 setBookFormData(defaultBookForm);
                 setShowAddBookModal(true);
               }}
-              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="hero-btn-primary"
             >
-              <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Judul Buku
+              <Plus className="w-4 h-4 mr-1.5" /> Tambah Judul Buku
             </Button>
           </div>
         </div>

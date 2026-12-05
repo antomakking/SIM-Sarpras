@@ -278,20 +278,15 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Header section with HSI / Mahazi Inspired Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="page-hero">
         {/* Subtle Ambient Radial Glow */}
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#EAF0F6]">Ringkasan Inventaris</span> & Sarpras Terpadu.
+            <h1 className="hero-title">
+              <span className="hero-accent">Ringkasan Inventaris</span> & Sarpras Terpadu.
             </h1>
-            <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
+            <p className="hero-desc">
               Sistem informasi monitoring sarana prasarana sekolah secara komprehensif, akurat, dan transparan sesuai standar mutu kelembagaan.
             </p>
           </div>
@@ -300,22 +295,22 @@ export default function Dashboard() {
             <Button 
               variant="outline" 
               onClick={() => navigate('/stock-opname')} 
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <ClipboardCheck className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Stok Opname
+              <ClipboardCheck className="w-4 h-4 mr-2" /> Stok Opname
             </Button>
             <Button 
               variant="outline" 
               onClick={() => navigate('/inventory')} 
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <Layers className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Kelola Daftar Aset
+              <Layers className="w-4 h-4 mr-2" /> Kelola Daftar Aset
             </Button>
             <Button 
               onClick={() => navigate('/scanner')} 
-              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="hero-btn-primary"
             >
-              <QrCode className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Pindai QR / Barcode
+              <QrCode className="w-4 h-4 mr-1.5" /> Pindai QR / Barcode
             </Button>
           </div>
         </div>
@@ -342,7 +337,6 @@ export default function Dashboard() {
             className="p-5 border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/50 hover:shadow-md transition-all cursor-pointer relative overflow-hidden group bg-white dark:bg-slate-900"
             onClick={() => navigate('/inventory')}
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" />
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Total Aset Sekolah
@@ -384,7 +378,6 @@ export default function Dashboard() {
               }
             }}
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" />
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-rose-700 dark:text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
                 <AlertTriangle className="h-3.5 w-3.5 text-rose-500 animate-pulse" />
@@ -425,7 +418,6 @@ export default function Dashboard() {
             className="p-5 border-slate-200/80 dark:border-slate-800 hover:border-amber-500/50 hover:shadow-md transition-all cursor-pointer relative overflow-hidden group bg-white dark:bg-slate-900"
             onClick={() => navigate('/loans')}
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" />
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-amber-500" />
@@ -463,7 +455,6 @@ export default function Dashboard() {
             className="p-5 border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/50 hover:shadow-md transition-all cursor-pointer relative overflow-hidden group bg-white dark:bg-slate-900"
             onClick={() => navigate('/inventory')}
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" />
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                 Kondisi Baik & Siap
