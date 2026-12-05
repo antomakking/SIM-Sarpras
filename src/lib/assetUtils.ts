@@ -340,7 +340,7 @@ export function buildAssetHistoryTimeline(
       const matchName = m.assetName && assetNameLower && String(m.assetName).toLowerCase().includes(assetNameLower);
 
       if (matchId || matchCode || matchName) {
-        const dateStr = m.serviceDate || m.createdAt || '2026-08-01';
+        const dateStr = m.serviceDate || m.createdAt || '';
         const isRepair = m.type === 'PERBAIKAN' || m.type === 'DARURAT';
         const typeLabel = m.type === 'RUTIN' ? 'Servis Rutin Berkala' : (m.type === 'DARURAT' ? 'Perbaikan Darurat' : 'Perbaikan Kerusakan');
         
@@ -381,7 +381,7 @@ export function buildAssetHistoryTimeline(
       );
 
       if (isInventaris && (matchId || matchName)) {
-        const start = l.startDate || '2026-08-01';
+        const start = l.startDate || '';
         events.push({
           id: `loan-${l.id}`,
           assetId: assetIdStr,
@@ -409,7 +409,7 @@ export function buildAssetHistoryTimeline(
         );
 
         if (item) {
-          const soDate = so.completedAt || so.startDate || '2026-08-20';
+          const soDate = so.completedAt || so.startDate || '';
           const diff = item.difference || 0;
           const statusText = item.status === 'SESUAI' ? 'Cocok (Fisik Sesuai Buku)' : (diff < 0 ? `Kurang / Selisih (${diff} Unit)` : `Lebih (${diff} Unit)`);
           
@@ -455,4 +455,58 @@ export function buildAssetHistoryTimeline(
   });
 
   return events;
+}
+
+/* ---------------- Jadwal servis berkala (satu aturan untuk semua halaman) ---------------- */
+
+/** Interval servis bawaan bila aset belum punya interval sendiri (hari). */
+export const DEFAULT_SERVICE_INTERVAL_DAYS = 180;
+/** Aset dengan nilai satuan minimal ini otomatis masuk jadwal servis berkala. */
+export const ROUTINE_SERVICE_MIN_PRICE = 1_500_000;
+
+/** Aset yang wajib dipantau jadwal servisnya: punya interval servis, atau bernilai tinggi. */
+export function needsRoutineService(asset: any): boolean {
+  return Number(asset?.maintenanceIntervalDays) > 0 || Number(asset?.price || 0) >= ROUTINE_SERVICE_MIN_PRICE;
+}
+
+export interface ServiceSchedule {
+  intervalDays: number;
+  /** Tanggal dasar perhitungan: servis terakhir, atau tanggal perolehan bila belum pernah diservis. */
+  baseDate: string;
+  baseIsPurchase: boolean;
+  nextDate: string;
+  diffDays: number;
+  status: 'TERLAMBAT' | 'SEGERA' | 'AMAN';
+}
+
+/** Hitung jadwal servis berikutnya. Mengembalikan null bila aset belum punya tanggal apa pun. */
+export function getServiceSchedule(asset: any, today = new Date()): ServiceSchedule | null {
+  const baseDate = String(asset?.lastServiceDate || asset?.purchaseDate || '').slice(0, 10);
+  const base = new Date(baseDate + 'T00:00:00');
+  if (!baseDate || isNaN(base.getTime())) return null;
+  const intervalDays = Number(asset?.maintenanceIntervalDays) > 0 ? Number(asset.maintenanceIntervalDays) : DEFAULT_SERVICE_INTERVAL_DAYS;
+  const next = new Date(base.getTime() + intervalDays * 86400000);
+  const t = new Date(today);
+  t.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((next.getTime() - t.getTime()) / 86400000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    intervalDays,
+    baseDate,
+    baseIsPurchase: !asset?.lastServiceDate,
+    nextDate: `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`,
+    diffDays,
+    status: diffDays < 0 ? 'TERLAMBAT' : diffDays <= 30 ? 'SEGERA' : 'AMAN',
+  };
+}
+
+/** Ringkasan kondisi berdasarkan unit fisik, mis. "Baik" atau "2 Baik, 1 Rusak Ringan". */
+export function conditionSummary(asset: any): string {
+  const units = ensureAssetUnits(asset);
+  if (!units.length) return formatConditionLabel(asset?.condition || 'BAIK');
+  const c = { BAIK: 0, RUSAK_RINGAN: 0, RUSAK_BERAT: 0 } as Record<string, number>;
+  units.forEach((u) => { c[u.condition in c ? u.condition : 'BAIK']++; });
+  const parts = (['BAIK', 'RUSAK_RINGAN', 'RUSAK_BERAT'] as const).filter((k) => c[k]).map((k) => [k, c[k]] as const);
+  if (parts.length === 1) return formatConditionLabel(parts[0][0]);
+  return parts.map(([k, n]) => `${n} ${formatConditionLabel(k)}`).join(', ');
 }

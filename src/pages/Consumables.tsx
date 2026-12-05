@@ -95,7 +95,7 @@ export default function Consumables() {
       if (!updatedItem.history) {
         needsUpdate = true;
         updatedItem.history = [
-          { id: "h1_"+item.id, type: "Masuk", qty: item.stock, finalStock: item.stock, actor: "Sistem Awal", notes: "Stok awal sistem", date: "10/8/2026 08:00:00" }
+          { id: "h1_"+item.id, type: "Masuk", qty: item.stock, finalStock: item.stock, actor: "Sistem Awal", notes: "Stok awal sistem", date: new Date().toLocaleString("id-ID") }
         ];
       } else {
         let historyUpdated = false;
@@ -156,7 +156,7 @@ export default function Consumables() {
     stock: 10,
     unit: 'rim',
     reorderPoint: 5,
-    location: rooms[0]?.name || 'Lab RPL'
+    location: rooms[0]?.name || 'Gudang'
   };
   const [newItem, setNewItem] = useState(defaultNewItem);
 
@@ -888,9 +888,12 @@ export default function Consumables() {
                     onChange={(e) => setNewItem({...newItem, location: e.target.value})}
                     required
                   >
+                    <option value="" disabled>-- Pilih Lokasi --</option>
                     {rooms.map((room: any) => (
                       <option key={room.id} value={room.name}>{room.name}</option>
                     ))}
+                    {!rooms.some((r: any) => r.name === 'Gudang') && <option value="Gudang">Gudang</option>}
+                    {newItem.location && newItem.location !== 'Gudang' && !rooms.some((r: any) => r.name === newItem.location) && <option value={newItem.location}>{newItem.location}</option>}
                   </select>
                 </div>
 
@@ -1208,13 +1211,14 @@ export default function Consumables() {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Lokasi Penyimpanan *</label>
                   <select
                     className="w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium"
-                    value={editForm.location || rooms[0]?.name || ''}
+                    value={editForm.location || rooms[0]?.name || 'Gudang'}
                     onChange={(e) => setEditForm({...editForm, location: e.target.value})}
                     required
                   >
                     {rooms.map((room: any) => (
                       <option key={room.id} value={room.name}>{room.name}</option>
                     ))}
+                    {!rooms.some((r: any) => r.name === 'Gudang') && editForm.location !== 'Gudang' && <option value="Gudang">Gudang</option>}
                     {/* In case there is an existing custom location */}
                     {editForm.location && !rooms.some((r: any) => r.name === editForm.location) && (
                       <option value={editForm.location}>{editForm.location}</option>
@@ -1361,7 +1365,7 @@ export default function Consumables() {
                   LAPORAN REKAPITULASI KONDISI STOK BARANG HABIS PAKAI (BHP)
                 </h2>
                 <p className="text-xs text-slate-600 mt-1 font-mono">
-                  Nomor Dokumen: {`042/SMKIT-IQ/SARPRAS/BHP/${new Date().getMonth() + 1}/${new Date().getFullYear()}`}
+                  Nomor Dokumen: {`......../SMKIT-IQ/SARPRAS/BHP/${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][new Date().getMonth()]}/${new Date().getFullYear()}`}
                 </p>
               </div>
 
@@ -1493,18 +1497,18 @@ export default function Consumables() {
                   <div className="h-20 flex items-center justify-center text-slate-300 italic text-[11px]">
                     (Tanda Tangan & Cap Sekolah)
                   </div>
-                  <p className="font-bold underline text-sm">Anto, S.E.I., M.E., Gr., MCF.</p>
-                  <p className="text-[11px] text-slate-600">NIP. 19780412 200501 1 004</p>
+                  <p className="font-bold underline text-sm">{getSignatorySettings().headmaster.name}</p>
+                  <p className="text-[11px] text-slate-600">{getSignatorySettings().headmaster.niy}</p>
                 </div>
 
                 <div className="text-center">
-                  <p>Makassar, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                  <p className="font-bold">Penanggung Jawab Sarpras & Logistik</p>
+                  <p>{getSignatorySettings().city}, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  <p className="font-bold">{getSignatorySettings().bhpOfficer.title}</p>
                   <div className="h-20 flex items-center justify-center text-slate-300 italic text-[11px]">
                     (Tanda Tangan Petugas)
                   </div>
-                  <p className="font-bold underline text-sm">Bapak Muh. Taufik, S.T</p>
-                  <p className="text-[11px] text-slate-600">NUPTK. 19850920 201101 1 012</p>
+                  <p className="font-bold underline text-sm">{getSignatorySettings().bhpOfficer.name}</p>
+                  <p className="text-[11px] text-slate-600">{getSignatorySettings().bhpOfficer.niy}</p>
                 </div>
               </div>
             </div>

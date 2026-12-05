@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import React, { useEffect, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -126,8 +127,8 @@ export default function Scanner() {
       type: 'Inventaris',
       itemId: matchedAsset.id,
       itemName: matchedAsset.name,
-      startDate: new Date().toISOString().split('T')[0],
-      endDate: borrowEndDate || new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+      startDate: localIsoDate(),
+      endDate: borrowEndDate || localIsoDate(new Date(Date.now() + 7 * 86400000)),
       status: 'DIPINJAM',
       notes: borrowNotes || 'Peminjaman via QR Scanner'
     };

@@ -1,3 +1,5 @@
+import { conditionSummary } from '../lib/assetUtils';
+import { localIsoDate } from '../lib/utils';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { initialSignatorySettings, SignatorySettings } from '../store/data';
@@ -29,12 +31,12 @@ export function createSchoolPdfDocument(options: ReportHeaderOptions): { doc: js
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(60, 60, 60);
-  doc.text('YAYASAN PENDIDIKAN IBNUL QAYYIM MAKASSAR', pageWidth / 2, 12, { align: 'center' });
+  const school = getSignatorySettings();
+  doc.text((school.foundationName || '').toUpperCase(), pageWidth / 2, 12, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(56, 75, 96);
-  const school = getSignatorySettings();
   doc.text((school.schoolName || 'SMK IT IBNUL QAYYIM MAKASSAR').toUpperCase(), pageWidth / 2, 18, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
@@ -166,7 +168,7 @@ export function downloadLoansPdf(loans: any[], startDate?: string, endDate?: str
     l.itemName || '-',
     l.startDate || '-',
     l.endDate || '-',
-    l.status || '-',
+    l.status === 'DIPINJAM' && l.endDate && l.endDate < localIsoDate() ? 'TERLAMBAT' : (l.status || '-'),
     l.purpose || l.notes || '-'
   ]);
 
@@ -208,7 +210,7 @@ export function downloadLoansPdf(loans: any[], startDate?: string, endDate?: str
   const finalY = (doc as any).lastAutoTable?.finalY || 150;
   addSignaturesToPdf(doc, finalY);
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`Laporan_Peminjaman_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 
@@ -216,7 +218,7 @@ export function downloadLoansPdf(loans: any[], startDate?: string, endDate?: str
 export function downloadMaintenancePdf(maintenanceList: any[]) {
   const { doc, startY } = createSchoolPdfDocument({
     title: 'Jadwal Pemeliharaan & Servis Berkala Aset',
-    subtitle: `Aset Bernilai Tinggi (≥ Rp 1.500.000) | Total: ${maintenanceList.length} Item`,
+    subtitle: `Aset Bernilai Tinggi (min. Rp 1.500.000) & Aset Berjadwal Servis | Total: ${maintenanceList.length} Item`,
     orientation: 'landscape'
   });
 
@@ -276,7 +278,7 @@ export function downloadMaintenancePdf(maintenanceList: any[]) {
     signerRightNiy: settings.maintenanceCoordinator.niy
   });
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`Jadwal_Pemeliharaan_Aset_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 
@@ -297,7 +299,7 @@ export function downloadAssetsPdf(assets: any[]) {
     a.name || '-',
     a.category || '-',
     a.fundingSource || 'BOSP Reguler',
-    a.condition || '-',
+    conditionSummary(a),
     (a.quantity || 1).toString(),
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(a.price || 0),
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format((a.price || 0) * (a.quantity || 1)),
@@ -369,7 +371,7 @@ export function downloadAssetsPdf(assets: any[]) {
     signerRightNiy: settings.sarprasOfficer.niy
   });
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`Buku_Inventaris_Aset_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 
@@ -378,7 +380,8 @@ export function downloadKIRPdf(assets: any[], roomName: string, rooms: any[] = [
   const filtered = assets.filter((a: any) => roomName === 'Semua Ruangan' || a.location === roomName);
   const matchedRoom = rooms.find(r => r.name === roomName);
   const settings = getSignatorySettings();
-  const pjName = matchedRoom?.pic || settings.sarprasOfficer.name;
+  const pjName = matchedRoom?.picName || matchedRoom?.pic || settings.sarprasOfficer.name;
+  const pjNiy = matchedRoom?.picName ? (matchedRoom?.picNiy ? `NIY/NUPTK. ${matchedRoom.picNiy}` : 'NIY/NUPTK. ..................') : settings.sarprasOfficer.niy;
 
   const { doc, startY } = createSchoolPdfDocument({
     title: `Kartu Inventaris Ruangan (KIR) - ${roomName.toUpperCase()}`,
@@ -392,7 +395,7 @@ export function downloadKIRPdf(assets: any[], roomName: string, rooms: any[] = [
     a.assetCode || '-',
     a.name || '-',
     a.fundingSource || 'BOSP Reguler',
-    a.condition || 'BAIK',
+    conditionSummary(a),
     (a.quantity || 1).toString(),
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format((a.price || 0) * (a.quantity || 1))
   ]);
@@ -434,11 +437,11 @@ export function downloadKIRPdf(assets: any[], roomName: string, rooms: any[] = [
   addSignaturesToPdf(doc, finalY, {
     signerRightRole: `Penanggung Jawab ${roomName}`,
     signerRightName: pjName,
-    signerRightNiy: 'NIY / NIP Penanggung Jawab'
+    signerRightNiy: pjNiy
   });
 
   const cleanRoom = roomName.replace(/[^a-zA-Z0-9]/g, '_');
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`KIR_${cleanRoom}_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 
@@ -517,7 +520,7 @@ export function downloadBooksPdf(books: any[], fundingFilter = 'SEMUA', category
     signerRightNiy: settings.librarian.niy
   });
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`Buku_Induk_Perpustakaan_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 
@@ -602,7 +605,7 @@ export function downloadBhpPdf(consumables: any[], categoryFilter = 'SEMUA', sta
     signerRightNiy: settings.bhpOfficer.niy
   });
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`Laporan_Stok_BHP_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 
@@ -731,7 +734,7 @@ export function downloadStockOpnamePdf(session: any, customItems?: any[], filter
   });
 
   const cleanCode = (session.sessionCode || 'SO').replace(/[^a-zA-Z0-9]/g, '_');
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   const fileSuffix = filterDescription ? '_Filtered' : '';
   doc.save(`Lembar_Verifikasi_Stok_Opname_${cleanCode}${fileSuffix}_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
@@ -781,7 +784,7 @@ export function downloadAssetHistoryPdf(
   // Column 2
   const col2X = boxX + 75;
   doc.text(`Total Kuantitas : ${asset.quantity || 1} Unit`, col2X, boxY + 12);
-  doc.text(`Kondisi Terkini  : ${asset.condition || 'BAIK'}`, col2X, boxY + 17);
+  doc.text(`Kondisi Terkini  : ${conditionSummary(asset)}`, col2X, boxY + 17);
   doc.text(`Sumber Dana   : ${asset.fundingSource || 'BOSP Reguler'}`, col2X, boxY + 22);
   doc.text(`Tgl Perolehan  : ${asset.purchaseDate || '-'}`, col2X, boxY + 27);
 
@@ -889,7 +892,7 @@ export function downloadAssetHistoryPdf(
   });
 
   const cleanCode = (asset.assetCode || 'ASET').replace(/[^a-zA-Z0-9]/g, '_');
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   doc.save(`Kartu_Riwayat_Aset_${cleanCode}_SMKIT_Ibnul_Qayyim_${today}.pdf`);
 }
 

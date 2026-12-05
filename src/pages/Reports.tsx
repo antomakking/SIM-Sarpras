@@ -1,3 +1,6 @@
+import { conditionSummary } from '../lib/assetUtils';
+import { localIsoDate } from '../lib/utils';
+import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
@@ -39,15 +42,12 @@ export default function Reports() {
   const [selectedStockOpnameId, setSelectedStockOpnameId] = useState<string>(stockOpnames[0]?.id || '');
 
   // High-value assets for maintenance schedule (>Rp 1,500,000)
-  const highValueAssets = assets.filter((a: any) => (a.price || 0) >= 1500000);
+  const highValueAssets = assets.filter((a: any) => needsRoutineService(a) && getServiceSchedule(a));
   const maintenanceList = highValueAssets.map((asset: any) => {
-    const lastDate = asset.lastServiceDate || asset.purchaseDate || '2026-01-01';
-    const intervalDays = asset.maintenanceIntervalDays || 180;
-    const lastDateObj = new Date(lastDate);
-    const nextDueDateObj = new Date(lastDateObj.getTime() + intervalDays * 24 * 60 * 60 * 1000);
-    const today = new Date();
-    const diffTime = nextDueDateObj.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const sch = getServiceSchedule(asset)!;
+    const lastDate = sch.baseDate;
+    const nextDueDateObj = new Date(sch.nextDate + 'T00:00:00');
+    const diffDays = sch.diffDays;
     
     let status = 'Aman';
     if (diffDays < 0) status = 'Terlambat';
@@ -56,7 +56,7 @@ export default function Reports() {
     return {
       ...asset,
       lastServiceDate: lastDate,
-      nextDueDate: nextDueDateObj.toISOString().split('T')[0],
+      nextDueDate: sch.nextDate,
       diffDays,
       status
     };
@@ -131,7 +131,7 @@ export default function Reports() {
   // =========================================================================
   // EXCEL EXPORT HANDLERS (XLSX)
   // =========================================================================
-  const getTodayStr = () => new Date().toISOString().split('T')[0];
+  const getTodayStr = () => localIsoDate();
 
   // 1. Export Laporan Peminjaman ke Excel
   const handleExportLoansExcel = () => {
@@ -149,7 +149,7 @@ export default function Reports() {
       'Nama Barang / Ruangan': l.itemName,
       'Tanggal Mulai': l.startDate,
       'Tanggal Selesai': l.endDate,
-      'Status': l.status,
+      'Status': l.status === 'DIPINJAM' && l.endDate && l.endDate < localIsoDate() ? 'TERLAMBAT' : l.status,
       'Keperluan': l.purpose || '-',
       'Kondisi Kembali': l.condition || '-'
     }));
@@ -185,7 +185,7 @@ export default function Reports() {
       'Jatuh Tempo Servis': m.nextDueDate,
       'Sisa Hari': m.diffDays,
       'Status': m.status,
-      'Interval Servis (Hari)': m.maintenanceIntervalDays || 180
+      'Interval Servis (Hari)': m.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS
     }));
 
     const ws = XLSX.utils.json_to_sheet(data);
@@ -214,7 +214,7 @@ export default function Reports() {
       'Nama Barang / Aset': a.name,
       'Kategori': a.category,
       'Sumber Anggaran': a.fundingSource || 'BOSP Reguler',
-      'Kondisi': a.condition,
+      'Kondisi': conditionSummary(a),
       'Jumlah (Qty)': a.quantity,
       'Harga Satuan (Rp)': a.price || 0,
       'Total Nilai (Rp)': (a.price || 0) * (a.quantity || 1),
@@ -250,7 +250,7 @@ export default function Reports() {
       'Kode Aset': a.assetCode,
       'Nama Barang': a.name,
       'Sumber Anggaran': a.fundingSource || 'BOSP Reguler',
-      'Kondisi': a.condition,
+      'Kondisi': conditionSummary(a),
       'Jumlah': a.quantity,
       'Harga Satuan (Rp)': a.price || 0,
       'Total Nilai (Rp)': (a.price || 0) * (a.quantity || 1)
@@ -623,7 +623,7 @@ export default function Reports() {
                       <TableCell className="text-slate-600">{loan.endDate}</TableCell>
                       <TableCell>
                         <span className="text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 print:bg-transparent print:border print:border-slate-400">
-                          {loan.status}
+                          {loan.status === 'DIPINJAM' && loan.endDate && loan.endDate < localIsoDate() ? 'TERLAMBAT' : loan.status}
                         </span>
                       </TableCell>
                     </TableRow>
@@ -812,7 +812,7 @@ export default function Reports() {
                           {asset.fundingSource || 'BOSP Reguler'}
                         </span>
                       </TableCell>
-                      <TableCell className="text-slate-600">{asset.condition}</TableCell>
+                      <TableCell className="text-slate-600">{conditionSummary(asset)}</TableCell>
                       <TableCell className="text-center text-slate-600">{asset.quantity}</TableCell>
                       <TableCell className="text-right font-semibold text-slate-800">Rp {asset.price?.toLocaleString('id-ID')}</TableCell>
                       <TableCell className="text-slate-600">{asset.location}</TableCell>
@@ -900,7 +900,7 @@ export default function Reports() {
                           <td className="border border-slate-900 p-1.5">{asset.name}</td>
                           <td className="border border-slate-900 p-1.5 text-center">{asset.fundingSource || 'BOSP Reguler'}</td>
                           <td className="border border-slate-900 p-1.5 text-center">{asset.quantity}</td>
-                          <td className="border border-slate-900 p-1.5 text-center">{asset.condition}</td>
+                          <td className="border border-slate-900 p-1.5 text-center">{conditionSummary(asset)}</td>
                         </tr>
                       ))}
                   </tbody>
@@ -1177,7 +1177,7 @@ export default function Reports() {
                   LAPORAN REKAPITULASI KONDISI STOK BARANG HABIS PAKAI (BHP)
                 </h2>
                 <p className="text-xs text-slate-600 mt-1 font-mono">
-                  Nomor Dokumen: {`042/SMKIT-IQ/SARPRAS/BHP/${new Date().getMonth() + 1}/${new Date().getFullYear()}`}
+                  Nomor Dokumen: {`......../SMKIT-IQ/SARPRAS/BHP/${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][new Date().getMonth()]}/${new Date().getFullYear()}`}
                 </p>
               </div>
 
@@ -1444,12 +1444,12 @@ export default function Reports() {
                   <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm text-slate-900 space-y-6">
                     {/* Document Header */}
                     <div className="border-b-2 border-slate-900 pb-4 text-center space-y-1">
-                      <p className="text-xs font-bold tracking-widest text-slate-600 uppercase">YAYASAN IBNUL QAYYIM MAKASSAR</p>
+                      <p className="text-xs font-bold tracking-widest text-slate-600 uppercase">{getSignatorySettings().foundationName}</p>
                       <h2 className="text-lg sm:text-xl font-extrabold uppercase tracking-tight text-slate-900">
                         BERITA ACARA HASIL STOCK OPNAME SARANA & PRASARANA
                       </h2>
                       <p className="text-xs text-slate-600">{(getSignatorySettings().schoolName || '').toUpperCase()} — TAHUN AJARAN {(() => { const d = new Date(); const y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return `${y}/${y + 1}`; })()}</p>
-                      <p className="text-[11px] text-slate-500">Jl. Berua Raya No. 12, Daya, Kec. Biringkanaya, Kota Makassar, Sulawesi Selatan</p>
+                      <p className="text-[11px] text-slate-500">{getSignatorySettings().schoolAddress}</p>
                     </div>
 
                     {/* Metadata Subheader */}

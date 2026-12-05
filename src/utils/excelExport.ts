@@ -1,3 +1,5 @@
+import { conditionSummary } from '../lib/assetUtils';
+import { localIsoDate } from '../lib/utils';
 import { getSignatorySettings } from './pdfExport';
 import * as XLSX from 'xlsx';
 import { StockOpnameSession, StockOpnameItem } from '../store/data';
@@ -17,7 +19,7 @@ export function exportStockOpnameExcel(
   filterDescription?: string
 ) {
   const items = customItems && customItems.length > 0 ? customItems : (session.items || []);
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   const nowTime = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
   const cleanCode = (session.sessionCode || 'SO').replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -168,7 +170,7 @@ export function exportAssetHistoryExcel(
   events: any[],
   filterDescription?: string
 ) {
-  const today = new Date().toISOString().split('T')[0];
+  const today = localIsoDate();
   const nowTime = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
   const cleanCode = (asset.assetCode || 'ASET').replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -183,7 +185,7 @@ export function exportAssetHistoryExcel(
     ['Kategori', asset.category || '-'],
     ['Lokasi Penempatan', asset.location || '-'],
     ['Total Unit Fisik', `${asset.quantity || 1} Unit`],
-    ['Kondisi Terkini', asset.condition || 'BAIK'],
+    ['Kondisi Terkini', conditionSummary(asset)],
     ['Sumber Pendanaan', asset.fundingSource || 'BOSP Reguler'],
     ['Tanggal Perolehan', asset.purchaseDate || '-'],
     ['Harga Satuan (Rp)', asset.price || 0],

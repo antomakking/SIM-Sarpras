@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import { formatRupiah } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
 import React, { useState, useMemo } from 'react';
@@ -271,7 +272,7 @@ export default function Facilities() {
   const [showPrintKIR, setShowPrintKIR] = useState(false);
 
   // Form states
-  const [newRoom, setNewRoom] = useState({ name: '', capacity: '', description: '' });
+  const [newRoom, setNewRoom] = useState<any>({ name: '', capacity: '', description: '', picName: '', picNiy: '' });
   const [editingRoom, setEditingRoom] = useState<any>(null);
   const [newBooking, setNewBooking] = useState({ roomId: '', userName: '', date: '', timeSlot: '', purpose: '' });
 
@@ -282,7 +283,7 @@ export default function Facilities() {
     name: '',
     category: 'Elektronik',
     quantity: 1,
-    price: 500000,
+    price: 0,
     fundingSource: 'BOSP Reguler',
     condition: 'BAIK',
     responsible: 'Wali Kelas / PJ Ruangan'
@@ -296,11 +297,13 @@ export default function Facilities() {
       id: 'r' + Date.now().toString(),
       name: newRoom.name,
       capacity: parseInt(newRoom.capacity),
-      description: newRoom.description
+      description: newRoom.description,
+      picName: (newRoom.picName || '').trim(),
+      picNiy: (newRoom.picNiy || '').trim(),
     };
 
     setRooms([...rooms, roomData]);
-    setNewRoom({ name: '', capacity: '', description: '' });
+    setNewRoom({ name: '', capacity: '', description: '', picName: '', picNiy: '' });
     setIsAddRoomOpen(false);
   };
 
@@ -391,7 +394,7 @@ export default function Facilities() {
       condition: newRoomAsset.condition as any,
       quantity: qty,
       price: parseInt(String(newRoomAsset.price)) || 0,
-      purchaseDate: new Date().toISOString().split('T')[0],
+      purchaseDate: localIsoDate(),
       responsible: newRoomAsset.responsible || selectedRoomForInventory.name,
       fundingSource: newRoomAsset.fundingSource as any,
       depreciationGroup: 'Kelompok 1 (4 Tahun / 25%)',
@@ -405,7 +408,7 @@ export default function Facilities() {
       name: '',
       category: 'Elektronik',
       quantity: 1,
-      price: 500000,
+      price: 0,
       fundingSource: 'BOSP Reguler',
       condition: 'BAIK',
       responsible: 'Wali Kelas / PJ Ruangan'
@@ -1106,7 +1109,7 @@ export default function Facilities() {
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <Building2 className="h-4 w-4 text-emerald-600" />
                 <span>
-                  Penanggung Jawab Ruangan: <strong className="text-slate-800 dark:text-slate-200">{selectedRoomForInventory.name.includes('Kepala') ? 'Anto, S.E.I., M.E., Gr., MCF. (Kepsek)' : selectedRoomForInventory.name.includes('Lab') ? 'Ustadz Anton, S.Kom (Kepala Lab)' : 'Wali Kelas & Staf Sarpras'}</strong>
+                  Penanggung Jawab Ruangan: <strong className="text-slate-800 dark:text-slate-200">{selectedRoomForInventory.picName || 'Belum diisi (atur lewat Edit Ruangan)'}</strong>
                 </span>
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -1214,7 +1217,7 @@ export default function Facilities() {
                     <tbody>
                       <tr>
                         <td className="font-semibold w-36 py-0.5">Penanggung Jawab</td>
-                        <td className="font-bold">: {selectedRoomForInventory.name.includes('Kepala') ? 'Anto, S.E.I., M.E., Gr., MCF.' : selectedRoomForInventory.name.includes('Lab') ? 'Ustadz Anton, S.Kom' : 'Wali Kelas / Guru Pembina'}</td>
+                        <td className="font-bold">: {selectedRoomForInventory.picName || '-'}</td>
                       </tr>
                       <tr>
                         <td className="font-semibold py-0.5">Unit Kerja / Jurusan</td>
@@ -1290,19 +1293,19 @@ export default function Facilities() {
               <div className="pt-8 grid grid-cols-2 text-xs text-center">
                 <div>
                   <p>Mengetahui,</p>
-                  <p className="font-semibold">Kepala SMK IT Ibnul Qayyim</p>
+                  <p className="font-semibold">{getSignatorySettings().headmaster.title} {getSignatorySettings().schoolName}</p>
                   <div className="h-16" />
-                  <p className="font-bold underline uppercase">Anto, S.E.I., M.E., Gr., MCF.</p>
-                  <p className="text-[11px] text-slate-500">NIP: 19780412 200501 1 004</p>
+                  <p className="font-bold underline uppercase">{getSignatorySettings().headmaster.name}</p>
+                  <p className="text-[11px] text-slate-500">{getSignatorySettings().headmaster.niy}</p>
                 </div>
                 <div>
-                  <p>Makassar, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  <p>{getSignatorySettings().city}, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                   <p className="font-semibold">Penanggung Jawab Ruangan</p>
                   <div className="h-16" />
                   <p className="font-bold underline uppercase">
-                    {selectedRoomForInventory.name.includes('Kepala') ? 'Anto, S.E.I., M.E., Gr., MCF.' : selectedRoomForInventory.name.includes('Lab') ? 'Ustadz Anton, S.Kom' : 'Wali Kelas / Guru Pembina'}
+                    {selectedRoomForInventory.picName || '(.................................)'}
                   </p>
-                  <p className="text-[11px] text-slate-500">NIP / NUPTK: 19850920 201101 1 012</p>
+                  <p className="text-[11px] text-slate-500">{selectedRoomForInventory.picNiy ? `NIY/NUPTK. ${selectedRoomForInventory.picNiy}` : 'NIY/NUPTK. ..................'}</p>
                 </div>
               </div>
 
@@ -1580,6 +1583,16 @@ export default function Facilities() {
                     onChange={(e) => setNewRoom({...newRoom, description: e.target.value})}
                   />
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab Ruangan</label>
+                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" placeholder="Nama lengkap & gelar" value={newRoom.picName || ''} onChange={(e) => setNewRoom({...newRoom, picName: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">NIY / NUPTK PJ</label>
+                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" value={newRoom.picNiy || ''} onChange={(e) => setNewRoom({...newRoom, picNiy: e.target.value})} />
+                  </div>
+                </div>
                 <div className="pt-4 flex justify-end gap-3">
                   <Button type="button" variant="outline" onClick={() => setIsAddRoomOpen(false)}>Batal</Button>
                   <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan Ruangan</Button>
@@ -1632,6 +1645,16 @@ export default function Facilities() {
                     value={editingRoom.description}
                     onChange={(e) => setEditingRoom({...editingRoom, description: e.target.value})}
                   />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab Ruangan</label>
+                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" placeholder="Nama lengkap & gelar" value={editingRoom.picName || ''} onChange={(e) => setEditingRoom({...editingRoom, picName: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">NIY / NUPTK PJ</label>
+                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" value={editingRoom.picNiy || ''} onChange={(e) => setEditingRoom({...editingRoom, picNiy: e.target.value})} />
+                  </div>
                 </div>
                 <div className="pt-4 flex justify-end gap-3">
                   <Button type="button" variant="outline" onClick={() => { setIsEditRoomOpen(false); setEditingRoom(null); }}>Batal</Button>

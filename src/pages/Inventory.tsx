@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove } from '../store/permissions';
 import React, { useState, useRef } from 'react';
@@ -125,7 +126,7 @@ export default function Inventory() {
     condition: 'BAIK', 
     quantity: 1,
     price: 0,
-    purchaseDate: '',
+    purchaseDate: localIsoDate(),
     responsible: '',
     isBorrowable: true,
     fundingSource: 'BOSP Reguler',
