@@ -1053,7 +1053,7 @@ export default function StockOpname() {
                   <tr className="bg-[#33475C] text-white font-bold border-b border-[#3D546B]">
                     <th className="py-3 px-3 w-10 text-center">No</th>
                     <th className="py-3 px-3 w-28">Kode Barang</th>
-                    <th className="py-3 px-4 min-w-[200px]">Nama Barang & Kategori</th>
+                    <th className="py-3 px-4 min-w-0 sm:min-w-[200px]">Nama Barang & Kategori</th>
                     <th className="py-3 px-3 w-28">Lokasi</th>
                     <th className="py-3 px-3 w-20 text-center">Stok Sistem</th>
                     <th className="py-3 px-3 w-36 text-center">Stok Fisik Riil</th>

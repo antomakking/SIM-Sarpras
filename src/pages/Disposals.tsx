@@ -315,7 +315,7 @@ export default function Disposals() {
               </Field>
             </div>
             <div className="flex flex-wrap gap-3 items-center">
-              <div className="relative flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <Input className="pl-9" placeholder="Cari aset…" value={assetSearch} onChange={(e) => setAssetSearch(e.target.value)} />
               </div>
