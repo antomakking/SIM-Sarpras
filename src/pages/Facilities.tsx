@@ -1,3 +1,4 @@
+import { useSdmDirectory } from '../lib/sdmDirectory';
 import { localIsoDate } from '../lib/utils';
 import { formatRupiah } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
@@ -209,6 +210,7 @@ function SortableRoomCard({
 }
 
 export default function Facilities() {
+  const sdmPegawai = useSdmDirectory();
   const [rooms, setRooms] = useLocalStorage('iq-rooms', initialRooms);
   const [bookings, setBookings] = useLocalStorage('iq-bookings', initialBookings);
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
@@ -1586,7 +1588,8 @@ export default function Facilities() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab Ruangan</label>
-                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" placeholder="Nama lengkap & gelar" value={newRoom.picName || ''} onChange={(e) => setNewRoom({...newRoom, picName: e.target.value})} />
+                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" list="sdm-pegawai-list" autoComplete="off" placeholder="Pilih/ketik nama dari data pegawai" value={newRoom.picName || ''} onChange={(e) => { const p = sdmPegawai.find((x) => x.nama === e.target.value); setNewRoom({...newRoom, picName: e.target.value, ...(p && p.niy ? { picNiy: p.niy } : {})}); }} />
+                    <datalist id="sdm-pegawai-list">{sdmPegawai.map((p) => <option key={p.id} value={p.nama}>{p.jabatan}</option>)}</datalist>
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-slate-700 dark:text-slate-300">NIY / NUPTK PJ</label>
@@ -1649,7 +1652,8 @@ export default function Facilities() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab Ruangan</label>
-                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" placeholder="Nama lengkap & gelar" value={editingRoom.picName || ''} onChange={(e) => setEditingRoom({...editingRoom, picName: e.target.value})} />
+                    <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" list="sdm-pegawai-list" autoComplete="off" placeholder="Pilih/ketik nama dari data pegawai" value={editingRoom.picName || ''} onChange={(e) => { const p = sdmPegawai.find((x) => x.nama === e.target.value); setEditingRoom({...editingRoom, picName: e.target.value, ...(p && p.niy ? { picNiy: p.niy } : {})}); }} />
+                    <datalist id="sdm-pegawai-list">{sdmPegawai.map((p) => <option key={p.id} value={p.nama}>{p.jabatan}</option>)}</datalist>
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-slate-700 dark:text-slate-300">NIY / NUPTK PJ</label>

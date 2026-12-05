@@ -1,3 +1,4 @@
+import { useSdmDirectory } from '../lib/sdmDirectory';
 import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove, can } from '../store/permissions';
@@ -14,6 +15,7 @@ import { Plus, Search, CalendarClock, Pencil, Trash2, X, Save, CheckCircle, Rota
 import { downloadLoansPdf } from '../utils/pdfExport';
 
 export default function Loans() {
+  const sdmPegawai = useSdmDirectory();
   const role = useCurrentRole();
   const canApproveLoans = can(role, 'loans.approve');
   const navigate = useNavigate();
@@ -288,7 +290,8 @@ export default function Loans() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Nama Peminjam *</label>
-                  <Input required value={newLoan.borrowerName} onChange={e => setNewLoan({...newLoan, borrowerName: e.target.value})} placeholder="Nama Guru / Siswa" />
+                  <Input required list="sdm-pegawai-list" autoComplete="off" value={newLoan.borrowerName} onChange={e => setNewLoan({...newLoan, borrowerName: e.target.value})} placeholder="Ketik nama guru/staf, atau nama siswa" />
+                  <datalist id="sdm-pegawai-list">{sdmPegawai.map((p) => <option key={p.id} value={p.nama}>{p.jabatan}</option>)}</datalist>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Tipe Peminjaman</label>

@@ -10,6 +10,8 @@ import { DEFAULT_PASSWORD, buildSeedStores } from './seed';
 import { STORE_META } from '../src/store/keys';
 import { ALL_ROLES, ROLE, can, checkWrite, isAdminRole, isRecorderRole, normalizeRole, type Permission } from '../src/store/permissions';
 import { diffCollections, itemLabel } from '../src/store/merge';
+import { SDM_OWNED_FIELDS, applyPegawai, linkInfo, suggestRole } from './sdm';
+import type { PegawaiLite } from './storage';
 
 const SESSION_DAYS = 7;
 const COOKIE = 'sarpras_sid';
@@ -109,10 +111,35 @@ export function createApp(storage: Storage) {
   }));
 
   const usersVersion = async () => (await storage.getVersions([USERS_KEY]))[USERS_KEY] || 1;
-  const readUsersStore = async () => ({
-    value: (await storage.listUsers()).map(publicUser),
-    version: await usersVersion(),
-  });
+
+  /* --- Data pegawai SIM SDM (database bersama). Disimpan sebentar agar tidak dibaca di setiap permintaan. --- */
+  let pegawaiCache: { at: number; list: PegawaiLite[] | null } | null = null;
+  async function pegawaiList(fresh = false): Promise<PegawaiLite[] | null> {
+    if (!storage.listPegawai) return null;
+    if (!fresh && pegawaiCache && Date.now() - pegawaiCache.at < 30_000) return pegawaiCache.list;
+    let list: PegawaiLite[] | null = null;
+    try {
+      list = await storage.listPegawai();
+    } catch {
+      list = null; // SIM SDM tidak tersedia: SIM Sarpras tetap berjalan seperti biasa
+    }
+    pegawaiCache = { at: Date.now(), list };
+    return list;
+  }
+  async function pegawaiOfUser(userId: string) {
+    return (await pegawaiList())?.find((p) => p.userId === userId);
+  }
+  /** Akun lengkap dengan data terbaru dari SIM SDM (nama, NIY, jabatan, status aktif). */
+  function withSdm(u: StoredUser, list: PegawaiLite[] | null) {
+    const p = list?.find((x) => x.userId === u.id);
+    if (!p) return publicUser(u);
+    return { ...publicUser(applyPegawai(u, p).user), sdm: linkInfo(p) };
+  }
+
+  const readUsersStore = async () => {
+    const list = await pegawaiList();
+    return { value: (await storage.listUsers()).map((u) => withSdm(u, list)), version: await usersVersion() };
+  };
 
   async function currentUser(req: AuthedRequest) {
     const token = parseCookies(req)[COOKIE];
@@ -121,6 +148,9 @@ export function createApp(storage: Storage) {
     if (!userId) return undefined;
     const user = await storage.findUserById(userId);
     if (!user || user.status !== 'Aktif' || isExpired(user)) return undefined;
+    const pegawai = await pegawaiOfUser(user.id);
+    if (pegawai && !pegawai.aktif) return undefined;
+    if (pegawai?.nama) user.name = pegawai.nama;
     user.role = normalizeRole(user.role);
     req.sessionToken = token;
     return user;
@@ -161,6 +191,11 @@ export function createApp(storage: Storage) {
     if (isExpired(user)) {
       return res.status(403).json({ error: `Masa berlaku akun ini telah berakhir (${user.expiresAt}). Silakan hubungi Admin Utama.` });
     }
+    const pegawai = await pegawaiOfUser(user.id);
+    if (pegawai && !pegawai.aktif) {
+      return res.status(403).json({ error: 'Data kepegawaian Anda berstatus tidak aktif di SIM SDM. Silakan hubungi Admin.' });
+    }
+    if (pegawai?.nama) user.name = pegawai.nama;
     attempts.delete(key);
     const token = crypto.randomBytes(32).toString('hex');
     await storage.createSession(token, user.id, Date.now() + SESSION_DAYS * 86400_000);
@@ -262,9 +297,12 @@ export function createApp(storage: Storage) {
       const newPassword = typeof raw.password === 'string' ? raw.password : '';
       if (!prev && newPassword.length < 8) return res.status(400).json({ error: `Kata sandi untuk ${name} minimal 8 karakter.` });
       if (prev && newPassword && newPassword.length < 8) return res.status(400).json({ error: `Kata sandi baru untuk ${name} minimal 8 karakter.` });
-      const { password: _p, passwordHash: _h, defaultPassword: _d, expiresAt: _e, ...rest } = raw;
+      const { password: _p, passwordHash: _h, defaultPassword: _d, expiresAt: _e, sdm: _s, ...rest } = raw;
+      // Field milik SIM SDM pada akun bersama tidak boleh hilang saat disimpan dari SIM Sarpras
+      const sdmOwned = Object.fromEntries(SDM_OWNED_FIELDS.filter((k) => prev && prev[k] !== undefined).map((k) => [k, prev![k]]));
       next.push({
         ...rest,
+        ...sdmOwned,
         id,
         name,
         email,
@@ -283,13 +321,22 @@ export function createApp(storage: Storage) {
     if (!self || self.status !== 'Aktif' || self.role !== ROLE.ADMIN) {
       return res.status(400).json({ error: 'Anda tidak dapat menghapus, menonaktifkan, atau menurunkan peran akun Anda sendiri.' });
     }
+    // Nama, NIY, dan jabatan akun yang tertaut ke SIM SDM selalu mengikuti SIM SDM
+    const pegawai = await pegawaiList(true);
+    if (pegawai) {
+      for (let i = 0; i < next.length; i++) {
+        const p = pegawai.find((x) => x.userId === next[i].id);
+        if (p) next[i] = applyPegawai(next[i], p).user;
+      }
+    }
     await storage.replaceUsers(next);
+    pegawaiCache = null;
     await storage.pruneSessions(next.filter((u) => u.status === 'Aktif').map((u) => u.id), req.sessionToken);
     const version = await storage.bumpVersion(USERS_KEY, me.name);
     await storage.addLogs(
       summarizeChange(USERS_KEY, existingList.map(publicUser), next.map(publicUser)).map((c) => ({ ...actor(me), menu: 'Kelola Pengguna', ...c })),
     );
-    res.json({ value: next.map(publicUser), version });
+    res.json({ value: next.map((u) => withSdm(u, pegawai)), version });
   }
 
   app.put('/api/data/:key', requireAuth, h(async (req, res) => {
@@ -333,6 +380,132 @@ export function createApp(storage: Storage) {
   }));
 
   /* ----------------------------------- Log ---------------------------------- */
+
+  /* --------------------------- Sinkronisasi SIM SDM --------------------------- */
+
+  const SDM_UNAVAILABLE = 'Data pegawai SIM SDM belum tersedia di database ini.';
+
+  /** Direktori nama pegawai aktif (tanpa data pribadi) untuk isian nama peminjam, PJ ruangan, dan penandatangan. */
+  app.get('/api/sdm/direktori', requireAuth, h(async (_req, res) => {
+    const list = await pegawaiList();
+    if (!list) return res.json({ available: false, pegawai: [] });
+    res.json({
+      available: true,
+      pegawai: list.filter((p) => p.aktif).map((p) => ({ id: p.id, nama: p.nama, jabatan: p.jabatan, jenis: p.jenis, niy: p.niy })),
+    });
+  }));
+
+  /** Pratinjau sinkronisasi: status tautan setiap pegawai dan akun yang tidak ada di SIM SDM. */
+  app.get('/api/sdm/status', requirePerm('users.manage', 'Hanya Admin Utama yang dapat menyinkronkan pengguna.'), h(async (_req, res) => {
+    const list = await pegawaiList(true);
+    if (!list) return res.json({ available: false, pegawai: [], unlinkedUsers: [] });
+    const users = await storage.listUsers();
+    const byId = new Map(users.map((u) => [u.id, u]));
+    const byEmail = new Map(users.map((u) => [u.email.toLowerCase(), u]));
+    const linkedIds = new Set(list.map((p) => p.userId).filter(Boolean) as string[]);
+    const pegawai = list.map((p) => {
+      const linked = p.userId ? byId.get(p.userId) : undefined;
+      const match = !linked && p.email ? byEmail.get(p.email) : undefined;
+      const state = linked ? 'TERTAUT' : match && !linkedIds.has(match.id) ? 'EMAIL_COCOK' : match ? 'EMAIL_DIPAKAI' : p.email ? 'BELUM_ADA_AKUN' : 'TANPA_EMAIL';
+      const acc = linked || match;
+      return {
+        id: p.id, nama: p.nama, jabatan: p.jabatan, tugasTambahan: p.tugasTambahan, niy: p.niy, email: p.email, aktif: p.aktif, jenis: p.jenis,
+        state, suggestedRole: suggestRole(p),
+        account: acc ? { id: acc.id, name: acc.name, email: acc.email, role: normalizeRole(acc.role), status: acc.status } : null,
+        willUpdate: linked ? applyPegawai(linked, p).changed : false,
+      };
+    });
+    const unlinkedUsers = users
+      .filter((u) => !linkedIds.has(u.id) && !list.some((p) => !p.userId && p.email && p.email === u.email.toLowerCase()))
+      .map((u) => ({ id: u.id, name: u.name, email: u.email, role: normalizeRole(u.role), status: u.status }));
+    res.json({ available: true, pegawai, unlinkedUsers });
+  }));
+
+  /**
+   * Jalankan sinkronisasi:
+   * 1. akun yang tertaut diperbarui dari SIM SDM (nama, NIY, jabatan; nonaktif bila pegawai nonaktif);
+   * 2. pegawai tanpa tautan yang emailnya sudah punya akun langsung ditautkan;
+   * 3. akun baru dibuat untuk pegawai yang dipilih admin, dengan kata sandi sementara acak.
+   */
+  app.post('/api/sdm/sync', requirePerm('users.manage', 'Hanya Admin Utama yang dapat menyinkronkan pengguna.'), h(async (req, res) => {
+    const me = req.user!;
+    const list = await pegawaiList(true);
+    if (!list || !storage.linkPegawai) return res.status(400).json({ error: SDM_UNAVAILABLE });
+    const createReq: { pegawaiId: string; role: string }[] = Array.isArray(req.body?.create)
+      ? req.body.create.map((x: any) => ({ pegawaiId: String(x?.pegawaiId || ''), role: normalizeRole(String(x?.role || '')) }))
+      : [];
+    const users = await storage.listUsers();
+    const byId = new Map(users.map((u) => [u.id, u]));
+    const byEmail = new Map(users.map((u) => [u.email.toLowerCase(), u]));
+    const linkedIds = new Set(list.map((p) => p.userId).filter(Boolean) as string[]);
+    const updated: string[] = [];
+    const deactivated: string[] = [];
+    const linked: string[] = [];
+    const created: { nama: string; email: string; role: string; password: string }[] = [];
+    const skipped: { nama: string; alasan: string }[] = [];
+
+    for (const p of list) {
+      // 1. Perbarui akun yang sudah tertaut
+      if (p.userId) {
+        const u = byId.get(p.userId);
+        if (!u) {
+          await storage.linkPegawai(p.id, null); // akun sudah dihapus: lepaskan tautan
+          continue;
+        }
+        const { user, changed } = applyPegawai(u, p);
+        if (changed) {
+          await storage.updateUser(user);
+          if (user.status !== u.status) deactivated.push(p.nama);
+          else updated.push(p.nama);
+        }
+        continue;
+      }
+      // 2. Tautkan berdasarkan email yang sama
+      const match = p.email ? byEmail.get(p.email) : undefined;
+      if (match && !linkedIds.has(match.id)) {
+        await storage.linkPegawai(p.id, match.id);
+        linkedIds.add(match.id);
+        await storage.updateUser(applyPegawai(match, p).user);
+        linked.push(p.nama);
+        continue;
+      }
+      // 3. Buat akun baru bila dipilih admin
+      const want = createReq.find((x) => x.pegawaiId === p.id);
+      if (!want) continue;
+      if (!p.aktif) { skipped.push({ nama: p.nama, alasan: 'Pegawai berstatus tidak aktif di SIM SDM' }); continue; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { skipped.push({ nama: p.nama, alasan: 'Email belum diisi di SIM SDM' }); continue; }
+      if (match) { skipped.push({ nama: p.nama, alasan: `Email ${p.email} sudah dipakai akun lain` }); continue; }
+      const role = (ALL_ROLES as string[]).includes(want.role) ? want.role : ROLE.STAFF;
+      if (role === ROLE.ADMIN) { skipped.push({ nama: p.nama, alasan: 'Peran Admin Utama hanya dapat diberikan lewat Kelola Pengguna' }); continue; }
+      const password = `IQ-${crypto.randomBytes(4).toString('hex')}`;
+      const user: StoredUser = {
+        id: `sdm-${crypto.randomBytes(6).toString('hex')}`,
+        name: p.nama, email: p.email, role, status: 'Aktif', niy: p.niy, position: p.jabatan,
+        passwordHash: hashPassword(password), defaultPassword: true, createdBy: 'Sinkronisasi SIM SDM',
+      };
+      await storage.updateUser(user);
+      await storage.linkPegawai(p.id, user.id);
+      byEmail.set(user.email, user);
+      linkedIds.add(user.id);
+      created.push({ nama: p.nama, email: p.email, role, password });
+    }
+
+    pegawaiCache = null;
+    const changes = updated.length + deactivated.length + linked.length + created.length;
+    if (changes) {
+      await storage.bumpVersion(USERS_KEY, me.name);
+      await storage.addLogs([{
+        ...actor(me), menu: 'Kelola Pengguna', action: 'Sinkron SIM SDM', target: `${changes} akun`,
+        details: [
+          updated.length && `diperbarui: ${updated.join(', ')}`,
+          deactivated.length && `dinonaktifkan: ${deactivated.join(', ')}`,
+          linked.length && `ditautkan: ${linked.join(', ')}`,
+          created.length && `akun baru: ${created.map((c) => c.email).join(', ')}`,
+        ].filter(Boolean).join(' • '),
+      }]);
+    }
+    res.json({ updated, deactivated, linked, created, skipped, users: await readUsersStore() });
+  }));
 
   app.get('/api/logs', requirePerm('logs.view', 'Anda tidak memiliki akses ke log aktivitas.'), h(async (req, res) => {
     const limit = Math.min(Number(req.query.limit) || 1000, 10000);
