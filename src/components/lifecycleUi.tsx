@@ -54,6 +54,7 @@ export const textareaCls =
 
 const STATUS_COLORS: Record<string, string> = {
   DIAJUKAN: 'bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300',
+  DIVERIFIKASI_ANGGARAN: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300',
   DIVERIFIKASI: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300',
   DISETUJUI: 'bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300',
   PROSES_PEMBELIAN: 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300',

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, Trash2, FileDown, CheckCircle2, XCircle, ShoppingCart, PackageCheck, Pencil, Eye, Ban } from 'lucide-react';
+import { Plus, Search, Trash2, FileDown, CheckCircle2, XCircle, ShoppingCart, PackageCheck, Pencil, Eye, Ban, Wallet } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
@@ -12,7 +12,7 @@ import {
   ProcurementStatus,
   PROCUREMENT_STATUS_LABEL,
 } from '../store/lifecycleData';
-import { canApprove as roleCanApprove } from '../store/keys';
+import { can } from '../store/permissions';
 import { FUNDING_SOURCES, ensureAssetUnits, formatRupiah } from '../lib/assetUtils';
 import { nextAssetCode } from '../utils/excelImport';
 import { downloadProcurementPdf } from '../utils/lifecyclePdf';
@@ -46,14 +46,19 @@ export default function Procurement() {
   const [consumables, setConsumables] = useLocalStorage<any[]>('iq-consumables', initialConsumables);
   const [rooms] = useLocalStorage<any[]>('iq-rooms', initialRooms);
   const [currentUser] = useLocalStorage<any>('iq-current-user', null);
-  const approver = roleCanApprove(currentUser?.role);
+  const role = currentUser?.role;
+  const canPropose = can(role, 'procurement.propose');
+  const canVerifyBudget = can(role, 'procurement.verifyBudget');
+  const canApproveP = can(role, 'procurement.approve');
+  const canPurchase = can(role, 'procurement.purchase');
+  const canReceive = can(role, 'procurement.receive');
   const me = currentUser?.name || 'Petugas';
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | ProcurementStatus>('ALL');
   const [editing, setEditing] = useState<ProcurementDoc | null>(null);
   const [detail, setDetail] = useState<ProcurementDoc | null>(null);
-  const [action, setAction] = useState<{ kind: 'approve' | 'reject' | 'purchase' | 'receive' | 'cancel'; doc: ProcurementDoc } | null>(null);
+  const [action, setAction] = useState<{ kind: 'verifyBudget' | 'approve' | 'reject' | 'purchase' | 'receive' | 'cancel'; doc: ProcurementDoc } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const filtered = useMemo(
@@ -134,6 +139,8 @@ export default function Procurement() {
         depreciationGroup: DEP_GROUPS[0],
         qty: Object.fromEntries(doc.items.map((it) => [it.id, it.quantity])),
       });
+    } else if (kind === 'verifyBudget') {
+      setActForm({ budgetLine: '', notes: '' });
     } else {
       setActForm({ notes: '' });
     }
@@ -237,7 +244,15 @@ export default function Procurement() {
     if (!action) return;
     const { kind, doc } = action;
     const at = nowStamp();
-    if (kind === 'approve') {
+    if (kind === 'verifyBudget') {
+      if (!actForm.budgetLine?.trim()) return setFormError('Isi pos/kode anggaran (RKAS/BOSP) yang akan digunakan.');
+      update(doc.id, (p) => ({
+        ...p,
+        status: 'DIVERIFIKASI_ANGGARAN',
+        budgetCheck: { by: me, at, budgetLine: actForm.budgetLine, notes: actForm.notes },
+        history: [...p.history, { at, by: me, status: 'DIVERIFIKASI_ANGGARAN', notes: `Anggaran tersedia: ${actForm.budgetLine}${actForm.notes ? ' — ' + actForm.notes : ''}` }],
+      }));
+    } else if (kind === 'approve') {
       update(doc.id, (p) => ({ ...p, status: 'DISETUJUI', approval: { by: me, at, notes: actForm.notes }, history: [...p.history, { at, by: me, status: 'DISETUJUI', notes: actForm.notes }] }));
     } else if (kind === 'reject' || kind === 'cancel') {
       if (!actForm.notes?.trim()) return setFormError('Alasan wajib diisi.');
@@ -273,16 +288,16 @@ export default function Procurement() {
       <PageHeader
         highlight="Pengadaan"
         title="Barang & Perencanaan Kebutuhan"
-        desc="Alur: usulan kebutuhan → persetujuan Kepala Sekolah → pembelian → penerimaan barang (BAST). Barang yang diterima otomatis tercatat di Inventaris atau stok BHP."
+        desc="Alur: usulan kebutuhan → verifikasi anggaran Bendahara → persetujuan Kepala Sekolah → pembelian → penerimaan barang (BAST). Barang yang diterima otomatis tercatat di Inventaris atau stok BHP."
         actions={
-          <Button onClick={openNew} className="hero-btn-primary">
+          canPropose && <Button onClick={openNew} className="hero-btn-primary">
             <Plus className="w-4 h-4 mr-1.5" /> Buat Usulan
           </Button>
         }
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Menunggu persetujuan" value={list.filter((p) => p.status === 'DIAJUKAN').length} sub={formatRupiah(sum((p) => p.status === 'DIAJUKAN'))} />
+        <StatCard label="Menunggu verifikasi / persetujuan" value={list.filter((p) => ['DIAJUKAN', 'DIVERIFIKASI_ANGGARAN'].includes(p.status)).length} sub={formatRupiah(sum((p) => ['DIAJUKAN', 'DIVERIFIKASI_ANGGARAN'].includes(p.status)))} />
         <StatCard label="Disetujui / proses beli" value={list.filter((p) => ['DISETUJUI', 'PROSES_PEMBELIAN'].includes(p.status)).length} sub={formatRupiah(sum((p) => ['DISETUJUI', 'PROSES_PEMBELIAN'].includes(p.status)))} />
         <StatCard label="Sudah diterima" value={list.filter((p) => p.status === 'DITERIMA').length} sub={`Realisasi ${formatRupiah(sum((p) => p.status === 'DITERIMA', true))}`} />
         <StatCard label="Ditolak / batal" value={list.filter((p) => ['DITOLAK', 'DIBATALKAN'].includes(p.status)).length} />
@@ -331,16 +346,24 @@ export default function Procurement() {
                   <TableCell className="text-right pr-4">
                     <div className="flex justify-end flex-wrap gap-1.5">
                       <Button size="sm" variant="outline" className="h-8 px-2" title="Detail" onClick={() => setDetail(p)}><Eye className="w-3.5 h-3.5" /></Button>
-                      {p.status === 'DIAJUKAN' && (
+                      {p.status === 'DIAJUKAN' && canPropose && (
+                        <Button size="sm" variant="outline" className="h-8 px-2" title="Ubah" onClick={() => { setFormError(null); setEditing(p); }}><Pencil className="w-3.5 h-3.5" /></Button>
+                      )}
+                      {p.status === 'DIAJUKAN' && canVerifyBudget && (
                         <>
-                          <Button size="sm" variant="outline" className="h-8 px-2" title="Ubah" onClick={() => { setFormError(null); setEditing(p); }}><Pencil className="w-3.5 h-3.5" /></Button>
-                          {approver && <Button size="sm" className="h-8 bg-emerald-700 hover:bg-emerald-800 text-white" onClick={() => openAction('approve', p)}><CheckCircle2 className="w-3.5 h-3.5 mr-1" />Setujui</Button>}
-                          {approver && <Button size="sm" variant="outline" className="h-8 text-rose-700 border-rose-200" onClick={() => openAction('reject', p)}><XCircle className="w-3.5 h-3.5 mr-1" />Tolak</Button>}
+                          <Button size="sm" className="h-8 bg-indigo-600 hover:bg-indigo-700 text-white" onClick={() => openAction('verifyBudget', p)}><Wallet className="w-3.5 h-3.5 mr-1" />Verifikasi Anggaran</Button>
+                          <Button size="sm" variant="outline" className="h-8 text-rose-700 border-rose-200" title="Anggaran tidak tersedia" onClick={() => openAction('reject', p)}><XCircle className="w-3.5 h-3.5" /></Button>
                         </>
                       )}
-                      {p.status === 'DISETUJUI' && <Button size="sm" className="h-8 bg-amber-500 hover:bg-amber-600 text-slate-950" onClick={() => openAction('purchase', p)}><ShoppingCart className="w-3.5 h-3.5 mr-1" />Catat Pembelian</Button>}
-                      {p.status === 'PROSES_PEMBELIAN' && <Button size="sm" className="h-8 bg-teal-700 hover:bg-teal-800 text-white" onClick={() => openAction('receive', p)}><PackageCheck className="w-3.5 h-3.5 mr-1" />Terima Barang</Button>}
-                      {['DIAJUKAN', 'DISETUJUI', 'PROSES_PEMBELIAN'].includes(p.status) && (
+                      {p.status === 'DIVERIFIKASI_ANGGARAN' && canApproveP && (
+                        <>
+                          <Button size="sm" className="h-8 bg-emerald-700 hover:bg-emerald-800 text-white" onClick={() => openAction('approve', p)}><CheckCircle2 className="w-3.5 h-3.5 mr-1" />Setujui</Button>
+                          <Button size="sm" variant="outline" className="h-8 text-rose-700 border-rose-200" onClick={() => openAction('reject', p)}><XCircle className="w-3.5 h-3.5 mr-1" />Tolak</Button>
+                        </>
+                      )}
+                      {p.status === 'DISETUJUI' && canPurchase && <Button size="sm" className="h-8 bg-amber-500 hover:bg-amber-600 text-slate-950" onClick={() => openAction('purchase', p)}><ShoppingCart className="w-3.5 h-3.5 mr-1" />Catat Pembelian</Button>}
+                      {p.status === 'PROSES_PEMBELIAN' && canReceive && <Button size="sm" className="h-8 bg-teal-700 hover:bg-teal-800 text-white" onClick={() => openAction('receive', p)}><PackageCheck className="w-3.5 h-3.5 mr-1" />Terima Barang</Button>}
+                      {['DIAJUKAN', 'DIVERIFIKASI_ANGGARAN', 'DISETUJUI', 'PROSES_PEMBELIAN'].includes(p.status) && (canPropose || canApproveP) && (
                         <Button size="sm" variant="ghost" className="h-8 px-2 text-slate-500" title="Batalkan usulan" onClick={() => openAction('cancel', p)}><Ban className="w-3.5 h-3.5" /></Button>
                       )}
                       <Button size="sm" variant="outline" className="h-8 px-2" title={p.status === 'DITERIMA' ? 'Unduh BAST' : 'Unduh formulir usulan'} onClick={() => downloadProcurementPdf(p)}><FileDown className="w-3.5 h-3.5" /></Button>
@@ -461,12 +484,26 @@ export default function Procurement() {
       {/* ---------------------------- Tindakan ----------------------------- */}
       {action && (
         <Modal
-          title={{ approve: 'Setujui Usulan', reject: 'Tolak Usulan', cancel: 'Batalkan Usulan', purchase: 'Catat Pembelian', receive: 'Penerimaan Barang (BAST)' }[action.kind] + ` — ${action.doc.code}`}
+          title={{ verifyBudget: 'Verifikasi Ketersediaan Anggaran', approve: 'Setujui Usulan', reject: 'Tolak Usulan', cancel: 'Batalkan Usulan', purchase: 'Catat Pembelian', receive: 'Penerimaan Barang (BAST)' }[action.kind] + ` — ${action.doc.code}`}
           onClose={() => setAction(null)}
           wide={action.kind === 'purchase' || action.kind === 'receive'}
         >
           <form onSubmit={submitAction} className="space-y-4">
             {formError && <p className="text-xs p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">{formError}</p>}
+            {action.kind === 'verifyBudget' && (
+              <>
+                <p className="text-xs p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200">
+                  Nilai usulan: <strong>{formatRupiah(action.doc.items.reduce((s, it) => s + itemTotal(it), 0))}</strong> • Sumber dana diajukan: <strong>{action.doc.fundingSource}</strong> ({action.doc.fiscalYear}).
+                  Setelah diverifikasi, usulan diteruskan ke Kepala Sekolah untuk disetujui.
+                </p>
+                <Field label="Pos / kode anggaran yang digunakan *">
+                  <Input value={actForm.budgetLine} onChange={(e) => setActForm({ ...actForm, budgetLine: e.target.value })} placeholder="mis. BOSP 2026 — 05.02 Pemeliharaan Sarpras" />
+                </Field>
+                <Field label="Catatan (opsional)">
+                  <textarea className={textareaCls} value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} placeholder="Sisa pagu, penyesuaian jumlah, dll." />
+                </Field>
+              </>
+            )}
             {(action.kind === 'approve' || action.kind === 'reject' || action.kind === 'cancel') && (
               <Field label={action.kind === 'approve' ? 'Catatan persetujuan (opsional)' : 'Alasan *'}>
                 <textarea className={textareaCls} value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} />

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, FileDown, Eye, ClipboardCheck, CheckCircle2, XCircle, Gavel, AlertTriangle } from 'lucide-react';
+import { Plus, Search, FileDown, Eye, ClipboardCheck, CheckCircle2, XCircle, Gavel, AlertTriangle, Wallet } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
@@ -16,7 +16,7 @@ import {
   DISPOSAL_REASON_LABEL,
   DISPOSAL_METHOD_LABEL,
 } from '../store/lifecycleData';
-import { canApprove as roleCanApprove } from '../store/keys';
+import { can } from '../store/permissions';
 import { ensureAssetUnits, formatConditionLabel, formatRupiah } from '../lib/assetUtils';
 import { downloadDisposalPdf, unitBookValue } from '../utils/lifecyclePdf';
 import { Field, Modal, PageHeader, StatCard, StatusBadge, Timeline, nextDocCode, nowStamp, selectCls, textareaCls, todayIso } from '../components/lifecycleUi';
@@ -28,14 +28,18 @@ export default function Disposals() {
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
   const [loans] = useLocalStorage<any[]>('iq-loans', initialLoans);
   const [currentUser] = useLocalStorage<any>('iq-current-user', null);
-  const approver = roleCanApprove(currentUser?.role);
+  const role = currentUser?.role;
+  const canManage = can(role, 'disposal.manage');
+  const canVerify = can(role, 'disposal.verify');
+  const approver = can(role, 'disposal.approve');
+  const canProceeds = can(role, 'disposal.proceeds');
   const me = currentUser?.name || 'Petugas';
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | DisposalStatus>('ALL');
   const [detail, setDetail] = useState<Disposal | null>(null);
   const [creating, setCreating] = useState(false);
-  const [action, setAction] = useState<{ kind: 'verify' | 'approve' | 'reject' | 'execute'; doc: Disposal } | null>(null);
+  const [action, setAction] = useState<{ kind: 'verify' | 'approve' | 'reject' | 'execute' | 'proceeds'; doc: Disposal } | null>(null);
   const [actForm, setActForm] = useState<any>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -137,7 +141,9 @@ export default function Disposals() {
           ? { skNumber: '', notes: '' }
           : kind === 'execute'
             ? { date: todayIso(), baNumber: '', proceeds: 0, recipient: '', notes: '' }
-            : { notes: '' },
+            : kind === 'proceeds'
+              ? { proceeds: doc.execution?.proceeds || 0, receiptNo: '', notes: '' }
+              : { notes: '' },
     );
     setAction({ kind, doc });
   };
@@ -194,6 +200,14 @@ export default function Disposals() {
         execution: { date: actForm.date, baNumber: actForm.baNumber, proceeds: Number(actForm.proceeds) || 0, recipient: actForm.recipient, notes: actForm.notes },
         history: [...d.history, { at, by: me, status: 'SELESAI', notes: `BA ${actForm.baNumber} — unit dikeluarkan dari inventaris` }],
       }));
+    } else if (kind === 'proceeds') {
+      const amount = Number(actForm.proceeds) || 0;
+      if (amount <= 0) return setFormError('Isi nilai hasil penjualan yang diterima.');
+      upd((d) => ({
+        ...d,
+        execution: { ...(d.execution || { date: todayIso(), baNumber: '' }), proceeds: amount, proceedsReceipt: actForm.receiptNo, proceedsBy: me, proceedsAt: at },
+        history: [...d.history, { at, by: me, status: 'SELESAI', notes: `Hasil penjualan ${formatRupiah(amount)} diterima Bendahara${actForm.receiptNo ? ' (bukti ' + actForm.receiptNo + ')' : ''}${actForm.notes ? ' — ' + actForm.notes : ''}` }],
+      }));
     }
     setAction(null);
   };
@@ -209,7 +223,7 @@ export default function Disposals() {
         title="Barang Inventaris"
         desc="Alur: usulan (aset rusak berat / hilang / usang) → pemeriksaan tim → persetujuan Kepala Sekolah → pelaksanaan & Berita Acara. Unit yang dihapus otomatis keluar dari Buku Inventaris dan KIR."
         actions={
-          <Button onClick={openCreate} className="hero-btn-primary">
+          canManage && <Button onClick={openCreate} className="hero-btn-primary">
             <Plus className="w-4 h-4 mr-1.5" /> Buat Usulan Penghapusan
           </Button>
         }
@@ -262,7 +276,7 @@ export default function Disposals() {
                 <TableCell className="text-right pr-4">
                   <div className="flex justify-end flex-wrap gap-1.5">
                     <Button size="sm" variant="outline" className="h-8 px-2" title="Detail" onClick={() => setDetail(d)}><Eye className="w-3.5 h-3.5" /></Button>
-                    {d.status === 'DIAJUKAN' && <Button size="sm" className="h-8 bg-indigo-600 hover:bg-indigo-700 text-white" onClick={() => openAction('verify', d)}><ClipboardCheck className="w-3.5 h-3.5 mr-1" />Verifikasi Tim</Button>}
+                    {d.status === 'DIAJUKAN' && canVerify && <Button size="sm" className="h-8 bg-indigo-600 hover:bg-indigo-700 text-white" onClick={() => openAction('verify', d)}><ClipboardCheck className="w-3.5 h-3.5 mr-1" />Verifikasi Tim</Button>}
                     {d.status === 'DIVERIFIKASI' && approver && (
                       <>
                         <Button size="sm" className="h-8 bg-emerald-700 hover:bg-emerald-800 text-white" onClick={() => openAction('approve', d)}><CheckCircle2 className="w-3.5 h-3.5 mr-1" />Setujui</Button>
@@ -270,7 +284,8 @@ export default function Disposals() {
                       </>
                     )}
                     {d.status === 'DIAJUKAN' && approver && <Button size="sm" variant="outline" className="h-8 text-rose-700 border-rose-200" onClick={() => openAction('reject', d)}><XCircle className="w-3.5 h-3.5" /></Button>}
-                    {d.status === 'DISETUJUI' && <Button size="sm" className="h-8 bg-slate-800 hover:bg-slate-900 text-white" onClick={() => openAction('execute', d)}><Gavel className="w-3.5 h-3.5 mr-1" />Laksanakan & BA</Button>}
+                    {d.status === 'SELESAI' && d.method === 'PENJUALAN' && canProceeds && <Button size="sm" variant="outline" className="h-8" onClick={() => openAction('proceeds', d)}><Wallet className="w-3.5 h-3.5 mr-1" />{d.execution?.proceedsBy ? 'Ubah Hasil Penjualan' : 'Catat Hasil Penjualan'}</Button>}
+                    {d.status === 'DISETUJUI' && canManage && <Button size="sm" className="h-8 bg-slate-800 hover:bg-slate-900 text-white" onClick={() => openAction('execute', d)}><Gavel className="w-3.5 h-3.5 mr-1" />Laksanakan & BA</Button>}
                     <Button size="sm" variant="outline" className="h-8 px-2" title={d.status === 'SELESAI' ? 'Unduh Berita Acara' : 'Unduh usulan'} onClick={() => downloadDisposalPdf(d)}><FileDown className="w-3.5 h-3.5" /></Button>
                   </div>
                 </TableCell>
@@ -366,7 +381,7 @@ export default function Disposals() {
 
       {action && (
         <Modal
-          title={{ verify: 'Pemeriksaan oleh Tim', approve: 'Persetujuan Penghapusan', reject: 'Tolak Usulan', execute: 'Pelaksanaan & Berita Acara' }[action.kind] + ` — ${action.doc.code}`}
+          title={{ verify: 'Pemeriksaan oleh Tim', approve: 'Persetujuan Penghapusan', reject: 'Tolak Usulan', execute: 'Pelaksanaan & Berita Acara', proceeds: 'Penerimaan Hasil Penjualan' }[action.kind] + ` — ${action.doc.code}`}
           onClose={() => setAction(null)}
         >
           <form onSubmit={submitAction} className="space-y-4">
@@ -385,6 +400,14 @@ export default function Disposals() {
             )}
             {action.kind === 'reject' && (
               <Field label="Alasan penolakan *"><textarea className={textareaCls} value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} /></Field>
+            )}
+            {action.kind === 'proceeds' && (
+              <>
+                <p className="text-xs text-slate-500">Dicatat oleh Bendahara sebagai penerimaan hasil penjualan barang milik sekolah (disetor sesuai ketentuan yayasan/kas daerah).</p>
+                <Field label="Nilai diterima (Rp) *"><Input type="number" min={0} value={actForm.proceeds} onChange={(e) => setActForm({ ...actForm, proceeds: e.target.value })} /></Field>
+                <Field label="Nomor bukti setor / kuitansi"><Input value={actForm.receiptNo} onChange={(e) => setActForm({ ...actForm, receiptNo: e.target.value })} /></Field>
+                <Field label="Catatan"><Input value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} /></Field>
+              </>
             )}
             {action.kind === 'execute' && (
               <>

@@ -253,7 +253,16 @@ export function getFundingSourceBadgeColor(source?: string): { bg: string; text:
 /**
  * Format number to Indonesian Rupiah currency format.
  */
+let valueMasked = false;
+/** Sembunyikan nilai rupiah di seluruh tampilan (dipakai untuk akun Pencatat Aset/PKL). */
+export function setValueMask(masked: boolean) {
+  valueMasked = masked;
+}
+export const isValueMasked = () => valueMasked;
+export const MASKED_VALUE = 'Rp •••';
+
 export function formatRupiah(amount: number | string | undefined): string {
+  if (valueMasked) return MASKED_VALUE;
   const val = typeof amount === 'string' ? parseFloat(amount) : (amount || 0);
   if (isNaN(val)) return 'Rp 0';
   return 'Rp ' + Math.round(val).toLocaleString('id-ID');

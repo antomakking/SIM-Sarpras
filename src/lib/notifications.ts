@@ -1,3 +1,5 @@
+import { can, type Permission } from '../store/permissions';
+
 /** Pemberitahuan yang dihitung dari data nyata (bukan teks statis). */
 export interface AppNotification {
   id: string;
@@ -28,8 +30,10 @@ export function buildNotifications(data: {
   bookings: any[];
   procurements: any[];
   disposals: any[];
-  canApprove: boolean;
+  role?: string;
+  reviews?: any[];
 }): AppNotification[] {
+  const allowed = (perm: Permission) => can(data.role, perm);
   const today = todayStr();
   const out: AppNotification[] = [];
 
@@ -113,11 +117,18 @@ export function buildNotifications(data: {
     });
   }
 
-  if (data.canApprove) {
-    const p = data.procurements.filter((x) => x.status === 'DIAJUKAN').length;
-    const d = data.disposals.filter((x) => x.status === 'DIVERIFIKASI').length;
-    if (p) out.push({ id: 'proc-approve', title: 'Usulan pengadaan menunggu persetujuan', desc: `${p} usulan perlu ditinjau.`, type: 'info', link: '/procurement' });
-    if (d) out.push({ id: 'disp-approve', title: 'Usulan penghapusan menunggu persetujuan', desc: `${d} usulan sudah diverifikasi tim dan menunggu keputusan.`, type: 'info', link: '/disposals' });
+  const count = (list: any[], status: string) => list.filter((x) => x.status === status).length;
+  const tasks: [Permission, number, AppNotification][] = [
+    ['procurement.verifyBudget', count(data.procurements, 'DIAJUKAN'), { id: 'proc-budget', title: 'Usulan pengadaan perlu verifikasi anggaran', desc: '', type: 'info', link: '/procurement' }],
+    ['procurement.approve', count(data.procurements, 'DIVERIFIKASI_ANGGARAN'), { id: 'proc-approve', title: 'Usulan pengadaan menunggu persetujuan', desc: '', type: 'info', link: '/procurement' }],
+    ['procurement.purchase', count(data.procurements, 'DISETUJUI'), { id: 'proc-purchase', title: 'Pengadaan disetujui, siap dibelanjakan', desc: '', type: 'info', link: '/procurement' }],
+    ['procurement.receive', count(data.procurements, 'PROSES_PEMBELIAN'), { id: 'proc-receive', title: 'Barang pengadaan menunggu diterima', desc: '', type: 'info', link: '/procurement' }],
+    ['disposal.verify', count(data.disposals, 'DIAJUKAN'), { id: 'disp-verify', title: 'Usulan penghapusan perlu pemeriksaan tim', desc: '', type: 'info', link: '/disposals' }],
+    ['disposal.approve', count(data.disposals, 'DIVERIFIKASI'), { id: 'disp-approve', title: 'Usulan penghapusan menunggu persetujuan', desc: '', type: 'info', link: '/disposals' }],
+    ['review.pkl', (data.reviews || []).filter((r) => r.status === 'PERLU_DIPERIKSA').length, { id: 'pkl-review', title: 'Perubahan data oleh siswa PKL', desc: '', type: 'warning', link: '/reviews' }],
+  ];
+  for (const [perm, n, note] of tasks) {
+    if (n && allowed(perm)) out.push({ ...note, desc: `${n} dokumen/perubahan menunggu tindakan Anda.` });
   }
 
   return out;

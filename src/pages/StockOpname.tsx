@@ -36,6 +36,8 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { can } from '../store/permissions';
+import { formatRupiah } from '../lib/assetUtils';
 import { 
   initialStockOpnames, 
   StockOpnameSession, 
@@ -55,6 +57,8 @@ export default function StockOpname() {
   const [consumables, setConsumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
   const [currentUser] = useLocalStorage('iq-current-user', defaultCurrentUser);
+  const canManageOpname = can(currentUser?.role, 'opname.manage');
+  const canApproveOpname = can(currentUser?.role, 'opname.approve');
   const [signatorySettings] = useLocalStorage('iq-signatory-settings', initialSignatorySettings);
 
   // Active navigation / tab
@@ -301,6 +305,7 @@ export default function StockOpname() {
   // Create new session with items extracted from assets or consumables
   const handleCreateSession = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canManageOpname) { alert('Membuat sesi opname hanya dapat dilakukan Waka Sarpras.'); return; }
     if (!newSession.title.trim()) return;
 
     const generatedItems: StockOpnameItem[] = [];
@@ -384,6 +389,7 @@ export default function StockOpname() {
 
   // Finalize & Approve Opname
   const handleFinalizeSession = () => {
+    if (!canApproveOpname) { alert('Finalisasi & pengesahan Berita Acara opname hanya dapat dilakukan Kepala Sekolah.'); return; }
     if (!currentSession) return;
     const updated: StockOpnameSession = {
       ...currentSession,
@@ -397,6 +403,7 @@ export default function StockOpname() {
 
   // Apply Adjustments to real inventory/BHP
   const handleApplyAdjustments = () => {
+    if (!canManageOpname) { alert('Penyesuaian data inventaris hasil opname hanya dapat dilakukan Waka Sarpras.'); return; }
     if (!currentSession) return;
 
     let adjustedCount = 0;
@@ -445,6 +452,7 @@ export default function StockOpname() {
 
   // Delete session
   const handleDeleteSession = (id: string, e: React.MouseEvent) => {
+    if (!canManageOpname) { e.stopPropagation(); alert('Menghapus sesi opname hanya dapat dilakukan Waka Sarpras.'); return; }
     e.stopPropagation();
     if (confirm('Apakah Anda yakin ingin menghapus arsip sesi Stock Opname ini?')) {
       const remaining = sessions.filter(s => s.id !== id);
@@ -498,12 +506,12 @@ export default function StockOpname() {
                 </Button>
               </div>
             )}
-            <Button
+            {canManageOpname && (<Button
               onClick={() => setShowNewModal(true)}
               className="hero-btn-primary"
             >
               <Plus className="w-4 h-4 mr-1.5" /> Buat Sesi Opname Baru
-            </Button>
+            </Button>)}
           </div>
         </div>
       </div>
@@ -631,7 +639,7 @@ export default function StockOpname() {
           </div>
           <div className="mt-2">
             <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-none">
-              Rp {stats.totalEstimatedDiscrepancyValue.toLocaleString('id-ID')}
+              {formatRupiah(stats.totalEstimatedDiscrepancyValue)}
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
               Deviasi nilai aset/barang
@@ -652,13 +660,13 @@ export default function StockOpname() {
                 {sessions.length} Sesi Terdaftar
               </Badge>
             </div>
-            <Button
+            {canManageOpname && (<Button
               onClick={() => setShowNewModal(true)}
               className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs"
             >
               <Plus className="w-3.5 h-3.5 mr-1.5 text-[#EAF0F6]" />
               Tambah Sesi Sensus Baru
-            </Button>
+            </Button>)}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -872,21 +880,21 @@ export default function StockOpname() {
               </div>
 
               {currentSession.status !== 'COMPLETED' && currentSession.status !== 'ADJUSTED' ? (
-                <Button
+                canApproveOpname ? (<Button
                   onClick={handleFinalizeSession}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs"
                   title="Finalisasi & Tandatangani Sesi Opname ini"
                 >
                   <CheckCircle className="w-3.5 h-3.5 mr-1.5" /> Finalisasi Selesai
-                </Button>
+                </Button>) : <span className="text-[11px] text-slate-500 italic">Menunggu pengesahan Kepala Sekolah</span>
               ) : currentSession.status === 'COMPLETED' ? (
-                <Button
+                canManageOpname ? (<Button
                   onClick={() => setShowAdjustModal(true)}
                   className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs"
                   title="Terapkan penyesuaian otomatis ke stok sistem"
                 >
                   <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Sesuaikan Stok Sistem (Adjust)
-                </Button>
+                </Button>) : null
               ) : null}
 
               <div className="flex items-center gap-1.5">

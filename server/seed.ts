@@ -12,7 +12,7 @@ import {
   initialUsers,
 } from '../src/store/data';
 import { initialProcurements, initialDisposals } from '../src/store/lifecycleData';
-import { ADMIN_ROLE } from '../src/store/keys';
+import { ROLE, normalizeRole } from '../src/store/permissions';
 import { hashPassword } from './password';
 import type { StoredUser } from './storage';
 
@@ -36,6 +36,7 @@ export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown>
       'iq-stock-opnames': [],
       'iq-procurements': [],
       'iq-disposals': [],
+      'iq-reviews': [],
       'iq-signatory-settings': initialSignatorySettings,
     };
   }
@@ -51,24 +52,33 @@ export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown>
     'iq-stock-opnames': initialStockOpnames,
     'iq-procurements': initialProcurements,
     'iq-disposals': initialDisposals,
+    'iq-reviews': [],
     'iq-signatory-settings': initialSignatorySettings,
   };
 }
+
+/** Tanggal N hari dari sekarang (YYYY-MM-DD), untuk masa berlaku akun PKL contoh. */
+const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
 /**
  * Akun awal. Hanya akun "Nonaktif" contoh yang dibuang.
  * Semua akun memakai kata sandi bawaan dan WAJIB diganti saat pertama login.
  */
 export function buildSeedUsers(): StoredUser[] {
-  const users = initialUsers
+  const extra = [
+    { id: '8', name: 'Bendahara Sekolah (contoh)', email: 'bendahara@smkit.sch.id', niy: '', position: 'Bendahara BOSP', role: ROLE.BENDAHARA, status: 'Aktif' },
+    { id: '9', name: 'Siswa PKL RPL (contoh)', email: 'pkl@smkit.sch.id', niy: '', position: 'Pencatat Aset - Siswa PKL', role: ROLE.PKL, status: 'Aktif', expiresAt: daysFromNow(90) },
+  ];
+  const users = [...initialUsers, ...extra]
     .filter((u) => u.status !== 'Nonaktif')
-    .map(({ password: _pw, ...u }) => ({
+    .map(({ password: _pw, ...u }: any) => ({
       ...u,
+      role: normalizeRole(u.role),
       passwordHash: hashPassword(DEFAULT_PASSWORD),
       defaultPassword: true,
     }));
-  if (!users.some((u) => u.role === ADMIN_ROLE)) {
-    throw new Error('Data awal harus memiliki minimal satu Super Admin.');
+  if (!users.some((u) => u.role === ROLE.ADMIN)) {
+    throw new Error('Data awal harus memiliki minimal satu Admin Utama.');
   }
   return users;
 }

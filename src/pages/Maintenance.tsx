@@ -1,4 +1,5 @@
 import { getCurrentUser } from '../store/auth';
+import { can } from '../store/permissions';
 import React, { useState, useMemo } from 'react';
 import { 
   Wrench, 
@@ -39,6 +40,8 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialAssets, initialMaintenanceRecords, MaintenanceRecord, initialRooms } from '../store/data';
 
 export default function Maintenance() {
+  // Pelapor (guru/staf, PKL, dll.) hanya membuat laporan kerusakan; tindak lanjut & biaya oleh Waka Sarpras/Kepala Lab.
+  const canManageMaint = can(getCurrentUser()?.role, 'maintenance.manage');
   const [assets, setAssets] = useLocalStorage('iq-assets', initialAssets);
   const [maintenances, setMaintenances] = useLocalStorage('iq-maintenances', initialMaintenanceRecords);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
@@ -272,6 +275,33 @@ export default function Maintenance() {
     e.preventDefault();
     const selectedAsset = assets.find(a => a.id === formState.assetId);
     if (!selectedAsset) return;
+    if (!canManageMaint) {
+      const report: MaintenanceRecord = {
+        id: `m-${Date.now()}`,
+        ticketNumber: `LAP-${Date.now().toString().slice(-6)}`,
+        assetId: selectedAsset.id,
+        assetCode: selectedAsset.assetCode,
+        assetName: selectedAsset.name,
+        unitCode: formState.unitCode,
+        location: selectedAsset.location,
+        type: 'PERBAIKAN',
+        title: formState.title || 'Laporan kerusakan',
+        serviceDate: formState.serviceDate,
+        intervalDays: formState.intervalDays,
+        status: 'TERJADWAL',
+        previousCondition: (selectedAsset.condition as 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT') || 'BAIK',
+        resultCondition: (selectedAsset.condition as 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT') || 'BAIK',
+        cost: 0,
+        technician: '',
+        notes: `Dilaporkan oleh ${getCurrentUser()?.name || 'pengguna'}: ${formState.notes || '-'}`,
+        documentedBy: getCurrentUser()?.name || 'Pelapor',
+        createdAt: `${new Date().toISOString().split('T')[0]} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`,
+      } as MaintenanceRecord;
+      setMaintenances([report, ...maintenances]);
+      setShowAddModal(false);
+      alert('Laporan kerusakan terkirim. Waka Sarpras / Kepala Lab akan menindaklanjuti.');
+      return;
+    }
 
     const newRecordId = `m-${Date.now()}`;
     const nextDueDateObj = new Date(new Date(formState.serviceDate).getTime() + (formState.intervalDays || 90) * 24 * 60 * 60 * 1000);
@@ -353,6 +383,7 @@ export default function Maintenance() {
 
   // Quick Action: Selesaikan Cuci AC / Servis Rutin
   const handleQuickWashSubmit = (asset: any) => {
+    if (!canManageMaint) return alert('Penyelesaian servis hanya dapat dicatat oleh Waka Sarpras / Kepala Lab.');
     const todayStr = new Date().toISOString().split('T')[0];
     const interval = asset.maintenanceIntervalDays || 90;
     const nextDateObj = new Date(new Date().getTime() + interval * 24 * 60 * 60 * 1000);
@@ -410,6 +441,7 @@ export default function Maintenance() {
 
   // Quick Action: Selesaikan Perbaikan Barang Rusak -> Pulihkan ke BAIK
   const handleQuickCompleteRepair = (damagedItem: any) => {
+    if (!canManageMaint) return alert('Penyelesaian perbaikan hanya dapat dicatat oleh Waka Sarpras / Kepala Lab.');
     const todayStr = new Date().toISOString().split('T')[0];
     const isAC = damagedItem.assetName?.toLowerCase().includes('ac');
 
