@@ -149,7 +149,7 @@ export default function Scanner() {
   return (
     <div className="space-y-6">
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl">
+      <div className="page-hero">
 
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -162,13 +162,8 @@ export default function Scanner() {
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                <span className="text-[#EAF0F6]">Pemindai QR</span> & Barcode
+              <h1 className="hero-title">
+                <span className="hero-accent">Pemindai QR</span> & Barcode
               </h1>
               <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed">
                 Scan label fisik atau verifikasi kode unit aset secara langsung dengan kamera perangkat.

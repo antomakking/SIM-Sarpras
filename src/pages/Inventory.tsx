@@ -608,19 +608,14 @@ export default function Inventory() {
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx, .xls, .csv" onChange={handleFileChange} />
 
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] border border-[#46607A]/50 p-6 sm:p-7 rounded-2xl text-white shadow-xl print:hidden">
+      <div className="page-hero print:hidden">
 
         <div className="relative z-10 space-y-4">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#3D546B]/90 text-[#EAF0F6] border border-[#4F6A85] text-[11px] font-bold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#EAF0F6]" /> SMK IT Ibnul Qayyim
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              <span className="text-[#EAF0F6]">Inventaris</span> & Buku Aset
+            <h1 className="hero-title">
+              <span className="hero-accent">Inventaris</span> & Buku Aset
             </h1>
-            <p className="text-emerald-100/90 text-sm mt-1.5 leading-relaxed max-w-3xl">
+            <p className="hero-desc">
               Data aset tetap: pemantauan kondisi fisik per unit, pencetakan stiker QR label, lokasi ruangan, dan kalkulasi penyusutan.
             </p>
           </div>
@@ -629,44 +624,44 @@ export default function Inventory() {
             <Button 
               onClick={() => setShowDepreciationModal(true)} 
               variant="outline" 
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <TrendingDown className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Info Penyusutan
+              <TrendingDown className="w-4 h-4 mr-2" /> Info Penyusutan
             </Button>
             <Button 
               onClick={handleScan} 
               variant="outline" 
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <Scan className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Pindai QR
+              <Scan className="w-4 h-4 mr-2" /> Pindai QR
             </Button>
             <Button 
               onClick={handlePrint} 
               variant="outline" 
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <Printer className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Cetak Label Massal
+              <Printer className="w-4 h-4 mr-2" /> Cetak Label Massal
             </Button>
             <Button 
               onClick={() => downloadTemplate('asset')} 
               variant="outline" 
               title="Unduh templat Excel untuk impor"
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <Download className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Unduh Templat
+              <Download className="w-4 h-4 mr-2" /> Unduh Templat
             </Button>
             <Button 
               onClick={handleImportClick} 
               variant="outline" 
-              className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium transition-all shadow-xs"
+              className="hero-btn"
             >
-              <Upload className="w-4 h-4 mr-2 text-[#EAF0F6]" /> Impor Excel
+              <Upload className="w-4 h-4 mr-2" /> Impor Excel
             </Button>
             <Button 
               onClick={() => { setEditingId(null); setNewAsset(defaultAsset); setShowAddForm(true); }} 
-              className="bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] text-slate-950 font-bold border-none transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="hero-btn-primary"
             >
-              <Plus className="w-4 h-4 mr-1.5 text-slate-950 font-extrabold" /> Tambah Inventaris
+              <Plus className="w-4 h-4 mr-1.5" /> Tambah Inventaris
             </Button>
           </div>
         </div>

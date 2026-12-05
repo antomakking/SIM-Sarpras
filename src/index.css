@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -20,10 +21,183 @@
   --color-emerald-800: #384b60;
   --color-emerald-900: #2a394a;
   --color-emerald-950: #1b2530;
+
+  /* Tipografi: Plus Jakarta Sans (karya desainer Indonesia), elegan & mudah dibaca */
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Ketebalan huruf dibuat lebih tenang */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 750;
+
+  /* Bayangan tipis & lembut */
+  --shadow-2xs: 0 1px 0 rgb(16 24 40 / 0.03);
+  --shadow-xs: 0 1px 1px rgb(16 24 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow: 0 1px 3px rgb(16 24 40 / 0.06), 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 2px 6px -1px rgb(16 24 40 / 0.06), 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-lg: 0 8px 20px -6px rgb(16 24 40 / 0.10), 0 2px 4px -2px rgb(16 24 40 / 0.04);
+  --shadow-xl: 0 14px 30px -10px rgb(16 24 40 / 0.14);
+  --shadow-2xl: 0 24px 48px -12px rgb(16 24 40 / 0.20);
 }
 
 body {
   background-color: #f5f7fa;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Angka sejajar di tabel agar mudah dibandingkan */
+table td, table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------
+ * Kepala halaman ringkas (.page-hero)
+ * Ditulis di luar @layer agar mengalahkan kelas utilitas bawaan tombol.
+ * ------------------------------------------------------------------ */
+.page-hero {
+  position: relative;
+  padding: 0.25rem 0 1.25rem;
+  border-bottom: 1px solid #e3e8ee;
+  color: #1b2733;
+  background: none;
+}
+.dark .page-hero {
+  border-color: #263241;
+  color: #e6ebf1;
+}
+.page-hero .hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6c88a8;
+}
+.page-hero .hero-badge svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: currentColor;
+}
+.page-hero .hero-title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #17212b;
+}
+.dark .page-hero .hero-title {
+  color: #f1f4f8;
+}
+.page-hero .hero-accent {
+  color: inherit;
+}
+.page-hero .hero-desc {
+  margin-top: 0.375rem;
+  max-width: 52rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #5f6b78;
+}
+.dark .page-hero .hero-desc {
+  color: #9aa6b4;
+}
+
+/* Tombol di kepala halaman */
+.page-hero .hero-btn,
+.page-hero button[class*="bg-[#3D546B]"],
+.page-hero a[class*="bg-[#3D546B]"] {
+  height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid #d9e0e8;
+  border-radius: 0.625rem;
+  background: #fff;
+  color: #2a3a4a;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  transform: none;
+}
+.page-hero .hero-btn:hover,
+.page-hero button[class*="bg-[#3D546B]"]:hover {
+  background: #f3f6f9;
+  border-color: #c5d0dc;
+}
+.page-hero .hero-btn svg,
+.page-hero button[class*="bg-[#3D546B]"] svg {
+  color: #6c7f93;
+}
+.dark .page-hero .hero-btn,
+.dark .page-hero button[class*="bg-[#3D546B]"] {
+  background: #19212b;
+  border-color: #2c3847;
+  color: #d9e1ea;
+}
+.dark .page-hero .hero-btn:hover,
+.dark .page-hero button[class*="bg-[#3D546B]"]:hover {
+  background: #202a36;
+}
+
+.hero-btn-primary,
+.page-hero .hero-btn-primary,
+.page-hero button[class*="from-[#EAF0F6]"] {
+  height: 2.25rem;
+  padding: 0 1rem;
+  border: 1px solid #3f5f7f;
+  border-radius: 0.625rem;
+  background: #3f5f7f;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+  transform: none;
+}
+.hero-btn-primary:hover,
+.page-hero button[class*="from-[#EAF0F6]"]:hover {
+  background: #34516e;
+  border-color: #34516e;
+}
+.hero-btn-primary svg,
+.page-hero button[class*="from-[#EAF0F6]"] svg {
+  color: #fff;
+}
+
+/* Sisa elemen bergaya gelap di dalam kepala halaman */
+.page-hero :is([class*="text-white"], [class*="text-[#EAF0F6]"], [class*="text-emerald-100"], [class*="text-emerald-200"], [class*="text-emerald-300"]):not(button):not(button *) {
+  color: #56728f;
+}
+.dark .page-hero :is([class*="text-white"], [class*="text-[#EAF0F6]"], [class*="text-emerald-100"], [class*="text-emerald-200"], [class*="text-emerald-300"]):not(button):not(button *) {
+  color: #a9bdd2;
+}
+.page-hero span[class*="bg-[#3D546B]"],
+.page-hero div[class*="bg-[#3D546B]"],
+.page-hero [class*="bg-white/"],
+.page-hero [class*="bg-emerald-950/"],
+.page-hero [class*="bg-emerald-500/20"] {
+  background: #eef2f6;
+  border-color: #dfe5ec;
+  color: #3d546b;
+}
+.dark .page-hero span[class*="bg-[#3D546B]"],
+.dark .page-hero div[class*="bg-[#3D546B]"],
+.dark .page-hero [class*="bg-white/"],
+.dark .page-hero [class*="bg-emerald-950/"] {
+  background: #1b2430;
+  border-color: #2c3847;
+  color: #c9d4df;
+}
+
+/* Tampilan cetak: kepala halaman tidak ikut tercetak sebagai blok berwarna */
+@media print {
+  .page-hero { border: 0; }
 }
 
 /* Custom Scrollbar for Sidebar */
