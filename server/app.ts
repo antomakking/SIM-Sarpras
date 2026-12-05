@@ -8,7 +8,7 @@ import type { BackupFile, LogEntry, Storage, StoredUser } from './storage';
 import { hashPassword, verifyPassword } from './password';
 import { DEFAULT_PASSWORD, buildSeedStores } from './seed';
 import { STORE_META } from '../src/store/keys';
-import { ALL_ROLES, ROLE, can, checkWrite, isAdminRole, isPklRole, normalizeRole, type Permission } from '../src/store/permissions';
+import { ALL_ROLES, ROLE, can, checkWrite, isAdminRole, isRecorderRole, normalizeRole, type Permission } from '../src/store/permissions';
 import { diffCollections, itemLabel } from '../src/store/merge';
 
 const SESSION_DAYS = 7;
@@ -39,14 +39,14 @@ const publicUser = (u: StoredUser) => {
   return { ...rest, role: normalizeRole(u.role) };
 };
 
-/** Akun dengan tanggal berakhir (mis. siswa PKL) yang sudah lewat. Tanggal dihitung WITA. */
+/** Akun dengan tanggal berakhir (mis. petugas pencatat yang bertugas sementara) yang sudah lewat. Tanggal dihitung WITA. */
 export function isExpired(u: StoredUser) {
   const until = typeof u.expiresAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(u.expiresAt) ? u.expiresAt : '';
   return !!until && Date.parse(`${until}T23:59:59+08:00`) < Date.now();
 }
 
-/** Data yang perubahannya oleh siswa PKL perlu diperiksa Waka Sarpras. */
-const PKL_REVIEW_KEYS = new Set(['iq-assets', 'iq-consumables', 'iq-stock-opnames']);
+/** Data yang perubahannya oleh petugas pencatat aset perlu diperiksa Waka Sarpras. */
+const RECORDER_REVIEW_KEYS = new Set(['iq-assets', 'iq-consumables', 'iq-stock-opnames']);
 
 const actor = (u: StoredUser) => ({ userId: u.id, user: u.name, role: u.role });
 
@@ -211,8 +211,8 @@ export function createApp(storage: Storage) {
     res.json({ versions: await storage.getVersions(Object.keys(STORE_META)) });
   }));
 
-  /** Catat perubahan oleh siswa PKL ke daftar 'Perlu Diperiksa' (iq-reviews). */
-  async function recordPklReview(key: string, before: unknown, after: unknown, me: StoredUser) {
+  /** Catat perubahan oleh petugas pencatat aset ke daftar 'Perlu Diperiksa' (iq-reviews). */
+  async function recordInputReview(key: string, before: unknown, after: unknown, me: StoredUser) {
     const diff = diffCollections(before ?? [], after);
     if (!diff) return;
     const now = new Date().toISOString();
@@ -258,9 +258,6 @@ export function createApp(storage: Storage) {
       emails.add(email);
       const role = normalizeRole(String(raw.role || ''));
       const expiresAt = typeof raw.expiresAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.expiresAt) ? raw.expiresAt : undefined;
-      if (role === ROLE.PKL && !expiresAt) {
-        return res.status(400).json({ error: `Akun PKL ${name} wajib memiliki tanggal berakhir (masa PKL).` });
-      }
       const prev = existing.get(id);
       const newPassword = typeof raw.password === 'string' ? raw.password : '';
       if (!prev && newPassword.length < 8) return res.status(400).json({ error: `Kata sandi untuk ${name} minimal 8 karakter.` });
@@ -329,8 +326,8 @@ export function createApp(storage: Storage) {
     const logs: NewLog[] = changes.slice(0, 50).map((c) => ({ ...actor(me), menu, ...c }));
     if (changes.length > 50) logs.push({ ...actor(me), menu, action: 'Ubah', target: menu, details: `… dan ${changes.length - 50} perubahan lain` });
     await storage.addLogs(logs);
-    if (isPklRole(me.role) && PKL_REVIEW_KEYS.has(key)) {
-      await recordPklReview(key, ok.previous, value, me).catch((err) => console.error('[review]', err));
+    if (isRecorderRole(me.role) && RECORDER_REVIEW_KEYS.has(key)) {
+      await recordInputReview(key, ok.previous, value, me).catch((err) => console.error('[review]', err));
     }
     res.json({ version: ok.version });
   }));

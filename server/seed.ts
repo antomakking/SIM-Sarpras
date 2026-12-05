@@ -57,7 +57,7 @@ export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown>
   };
 }
 
-/** Tanggal N hari dari sekarang (YYYY-MM-DD), untuk masa berlaku akun PKL contoh. */
+/** Tanggal N hari dari sekarang (YYYY-MM-DD), untuk masa berlaku akun contoh. */
 const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
 /**
@@ -67,7 +67,7 @@ const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOStri
 export function buildSeedUsers(): StoredUser[] {
   const extra = [
     { id: '8', name: 'Bendahara Sekolah (contoh)', email: 'bendahara@smkit.sch.id', niy: '', position: 'Bendahara BOSP', role: ROLE.BENDAHARA, status: 'Aktif' },
-    { id: '9', name: 'Siswa PKL RPL (contoh)', email: 'pkl@smkit.sch.id', niy: '', position: 'Pencatat Aset - Siswa PKL', role: ROLE.PKL, status: 'Aktif', expiresAt: daysFromNow(90) },
+    { id: '9', name: 'Petugas Pencatat Aset (contoh)', email: 'pencatat@smkit.sch.id', niy: '', position: 'Petugas Pencatat Aset', role: ROLE.RECORDER, status: 'Aktif', expiresAt: daysFromNow(90) },
   ];
   const users = [...initialUsers, ...extra]
     .filter((u) => u.status !== 'Nonaktif')

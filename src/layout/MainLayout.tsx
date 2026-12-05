@@ -43,7 +43,7 @@ const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
     label: 'Administrasi',
     links: [
       { name: 'Laporan', to: '/reports', icon: FileBarChart },
-      { name: 'Verifikasi Data PKL', to: '/reviews', icon: ShieldCheck },
+      { name: 'Verifikasi Input Data', to: '/reviews', icon: ShieldCheck },
       { name: 'Log Aktivitas', to: '/activity-log', icon: History },
       { name: 'Kelola Pengguna', to: '/users', icon: Users },
       { name: 'Pengaturan Sistem', to: '/settings', icon: Settings },
@@ -116,7 +116,7 @@ export default function MainLayout() {
     navigate('/login', { replace: true });
   };
 
-  // Akun tanpa hak melihat nilai (siswa PKL) tidak menampilkan nominal rupiah.
+  // Akun tanpa hak melihat nilai (petugas pencatat aset) tidak menampilkan nominal rupiah.
   setValueMask(!!currentUser && !can(currentUser?.role, 'assets.viewValue'));
   const visibleGroups = sidebarGroups
     .map((g) => ({ ...g, links: g.links.filter((l) => canAccessRoute(currentUser?.role, l.to)) }))
