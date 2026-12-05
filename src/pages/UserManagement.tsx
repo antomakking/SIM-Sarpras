@@ -62,11 +62,7 @@ export default function UserManagement() {
       return;
     }
     const payload: any = { ...newUser, email, role: normalizeRole(newUser.role) };
-    if (payload.role !== ROLE.PKL) delete payload.expiresAt;
-    else if (!payload.expiresAt) {
-      setFormError('Isi tanggal berakhir masa PKL.');
-      return;
-    }
+    if (payload.role !== ROLE.RECORDER || !payload.expiresAt) payload.expiresAt = '';
     if (!payload.password) delete payload.password; // kosong = tidak diubah
     setSaving(true);
     try {
@@ -362,11 +358,11 @@ export default function UserManagement() {
                   {ROLE_DESCRIPTION[normalizeRole(newUser.role)]}
                 </p>
               </div>
-              {normalizeRole(newUser.role) === ROLE.PKL && (
+              {normalizeRole(newUser.role) === ROLE.RECORDER && (
                 <div className="space-y-1.5">
-                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Berlaku sampai (akhir masa PKL) *</label>
-                  <Input type="date" required value={newUser.expiresAt} onChange={e => setNewUser({...newUser, expiresAt: e.target.value})} />
-                  <p className="text-[11px] text-slate-500">Akun otomatis tidak bisa login setelah tanggal ini.</p>
+                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Berlaku sampai (opsional)</label>
+                  <Input type="date" value={newUser.expiresAt} onChange={e => setNewUser({...newUser, expiresAt: e.target.value})} />
+                  <p className="text-[11px] text-slate-500">Isi bila penugasan berbatas waktu, mis. akhir masa PKL. Kosongkan bila petugas tetap. Akun otomatis tidak bisa login setelah tanggal ini.</p>
                 </div>
               )}
               <div className="space-y-1.5">

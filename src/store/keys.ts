@@ -16,7 +16,7 @@ export const STORE_META = {
   'iq-disposals': { menu: 'Penghapusan Aset', itemLabel: 'usulan penghapusan' },
   'iq-signatory-settings': { menu: 'Pengaturan Sistem', itemLabel: 'pengaturan penandatangan' },
   'iq-users': { menu: 'Kelola Pengguna', itemLabel: 'pengguna' },
-  'iq-reviews': { menu: 'Verifikasi Data PKL', itemLabel: 'catatan pemeriksaan' },
+  'iq-reviews': { menu: 'Verifikasi Input Data', itemLabel: 'catatan pemeriksaan' },
 } as const;
 
 export type StoreKey = keyof typeof STORE_META;
@@ -24,7 +24,7 @@ export type StoreKey = keyof typeof STORE_META;
 /** Key yang hanya hidup di browser (tidak disimpan ke server). */
 export const LOCAL_ONLY_KEYS = new Set(['iq-current-user', 'iq-auth-logged-in']);
 
-export { ROLE, ALL_ROLES, normalizeRole, can, canAny, isAdminRole, isPklRole } from './permissions';
+export { ROLE, ALL_ROLES, normalizeRole, can, canAny, isAdminRole, isRecorderRole } from './permissions';
 import { ROLE, can, isAdminRole } from './permissions';
 
 /* Nama lama dipertahankan agar kode yang sudah ada tetap berjalan. */

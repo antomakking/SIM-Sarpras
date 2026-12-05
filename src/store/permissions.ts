@@ -13,7 +13,7 @@ export const ROLE = {
   BENDAHARA: 'Bendahara',
   LAB: 'Kepala Lab / PJ Ruangan',
   STAFF: 'Guru & Staf',
-  PKL: 'Pencatat Aset (PKL)',
+  RECORDER: 'Petugas Pencatat Aset',
 } as const;
 
 export type RoleName = (typeof ROLE)[keyof typeof ROLE];
@@ -25,17 +25,17 @@ export const ALL_ROLES: RoleName[] = [
   ROLE.BENDAHARA,
   ROLE.LAB,
   ROLE.STAFF,
-  ROLE.PKL,
+  ROLE.RECORDER,
 ];
 
 export const ROLE_DESCRIPTION: Record<RoleName, string> = {
   [ROLE.ADMIN]: 'Seluruh menu, kelola pengguna, pengaturan sistem, backup & restore.',
   [ROLE.HEADMASTER]: 'Menyetujui pengadaan & penghapusan, mengesahkan berita acara stok opname, melihat semua laporan & log.',
-  [ROLE.WAKA]: 'Mengelola seluruh siklus aset: usulan pengadaan, penerimaan barang, inventaris, pemeliharaan, stok opname, penghapusan, peminjaman; memeriksa data PKL.',
+  [ROLE.WAKA]: 'Mengelola seluruh siklus aset: usulan pengadaan, penerimaan barang, inventaris, pemeliharaan, stok opname, penghapusan, peminjaman; memeriksa hasil input petugas pencatat aset.',
   [ROLE.BENDAHARA]: 'Verifikasi anggaran usulan pengadaan, mencatat pembelian & biaya servis, tim pemeriksa & hasil penjualan penghapusan.',
   [ROLE.LAB]: 'Mengelola aset & peminjaman di ruangan/lab yang menjadi tanggung jawabnya, perpustakaan, dan usulan kebutuhan.',
   [ROLE.STAFF]: 'Mengajukan peminjaman barang & ruangan, melapor kerusakan, dan mengusulkan kebutuhan barang.',
-  [ROLE.PKL]: 'Mencatat & memperbarui data inventaris, BHP, dan hitungan stok opname. Tidak dapat menghapus data dan tidak melihat nilai rupiah. Akun memiliki masa berlaku.',
+  [ROLE.RECORDER]: 'Mencatat & memperbarui data inventaris, BHP, dan hitungan stok opname. Tidak dapat menghapus data dan tidak melihat nilai rupiah. Cocok untuk siswa PKL maupun staf yang ditugaskan; masa berlaku akun bisa diatur.',
 };
 
 /** Nama peran versi lama → baru (data yang sudah tersimpan tetap terbaca). */
@@ -45,6 +45,7 @@ const LEGACY_ROLE_MAP: Record<string, RoleName> = {
   'Admin Sarpras / Pengelola Aset Sekolah': ROLE.WAKA,
   'Kepala Lab / Penanggung Jawab Ruangan & Unit': ROLE.LAB,
   'Guru & Staf (User Umum)': ROLE.STAFF,
+  'Pencatat Aset (PKL)': ROLE.RECORDER,
 };
 
 export function normalizeRole(role?: string): RoleName {
@@ -58,7 +59,7 @@ export type Permission =
   | 'settings.manage'
   | 'logs.view'
   | 'reports.view'
-  | 'review.pkl'
+  | 'review.input'
   | 'assets.edit'
   | 'assets.delete'
   | 'assets.viewValue'
@@ -90,7 +91,7 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
     'opname.approve', 'procurement.approve', 'disposal.approve',
   ],
   [ROLE.WAKA]: [
-    'logs.view', 'reports.view', 'review.pkl', 'assets.edit', 'assets.viewValue', 'consumables.edit',
+    'logs.view', 'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
     'facilities.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
     'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
     'disposal.manage', 'disposal.verify',
@@ -104,7 +105,7 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
     'loans.approve', 'maintenance.report', 'maintenance.manage', 'opname.count', 'procurement.propose',
   ],
   [ROLE.STAFF]: ['assets.viewValue', 'loans.request', 'maintenance.report', 'procurement.propose'],
-  [ROLE.PKL]: ['assets.edit', 'consumables.edit', 'opname.count', 'maintenance.report'],
+  [ROLE.RECORDER]: ['assets.edit', 'consumables.edit', 'opname.count', 'maintenance.report'],
 };
 
 export function can(role: string | undefined, perm: Permission): boolean {
@@ -115,7 +116,7 @@ export function can(role: string | undefined, perm: Permission): boolean {
 export const canAny = (role: string | undefined, perms: Permission[]) => perms.some((p) => can(role, p));
 
 export const isAdminRole = (role?: string) => normalizeRole(role) === ROLE.ADMIN;
-export const isPklRole = (role?: string) => normalizeRole(role) === ROLE.PKL;
+export const isRecorderRole = (role?: string) => normalizeRole(role) === ROLE.RECORDER;
 
 /* ----------------------------- Akses halaman ----------------------------- */
 
@@ -133,7 +134,7 @@ const ROUTE_ACCESS: Record<string, Permission[] | 'ALL'> = {
   '/loans': ['loans.request', 'loans.approve'],
   '/reports': ['reports.view'],
   '/activity-log': ['logs.view'],
-  '/reviews': ['review.pkl'],
+  '/reviews': ['review.input'],
   '/users': ['users.manage'],
   '/settings': ['settings.manage'],
 };
@@ -214,7 +215,7 @@ export const WRITE_RULES: Record<string, WriteRule> = {
     },
     remove: ['users.manage'],
   },
-  'iq-reviews': { add: ['users.manage'], update: ['review.pkl'], remove: ['users.manage'] },
+  'iq-reviews': { add: ['users.manage'], update: ['review.input'], remove: ['users.manage'] },
   'iq-signatory-settings': { add: ['settings.manage'], update: ['settings.manage'], remove: ['settings.manage'] },
 };
 

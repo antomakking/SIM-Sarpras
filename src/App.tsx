@@ -21,7 +21,7 @@ const StockOpname = lazy(() => import('./pages/StockOpname'));
 const Procurement = lazy(() => import('./pages/Procurement'));
 const Disposals = lazy(() => import('./pages/Disposals'));
 const SystemSettings = lazy(() => import('./pages/SystemSettings'));
-const PklReviews = lazy(() => import('./pages/PklReviews'));
+const InputReviews = lazy(() => import('./pages/InputReviews'));
 
 function Loading({ text = 'Memuat…' }: { text?: string }) {
   return (
@@ -64,7 +64,7 @@ export default function App() {
                 <Route path="loans" element={<Loans />} />
                 <Route path="reports" element={<Reports />} />
                 <Route path="activity-log" element={<ActivityLog />} />
-                <Route path="reviews" element={<PklReviews />} />
+                <Route path="reviews" element={<InputReviews />} />
                 <Route path="users" element={<UserManagement />} />
                 <Route path="settings" element={<SystemSettings />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

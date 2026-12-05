@@ -44,7 +44,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialAssets, initialMaintenanceRecords, MaintenanceRecord, initialRooms } from '../store/data';
 
 export default function Maintenance() {
-  // Pelapor (guru/staf, PKL, dll.) hanya membuat laporan kerusakan; tindak lanjut & biaya oleh Waka Sarpras/Kepala Lab.
+  // Pelapor (guru/staf, petugas pencatat, dll.) hanya membuat laporan kerusakan; tindak lanjut & biaya oleh Waka Sarpras/Kepala Lab.
   const canManageMaint = can(getCurrentUser()?.role, 'maintenance.manage');
   const [assets, setAssets] = useLocalStorage('iq-assets', initialAssets);
   const [maintenances, setMaintenances] = useLocalStorage('iq-maintenances', initialMaintenanceRecords);

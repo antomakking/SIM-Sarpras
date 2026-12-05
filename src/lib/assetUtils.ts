@@ -254,7 +254,7 @@ export function getFundingSourceBadgeColor(source?: string): { bg: string; text:
  * Format number to Indonesian Rupiah currency format.
  */
 let valueMasked = false;
-/** Sembunyikan nilai rupiah di seluruh tampilan (dipakai untuk akun Pencatat Aset/PKL). */
+/** Sembunyikan nilai rupiah di seluruh tampilan (dipakai untuk akun Petugas Pencatat Aset). */
 export function setValueMask(masked: boolean) {
   valueMasked = masked;
 }
