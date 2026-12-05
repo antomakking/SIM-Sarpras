@@ -1,3 +1,6 @@
+import { useCurrentRole } from '../hooks/useCurrentRole';
+import { canRemove } from '../store/permissions';
+import { formatRupiah } from '../lib/assetUtils';
 import React, { useState } from 'react';
 import { 
   BookOpen, 
@@ -42,6 +45,7 @@ import { Barcode } from '../components/Barcode';
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function Books() {
+  const role = useCurrentRole();
   const [books, setBooks] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans, setBookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
   const [assets] = useLocalStorage('iq-assets', initialAssets);
@@ -592,7 +596,7 @@ export default function Books() {
               {totalCopies > 0 ? Math.round((totalGoodCopies / totalCopies) * 100) : 100}%
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium truncate">
-              {totalLightDamageCopies} Rusak Ringan &bull; Rp {totalValuation.toLocaleString('id-ID')}
+              {totalLightDamageCopies} Rusak Ringan &bull; {formatRupiah(totalValuation)}
             </p>
           </div>
         </Card>
@@ -823,7 +827,7 @@ export default function Books() {
                               {book.fundingSource || 'BOSP Reguler'}
                             </span>
                             <span className="text-[10px] text-slate-400 block mt-0.5">
-                              Rp {(book.price || 0).toLocaleString('id-ID')}/eks
+                              {formatRupiah(book.price || 0)}/eks
                             </span>
                           </TableCell>
 
@@ -848,7 +852,7 @@ export default function Books() {
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </Button>
-                              <Button
+                              {canRemove(role, 'iq-books') && (<Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => handleDeleteBook(book)}
@@ -856,7 +860,7 @@ export default function Books() {
                                 title="Hapus judul buku"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                              </Button>
+                              </Button>)}
                             </div>
                           </TableCell>
                         </TableRow>
@@ -1125,7 +1129,7 @@ export default function Books() {
                               </Badge>
                               {loan.penaltyAmount && (
                                 <span className="text-[10px] text-rose-600 block font-bold">
-                                  Denda: Rp {loan.penaltyAmount.toLocaleString('id-ID')}
+                                  Denda: {formatRupiah(loan.penaltyAmount)}
                                 </span>
                               )}
                             </div>

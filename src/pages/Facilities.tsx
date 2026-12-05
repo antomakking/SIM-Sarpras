@@ -1,3 +1,4 @@
+import { formatRupiah } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
 import React, { useState, useMemo } from 'react';
 import {
@@ -786,7 +787,7 @@ export default function Facilities() {
                     <Sparkles className="h-4 w-4 text-[#EAF0F6]" />
                   </div>
                   <div className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 truncate">
-                    Rp {roomStats.totalValue.toLocaleString('id-ID')}
+                    {formatRupiah(roomStats.totalValue)}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1 truncate">Valuasi perolehan inventaris</p>
                 </div>
@@ -991,10 +992,10 @@ export default function Facilities() {
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-right font-mono text-xs text-slate-600 dark:text-slate-300">
-                                  Rp {unitPrice.toLocaleString('id-ID')}
+                                  {formatRupiah(unitPrice)}
                                 </TableCell>
                                 <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
-                                  Rp {subtotal.toLocaleString('id-ID')}
+                                  {formatRupiah(subtotal)}
                                 </TableCell>
                                 <TableCell className="text-center">
                                   <div className="flex items-center justify-center gap-1.5">
@@ -1268,7 +1269,7 @@ export default function Facilities() {
                               {stats.rusakRingan > 0 && <span className="text-amber-700">| {stats.rusakRingan} RR </span>}
                               {stats.rusakBerat > 0 && <span className="text-rose-700">| {stats.rusakBerat} RB</span>}
                             </td>
-                            <td className="p-2 text-right font-mono">Rp {(price * qty).toLocaleString('id-ID')}</td>
+                            <td className="p-2 text-right font-mono">{formatRupiah(price * qty)}</td>
                           </tr>
                         );
                       })
@@ -1279,7 +1280,7 @@ export default function Facilities() {
                       <td colSpan={5} className="p-2 text-right border-r border-slate-300">TOTAL JUMLAH INVENTARIS:</td>
                       <td className="p-2 text-center border-r border-slate-300">{roomStats.totalUnits} Unit</td>
                       <td className="p-2 text-center border-r border-slate-300">{roomStats.baik} B • {roomStats.rusakRingan + roomStats.rusakBerat} R</td>
-                      <td className="p-2 text-right font-mono">Rp {roomStats.totalValue.toLocaleString('id-ID')}</td>
+                      <td className="p-2 text-right font-mono">{formatRupiah(roomStats.totalValue)}</td>
                     </tr>
                   </tfoot>
                 </table>

@@ -1,3 +1,5 @@
+import { useCurrentRole } from '../hooks/useCurrentRole';
+import { can } from '../store/permissions';
 import React, { useState } from 'react';
 import { Card } from '../components/ui/card';
 import { 
@@ -34,7 +36,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialAssets, initialConsumables, initialLoans, initialMaintenanceRecords, initialBooks, initialBookLoans, Book, BookLoan } from '../store/data';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { ensureAssetUnits, AssetUnit, FUNDING_SOURCES, FundingSource } from '../lib/assetUtils';
+import { ensureAssetUnits, AssetUnit, FUNDING_SOURCES, FundingSource, formatRupiah, isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
 
 const usageData = [
   { name: 'Jan', peminjaman: 45, pengembalian: 40 },
@@ -49,6 +51,7 @@ export default function Dashboard() {
   const [assets] = useLocalStorage('iq-assets', initialAssets);
   const [consumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [loans, setLoans] = useLocalStorage('iq-loans', initialLoans);
+  const canApproveLoans = can(useCurrentRole(), 'loans.approve');
   const [books] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
   const navigate = useNavigate();
@@ -363,7 +366,7 @@ export default function Dashboard() {
             </div>
             
             <div className="mt-2 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-              Nilai Aset: <span className="text-slate-700 dark:text-slate-300 font-semibold">Rp {totalValuation.toLocaleString('id-ID')}</span>
+              Nilai Aset: <span className="text-slate-700 dark:text-slate-300 font-semibold">{formatRupiah(totalValuation)}</span>
             </div>
           </Card>
 
@@ -553,6 +556,7 @@ export default function Dashboard() {
                     </p>
                   )}
 
+                  {canApproveLoans && (
                   <div className="flex items-center justify-end gap-2 pt-2 border-t border-amber-100/60 dark:border-slate-800/80">
                     <Button 
                       size="sm" 
@@ -570,6 +574,7 @@ export default function Dashboard() {
                       <Check className="w-3.5 h-3.5" /> Setujui Permohonan
                     </Button>
                   </div>
+                  )}
                 </div>
               ))
             )}
@@ -717,7 +722,7 @@ export default function Dashboard() {
             <div className="text-right hidden sm:block">
               <span className="text-[11px] text-slate-400 uppercase font-semibold block">Total Akumulasi Aset</span>
               <span className="text-base font-extrabold text-emerald-700 dark:text-emerald-400">
-                Rp {totalValuation.toLocaleString('id-ID')}
+                {formatRupiah(totalValuation)}
               </span>
             </div>
             <Button
@@ -748,7 +753,7 @@ export default function Dashboard() {
                               <span>{data.name}</span>
                             </div>
                             <p className="text-emerald-300 font-extrabold text-sm">
-                              Rp {Number(data.value).toLocaleString('id-ID')}
+                              {formatRupiah(Number(data.value))}
                             </p>
                             <div className="text-[11px] text-slate-300 pt-1 border-t border-slate-700/80 flex justify-between gap-4">
                               <span>Porsi Anggaran: <strong>{data.percentage}%</strong></span>
@@ -783,10 +788,10 @@ export default function Dashboard() {
                 <span className="text-[11px] uppercase font-bold tracking-wider text-slate-400">Total Nilai</span>
                 <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-tight my-0.5">
                   {totalValuation >= 1000000000 
-                    ? `Rp ${(totalValuation / 1000000000).toFixed(1)} M`
+                    ? (isValueMasked() ? MASKED_VALUE : `Rp ${(totalValuation / 1000000000).toFixed(1)} M`)
                     : totalValuation >= 1000000 
-                    ? `Rp ${(totalValuation / 1000000).toFixed(1)} Jt`
-                    : `Rp ${totalValuation.toLocaleString('id-ID')}`}
+                    ? (isValueMasked() ? MASKED_VALUE : `Rp ${(totalValuation / 1000000).toFixed(1)} Jt`)
+                    : formatRupiah(totalValuation)}
                 </span>
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   {totalPhysicalUnits} Unit Fisik
@@ -832,7 +837,7 @@ export default function Dashboard() {
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800/80 text-xs">
                     <span className="font-extrabold text-slate-900 dark:text-white">
-                      Rp {item.value.toLocaleString('id-ID')}
+                      {formatRupiah(item.value)}
                     </span>
                     <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-medium">
                       {item.totalUnits} Unit &bull; {item.assetCount} Item
@@ -1100,7 +1105,7 @@ export default function Dashboard() {
                     </span>
                   </div>
                   <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm mb-1">{item.name}</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Nilai: <span className="font-medium text-slate-700 dark:text-slate-300">Rp {item.price?.toLocaleString('id-ID')}</span> &bull; {item.location}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Nilai: <span className="font-medium text-slate-700 dark:text-slate-300">{formatRupiah(item.price)}</span> &bull; {item.location}</p>
                 </div>
 
                 <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 text-xs flex justify-between items-center">

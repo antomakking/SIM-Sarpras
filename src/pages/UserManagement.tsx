@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Badge } from '../components/ui/badge';
 import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Sparkles, Lock, Eye, EyeOff, KeyRound, AlertCircle } from 'lucide-react';
 import { commit, getMode } from '../store/sync';
+import { ALL_ROLES, ROLE, ROLE_DESCRIPTION, normalizeRole } from '../store/permissions';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialUsers } from '../store/data';
 
@@ -28,7 +29,8 @@ export default function UserManagement() {
     password: '',
     niy: '',
     position: '',
-    role: 'Guru & Staf (User Umum)',
+    role: ROLE.STAFF as string,
+    expiresAt: '',
     status: 'Aktif',
     description: ''
   };
@@ -58,7 +60,12 @@ export default function UserManagement() {
       setFormError('Kata sandi minimal 8 karakter.');
       return;
     }
-    const payload: any = { ...newUser, email };
+    const payload: any = { ...newUser, email, role: normalizeRole(newUser.role) };
+    if (payload.role !== ROLE.PKL) delete payload.expiresAt;
+    else if (!payload.expiresAt) {
+      setFormError('Isi tanggal berakhir masa PKL.');
+      return;
+    }
     if (!payload.password) delete payload.password; // kosong = tidak diubah
     setSaving(true);
     try {
@@ -87,7 +94,8 @@ export default function UserManagement() {
       password: '',
       niy: user.niy || '',
       position: user.position || '',
-      role: user.role,
+      role: normalizeRole(user.role),
+      expiresAt: user.expiresAt || '',
       status: user.status,
       description: user.description || ''
     });
@@ -156,29 +164,15 @@ export default function UserManagement() {
       <div className="bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
         <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
           <Shield className="w-4 h-4 text-emerald-600" />
-          Struktur Hak Akses & Peran (Roles) SMK IT Ibnul Qayyim
+          Struktur Hak Akses Berjenjang
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">1. Super Admin / IT Admin</span>
-            <p className="text-slate-600 dark:text-slate-400">Konfigurasi sistem, database, manajemen user & akun, hak akses, dan log aktivitas sistem.</p>
-          </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">2. Kepala Sekolah / Eksekutif</span>
-            <p className="text-slate-600 dark:text-slate-400">Akses baca menyeluruh (dashboard, nilai aset, depresiasi) & persetujuan pengadaan/disposal aset.</p>
-          </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">3. Admin Sarpras</span>
-            <p className="text-slate-600 dark:text-slate-400">Siklus penuh aset: katalogisasi QR/barcode, penempatan, mutasi, jadwal maintenance & audit berkala.</p>
-          </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">4. Kepala Lab & Unit</span>
-            <p className="text-slate-600 dark:text-slate-400">Kelola & validasi aset lab (PC, server, switch), check-in/out inventaris lab, & ajukan perbaikan/mutasi.</p>
-          </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">5. Guru & Staf (User Umum)</span>
-            <p className="text-slate-600 dark:text-slate-400">Pengajuan pinjaman aset harian (proyektor, mic, dll), riwayat pinjaman pribadi, & pelaporan kerusakan (ticketing).</p>
-          </div>
+          {ALL_ROLES.map((r, i) => (
+            <div key={r} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+              <span className="font-semibold text-slate-800 dark:text-slate-100 block mb-1">{i + 1}. {r}</span>
+              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{ROLE_DESCRIPTION[r]}</p>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -250,10 +244,16 @@ export default function UserManagement() {
                       <TableCell>
                         <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                           <Shield className="w-4 h-4 text-emerald-600" />
-                          {user.role}
+                          {normalizeRole(user.role)}
+                          {user.expiresAt && <span className="block text-[10px] text-slate-500 font-normal">berlaku s.d. {user.expiresAt}</span>}
                         </div>
                       </TableCell>
                       <TableCell>
+                        {user.expiresAt && user.expiresAt < new Date().toISOString().slice(0, 10) ? (
+                          <Badge className="font-medium px-2.5 py-0.5 rounded-full border-none shadow-none text-xs bg-amber-100 text-amber-800 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300">
+                            Kedaluwarsa
+                          </Badge>
+                        ) : (
                         <Badge 
                           className={`font-medium px-2.5 py-0.5 rounded-full border-none shadow-none text-xs
                             ${user.status === 'Aktif' ? 'bg-green-100 text-green-700 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-400'}
@@ -261,6 +261,7 @@ export default function UserManagement() {
                         >
                           {user.status}
                         </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-right pr-6">
                         <div className="flex items-center justify-end gap-3 text-slate-400">
@@ -354,16 +355,19 @@ export default function UserManagement() {
                   value={newUser.role}
                   onChange={e => setNewUser({...newUser, role: e.target.value})}
                 >
-                  <option value="Super Admin / IT Admin">Super Admin / IT Admin (Konfigurasi & Database)</option>
-                  <option value="Kepala Sekolah / Manajemen Eksekutif">Kepala Sekolah / Manajemen Eksekutif (Read-Only & Approval)</option>
-                  <option value="Admin Sarpras / Pengelola Aset Sekolah">Admin Sarpras / Pengelola Aset Sekolah (Siklus Penuh Aset)</option>
-                  <option value="Kepala Lab / Penanggung Jawab Ruangan & Unit">Kepala Lab / Penanggung Jawab Ruangan & Unit (Validasi Unit Lab)</option>
-                  <option value="Guru & Staf (User Umum)">Guru & Staf (User Umum) (Peminjaman & Pelaporan)</option>
+                  {ALL_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Menentukan hak akses dan otorisasi menu operasional SMK IT Ibnul Qayyim.
+                <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                  {ROLE_DESCRIPTION[normalizeRole(newUser.role)]}
                 </p>
               </div>
+              {normalizeRole(newUser.role) === ROLE.PKL && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Berlaku sampai (akhir masa PKL) *</label>
+                  <Input type="date" required value={newUser.expiresAt} onChange={e => setNewUser({...newUser, expiresAt: e.target.value})} />
+                  <p className="text-[11px] text-slate-500">Akun otomatis tidak bisa login setelah tanggal ini.</p>
+                </div>
+              )}
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Status Akun</label>
                 <select 

@@ -1,3 +1,5 @@
+import { useCurrentRole } from '../hooks/useCurrentRole';
+import { canRemove } from '../store/permissions';
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/ui/input';
@@ -22,12 +24,15 @@ import {
   getFundingSourceBadgeColor, 
   FUNDING_SOURCES, 
   FundingSource, 
-  AssetUnit 
+  AssetUnit,
+  isValueMasked,
+  MASKED_VALUE
 } from '../lib/assetUtils';
 import AssetHistoryModal from '../components/AssetHistoryModal';
 import { readSheetRows, mapAssetRows, nextAssetCode, downloadTemplate } from '../utils/excelImport';
 
 export default function Inventory() {
+  const role = useCurrentRole();
   const navigate = useNavigate();
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
@@ -222,6 +227,7 @@ export default function Inventory() {
   });
 
   const formatRupiah = (value: number) => {
+    if (isValueMasked()) return MASKED_VALUE;
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value || 0).replace('IDR', 'Rp');
   };
 
@@ -963,9 +969,9 @@ export default function Inventory() {
                             <button onClick={() => openEditForm(asset)} className="p-1 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors" title="Edit Data">
                               <Pencil className="w-4 h-4" />
                             </button>
-                            <button onClick={() => handleDelete(asset)} className="p-1 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors" title="Hapus Aset">
+                            {canRemove(role, 'iq-assets') && (<button onClick={() => handleDelete(asset)} className="p-1 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors" title="Hapus Aset">
                               <Trash2 className="w-4 h-4" />
-                            </button>
+                            </button>)}
                           </div>
                         </TableCell>
                       </TableRow>
@@ -1938,10 +1944,12 @@ export default function Inventory() {
                   />
                   <p className="text-[11px] text-slate-400">Setiap unit barang akan otomatis dibuatkan nomor label mandiri.</p>
                 </div>
+                {!isValueMasked() && (
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Nilai Satuan (Rp)</label>
                   <Input type="number" value={newAsset.price} onChange={e => setNewAsset({...newAsset, price: parseInt(e.target.value) || 0})} />
                 </div>
+                )}
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Kategori</label>
                   <select 

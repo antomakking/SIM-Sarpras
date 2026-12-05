@@ -61,6 +61,8 @@ export function downloadProcurementPdf(p: Procurement) {
     ['Prioritas', p.priority],
     ['Status', PROCUREMENT_STATUS_LABEL[p.status]],
     ['Justifikasi Kebutuhan', p.justification || '-'],
+    ...(p.budgetCheck ? ([['Verifikasi Anggaran', `${p.budgetCheck.by} (${p.budgetCheck.at})${p.budgetCheck.budgetLine ? ' • Pos ' + p.budgetCheck.budgetLine : ''}`]] as [string, string][]) : []),
+    ...(p.approval ? ([['Persetujuan Kepala Sekolah', `${p.approval.by} (${p.approval.at})`]] as [string, string][]) : []),
     ...(p.purchase ? ([['Penyedia / Toko', `${p.purchase.vendor} (${p.purchase.purchaseDate}) ${p.purchase.invoiceNo ? '• Faktur ' + p.purchase.invoiceNo : ''}`]] as [string, string][]) : []),
     ...(p.receipt ? ([['Diterima', `${p.receipt.receivedAt} oleh ${p.receipt.receivedBy} di ${p.receipt.location}${p.receipt.bastNo ? ' • No. BAST ' + p.receipt.bastNo : ''}`]] as [string, string][]) : []),
   ]);

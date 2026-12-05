@@ -1,3 +1,5 @@
+import { useCurrentRole } from '../hooks/useCurrentRole';
+import { canRemove } from '../store/permissions';
 import { getSignatorySettings } from '../utils/pdfExport';
 import { getCurrentUser } from '../store/auth';
 import { readSheetRows, mapConsumableRows, downloadTemplate } from '../utils/excelImport';
@@ -60,6 +62,7 @@ const STANDARD_UNITS = [
 ];
 
 export default function Consumables() {
+  const role = useCurrentRole();
   const [consumables, setConsumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -685,13 +688,13 @@ export default function Consumables() {
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button 
+                        {canRemove(role, 'iq-consumables') && (<button 
                           onClick={() => { setSelectedItem(item.id); setIsDeleteOpen(true); }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" 
                           title="Hapus"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </button>)}
                       </div>
                     </TableCell>
                   </TableRow>

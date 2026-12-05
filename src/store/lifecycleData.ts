@@ -5,6 +5,7 @@
 
 export type ProcurementStatus =
   | 'DIAJUKAN'
+  | 'DIVERIFIKASI_ANGGARAN'
   | 'DISETUJUI'
   | 'DITOLAK'
   | 'PROSES_PEMBELIAN'
@@ -50,6 +51,8 @@ export interface Procurement {
   justification: string;
   items: ProcurementItem[];
   status: ProcurementStatus;
+  /** Verifikasi ketersediaan anggaran oleh Bendahara (pos RKAS/BOSP). */
+  budgetCheck?: { by: string; at: string; budgetLine?: string; notes?: string };
   approval?: { by: string; at: string; notes?: string };
   purchase?: { vendor: string; purchaseDate: string; invoiceNo?: string; notes?: string };
   receipt?: { receivedAt: string; receivedBy: string; location: string; bastNo?: string; notes?: string };
@@ -94,12 +97,13 @@ export interface Disposal {
   status: DisposalStatus;
   verification?: { by: string; at: string; team: string; notes?: string };
   approval?: { by: string; at: string; skNumber?: string; notes?: string };
-  execution?: { date: string; baNumber: string; proceeds?: number; recipient?: string; notes?: string };
+  execution?: { date: string; baNumber: string; proceeds?: number; recipient?: string; notes?: string; proceedsReceipt?: string; proceedsBy?: string; proceedsAt?: string };
   history: LifecycleHistory[];
 }
 
 export const PROCUREMENT_STATUS_LABEL: Record<ProcurementStatus, string> = {
-  DIAJUKAN: 'Diajukan',
+  DIAJUKAN: 'Menunggu Verifikasi Anggaran',
+  DIVERIFIKASI_ANGGARAN: 'Menunggu Persetujuan Kepsek',
   DISETUJUI: 'Disetujui',
   DITOLAK: 'Ditolak',
   PROSES_PEMBELIAN: 'Proses Pembelian',

@@ -16,6 +16,7 @@ export const STORE_META = {
   'iq-disposals': { menu: 'Penghapusan Aset', itemLabel: 'usulan penghapusan' },
   'iq-signatory-settings': { menu: 'Pengaturan Sistem', itemLabel: 'pengaturan penandatangan' },
   'iq-users': { menu: 'Kelola Pengguna', itemLabel: 'pengguna' },
+  'iq-reviews': { menu: 'Verifikasi Data PKL', itemLabel: 'catatan pemeriksaan' },
 } as const;
 
 export type StoreKey = keyof typeof STORE_META;
@@ -23,17 +24,18 @@ export type StoreKey = keyof typeof STORE_META;
 /** Key yang hanya hidup di browser (tidak disimpan ke server). */
 export const LOCAL_ONLY_KEYS = new Set(['iq-current-user', 'iq-auth-logged-in']);
 
-export const ADMIN_ROLE = 'Super Admin / IT Admin';
-export const HEADMASTER_ROLE = 'Kepala Sekolah / Manajemen Eksekutif';
-export const SARPRAS_ROLE = 'Admin Sarpras / Pengelola Aset Sekolah';
-export const LAB_ROLE = 'Kepala Lab / Penanggung Jawab Ruangan & Unit';
-export const STAFF_ROLE = 'Guru & Staf (User Umum)';
+export { ROLE, ALL_ROLES, normalizeRole, can, canAny, isAdminRole, isPklRole } from './permissions';
+import { ROLE, can, isAdminRole } from './permissions';
 
-export const ALL_ROLES = [ADMIN_ROLE, HEADMASTER_ROLE, SARPRAS_ROLE, LAB_ROLE, STAFF_ROLE];
+/* Nama lama dipertahankan agar kode yang sudah ada tetap berjalan. */
+export const ADMIN_ROLE = ROLE.ADMIN;
+export const HEADMASTER_ROLE = ROLE.HEADMASTER;
+export const SARPRAS_ROLE = ROLE.WAKA;
+export const LAB_ROLE = ROLE.LAB;
+export const STAFF_ROLE = ROLE.STAFF;
 
-export const isAdmin = (role?: string) => role === ADMIN_ROLE;
-/** Boleh menyetujui pengadaan / penghapusan / berita acara. */
-export const canApprove = (role?: string) => role === ADMIN_ROLE || role === HEADMASTER_ROLE;
-/** Boleh mengelola data master aset (tambah/ubah/hapus). */
-export const canManageAssets = (role?: string) =>
-  role === ADMIN_ROLE || role === SARPRAS_ROLE || role === LAB_ROLE || role === HEADMASTER_ROLE;
+export const isAdmin = (role?: string) => isAdminRole(role);
+/** Boleh menyetujui pengadaan / penghapusan. */
+export const canApprove = (role?: string) => can(role, 'procurement.approve') || can(role, 'disposal.approve');
+/** Boleh mengelola data master aset. */
+export const canManageAssets = (role?: string) => can(role, 'assets.edit');

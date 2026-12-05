@@ -1,0 +1,266 @@
+/**
+ * Hak akses berjenjang SIM Sarpras.
+ *
+ * Dipakai bersama oleh server (penegakan) dan browser (menampilkan menu & tombol
+ * sesuai peran). Ubah matriks di sini bila kebijakan sekolah berubah.
+ */
+import { diffCollections } from './merge';
+
+export const ROLE = {
+  ADMIN: 'Admin Utama',
+  HEADMASTER: 'Kepala Sekolah',
+  WAKA: 'Waka Sarpras',
+  BENDAHARA: 'Bendahara',
+  LAB: 'Kepala Lab / PJ Ruangan',
+  STAFF: 'Guru & Staf',
+  PKL: 'Pencatat Aset (PKL)',
+} as const;
+
+export type RoleName = (typeof ROLE)[keyof typeof ROLE];
+
+export const ALL_ROLES: RoleName[] = [
+  ROLE.ADMIN,
+  ROLE.HEADMASTER,
+  ROLE.WAKA,
+  ROLE.BENDAHARA,
+  ROLE.LAB,
+  ROLE.STAFF,
+  ROLE.PKL,
+];
+
+export const ROLE_DESCRIPTION: Record<RoleName, string> = {
+  [ROLE.ADMIN]: 'Seluruh menu, kelola pengguna, pengaturan sistem, backup & restore.',
+  [ROLE.HEADMASTER]: 'Menyetujui pengadaan & penghapusan, mengesahkan berita acara stok opname, melihat semua laporan & log.',
+  [ROLE.WAKA]: 'Mengelola seluruh siklus aset: usulan pengadaan, penerimaan barang, inventaris, pemeliharaan, stok opname, penghapusan, peminjaman; memeriksa data PKL.',
+  [ROLE.BENDAHARA]: 'Verifikasi anggaran usulan pengadaan, mencatat pembelian & biaya servis, tim pemeriksa & hasil penjualan penghapusan.',
+  [ROLE.LAB]: 'Mengelola aset & peminjaman di ruangan/lab yang menjadi tanggung jawabnya, perpustakaan, dan usulan kebutuhan.',
+  [ROLE.STAFF]: 'Mengajukan peminjaman barang & ruangan, melapor kerusakan, dan mengusulkan kebutuhan barang.',
+  [ROLE.PKL]: 'Mencatat & memperbarui data inventaris, BHP, dan hitungan stok opname. Tidak dapat menghapus data dan tidak melihat nilai rupiah. Akun memiliki masa berlaku.',
+};
+
+/** Nama peran versi lama → baru (data yang sudah tersimpan tetap terbaca). */
+const LEGACY_ROLE_MAP: Record<string, RoleName> = {
+  'Super Admin / IT Admin': ROLE.ADMIN,
+  'Kepala Sekolah / Manajemen Eksekutif': ROLE.HEADMASTER,
+  'Admin Sarpras / Pengelola Aset Sekolah': ROLE.WAKA,
+  'Kepala Lab / Penanggung Jawab Ruangan & Unit': ROLE.LAB,
+  'Guru & Staf (User Umum)': ROLE.STAFF,
+};
+
+export function normalizeRole(role?: string): RoleName {
+  if (!role) return ROLE.STAFF;
+  if ((ALL_ROLES as string[]).includes(role)) return role as RoleName;
+  return LEGACY_ROLE_MAP[role] ?? ROLE.STAFF;
+}
+
+export type Permission =
+  | 'users.manage'
+  | 'settings.manage'
+  | 'logs.view'
+  | 'reports.view'
+  | 'review.pkl'
+  | 'assets.edit'
+  | 'assets.delete'
+  | 'assets.viewValue'
+  | 'consumables.edit'
+  | 'facilities.manage'
+  | 'books.manage'
+  | 'loans.request'
+  | 'loans.approve'
+  | 'maintenance.report'
+  | 'maintenance.manage'
+  | 'maintenance.cost'
+  | 'opname.count'
+  | 'opname.manage'
+  | 'opname.approve'
+  | 'procurement.propose'
+  | 'procurement.verifyBudget'
+  | 'procurement.approve'
+  | 'procurement.purchase'
+  | 'procurement.receive'
+  | 'disposal.manage'
+  | 'disposal.verify'
+  | 'disposal.approve'
+  | 'disposal.proceeds';
+
+const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
+  [ROLE.ADMIN]: 'ALL',
+  [ROLE.HEADMASTER]: [
+    'logs.view', 'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report',
+    'opname.approve', 'procurement.approve', 'disposal.approve',
+  ],
+  [ROLE.WAKA]: [
+    'logs.view', 'reports.view', 'review.pkl', 'assets.edit', 'assets.viewValue', 'consumables.edit',
+    'facilities.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
+    'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
+    'disposal.manage', 'disposal.verify',
+  ],
+  [ROLE.BENDAHARA]: [
+    'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report', 'maintenance.cost',
+    'procurement.verifyBudget', 'procurement.purchase', 'disposal.verify', 'disposal.proceeds',
+  ],
+  [ROLE.LAB]: [
+    'reports.view', 'assets.edit', 'assets.viewValue', 'consumables.edit', 'books.manage', 'loans.request',
+    'loans.approve', 'maintenance.report', 'maintenance.manage', 'opname.count', 'procurement.propose',
+  ],
+  [ROLE.STAFF]: ['assets.viewValue', 'loans.request', 'maintenance.report', 'procurement.propose'],
+  [ROLE.PKL]: ['assets.edit', 'consumables.edit', 'opname.count', 'maintenance.report'],
+};
+
+export function can(role: string | undefined, perm: Permission): boolean {
+  const perms = ROLE_PERMISSIONS[normalizeRole(role)];
+  return perms === 'ALL' || perms.includes(perm);
+}
+
+export const canAny = (role: string | undefined, perms: Permission[]) => perms.some((p) => can(role, p));
+
+export const isAdminRole = (role?: string) => normalizeRole(role) === ROLE.ADMIN;
+export const isPklRole = (role?: string) => normalizeRole(role) === ROLE.PKL;
+
+/* ----------------------------- Akses halaman ----------------------------- */
+
+const ROUTE_ACCESS: Record<string, Permission[] | 'ALL'> = {
+  '/': 'ALL',
+  '/inventory': 'ALL',
+  '/consumables': 'ALL',
+  '/books': 'ALL',
+  '/maintenance': 'ALL',
+  '/facilities': 'ALL',
+  '/scanner': 'ALL',
+  '/procurement': ['procurement.propose', 'procurement.verifyBudget', 'procurement.approve', 'procurement.purchase', 'procurement.receive'],
+  '/stock-opname': ['opname.count', 'opname.manage', 'opname.approve', 'reports.view'],
+  '/disposals': ['disposal.manage', 'disposal.verify', 'disposal.approve', 'disposal.proceeds'],
+  '/loans': ['loans.request', 'loans.approve'],
+  '/reports': ['reports.view'],
+  '/activity-log': ['logs.view'],
+  '/reviews': ['review.pkl'],
+  '/users': ['users.manage'],
+  '/settings': ['settings.manage'],
+};
+
+export function canAccessRoute(role: string | undefined, path: string): boolean {
+  const base = '/' + (path.split('/')[1] || '');
+  const rule = ROUTE_ACCESS[base];
+  if (!rule || rule === 'ALL') return true;
+  return canAny(role, rule);
+}
+
+/* --------------------------- Aturan penulisan data --------------------------- */
+
+type Rec = Record<string, any>;
+
+interface WriteRule {
+  add: Permission[];
+  update: Permission[] | ((before: Rec, after: Rec, role: string) => Permission[] | null);
+  remove: Permission[];
+}
+
+const ASSET_WRITERS: Permission[] = ['assets.edit', 'maintenance.manage', 'procurement.receive', 'opname.manage', 'facilities.manage', 'loans.approve'];
+
+const PROCUREMENT_TRANSITIONS: Record<string, Permission[]> = {
+  'DIAJUKAN>DIVERIFIKASI_ANGGARAN': ['procurement.verifyBudget'],
+  'DIAJUKAN>DITOLAK': ['procurement.verifyBudget', 'procurement.approve'],
+  'DIVERIFIKASI_ANGGARAN>DISETUJUI': ['procurement.approve'],
+  'DIVERIFIKASI_ANGGARAN>DITOLAK': ['procurement.approve'],
+  'DISETUJUI>PROSES_PEMBELIAN': ['procurement.purchase'],
+  'PROSES_PEMBELIAN>DITERIMA': ['procurement.receive'],
+};
+
+const DISPOSAL_TRANSITIONS: Record<string, Permission[]> = {
+  'DIAJUKAN>DIVERIFIKASI': ['disposal.verify'],
+  'DIAJUKAN>DITOLAK': ['disposal.approve'],
+  'DIVERIFIKASI>DISETUJUI': ['disposal.approve'],
+  'DIVERIFIKASI>DITOLAK': ['disposal.approve'],
+  'DISETUJUI>SELESAI': ['disposal.manage'],
+};
+
+export const WRITE_RULES: Record<string, WriteRule> = {
+  'iq-assets': { add: ['assets.edit', 'procurement.receive'], update: ASSET_WRITERS, remove: ['assets.delete', 'disposal.manage'] },
+  'iq-consumables': { add: ['consumables.edit', 'procurement.receive'], update: ['consumables.edit', 'procurement.receive', 'opname.manage'], remove: ['assets.delete'] },
+  'iq-rooms': { add: ['facilities.manage'], update: ['facilities.manage'], remove: ['facilities.manage'] },
+  'iq-books': { add: ['books.manage'], update: ['books.manage'], remove: ['books.manage'] },
+  'iq-book-loans': { add: ['books.manage'], update: ['books.manage'], remove: ['books.manage'] },
+  'iq-loans': { add: ['loans.request'], update: ['loans.approve'], remove: ['loans.approve'] },
+  'iq-bookings': { add: ['loans.request'], update: ['loans.approve', 'facilities.manage'], remove: ['loans.approve', 'facilities.manage'] },
+  'iq-maintenances': { add: ['maintenance.report'], update: ['maintenance.manage', 'maintenance.cost'], remove: ['maintenance.manage'] },
+  'iq-stock-opnames': {
+    add: ['opname.manage'],
+    update: (b, a) => {
+      if (b.status === a.status) return ['opname.count', 'opname.manage', 'opname.approve'];
+      if (a.status === 'COMPLETED') return ['opname.approve'];
+      if (a.status === 'ADJUSTED') return ['opname.manage'];
+      return ['opname.count', 'opname.manage'];
+    },
+    remove: ['opname.manage'],
+  },
+  'iq-procurements': {
+    add: ['procurement.propose'],
+    update: (b, a) => {
+      if (b.status === a.status) {
+        if (a.status === 'DIAJUKAN') return ['procurement.propose', 'procurement.verifyBudget'];
+        if (a.status === 'PROSES_PEMBELIAN') return ['procurement.purchase', 'procurement.receive'];
+        return ['procurement.purchase', 'procurement.approve'];
+      }
+      if (a.status === 'DIBATALKAN') return ['procurement.propose', 'procurement.approve'];
+      return PROCUREMENT_TRANSITIONS[`${b.status}>${a.status}`] ?? null;
+    },
+    remove: ['users.manage'],
+  },
+  'iq-disposals': {
+    add: ['disposal.manage'],
+    update: (b, a) => {
+      if (b.status === a.status) return a.status === 'SELESAI' ? ['disposal.proceeds', 'disposal.manage'] : ['disposal.manage'];
+      return DISPOSAL_TRANSITIONS[`${b.status}>${a.status}`] ?? null;
+    },
+    remove: ['users.manage'],
+  },
+  'iq-reviews': { add: ['users.manage'], update: ['review.pkl'], remove: ['users.manage'] },
+  'iq-signatory-settings': { add: ['settings.manage'], update: ['settings.manage'], remove: ['settings.manage'] },
+};
+
+const label = (x: Rec) => String(x.name || x.title || x.assetName || x.code || x.itemCode || x.assetCode || x.id);
+
+/**
+ * Periksa apakah `role` boleh mengubah data `key` dari `before` menjadi `after`.
+ * Mengembalikan pesan penolakan, atau null bila diizinkan.
+ */
+export function checkWrite(key: string, before: unknown, after: unknown, role: string): string | null {
+  if (isAdminRole(role)) return null;
+  const rule = WRITE_RULES[key];
+  if (!rule) return 'Data ini hanya dapat diubah oleh Admin Utama.';
+  const r = normalizeRole(role);
+  const diff = diffCollections(before ?? [], after);
+  if (!diff) {
+    // Data bukan koleksi (mis. pengaturan): perlakukan sebagai perubahan
+    const perms = typeof rule.update === 'function' ? null : rule.update;
+    return perms && canAny(r, perms) ? null : `Peran ${r} tidak berhak mengubah data ini.`;
+  }
+  for (const item of diff.added) {
+    if (!canAny(r, rule.add)) return `Peran ${r} tidak berhak menambah data (${label(item)}).`;
+  }
+  for (const item of diff.removed) {
+    if (!canAny(r, rule.remove)) return `Peran ${r} tidak berhak menghapus "${label(item)}".`;
+  }
+  for (const { before: b, after: a } of diff.updated) {
+    const perms = typeof rule.update === 'function' ? rule.update(b, a, r) : rule.update;
+    if (!perms || !canAny(r, perms)) {
+      const transition = b.status !== a.status ? ` (status ${b.status} → ${a.status})` : '';
+      return `Peran ${r} tidak berhak mengubah "${label(a)}"${transition}.`;
+    }
+  }
+  return null;
+}
+
+/** Apakah peran boleh menghapus item dari koleksi `key` (untuk menyembunyikan tombol hapus). */
+export function canRemove(role: string | undefined, key: string): boolean {
+  if (isAdminRole(role)) return true;
+  const rule = WRITE_RULES[key];
+  return !rule || canAny(role, rule.remove);
+}
+
+/** Apakah peran boleh menambah item ke koleksi `key`. */
+export function canAdd(role: string | undefined, key: string): boolean {
+  if (isAdminRole(role)) return true;
+  const rule = WRITE_RULES[key];
+  return !rule || canAny(role, rule.add);
+}

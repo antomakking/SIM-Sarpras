@@ -1,3 +1,5 @@
+import { useCurrentRole } from '../hooks/useCurrentRole';
+import { canRemove, can } from '../store/permissions';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
@@ -11,6 +13,8 @@ import { Plus, Search, CalendarClock, Pencil, Trash2, X, Save, CheckCircle, Rota
 import { downloadLoansPdf } from '../utils/pdfExport';
 
 export default function Loans() {
+  const role = useCurrentRole();
+  const canApproveLoans = can(role, 'loans.approve');
   const navigate = useNavigate();
   const [loans, setLoans] = useLocalStorage('iq-loans', initialLoans);
   const [assets] = useLocalStorage('iq-assets', initialAssets);
@@ -235,27 +239,27 @@ export default function Loans() {
                     </TableCell>
                     <TableCell className="text-right pr-6">
                       <div className="flex items-center justify-end gap-2 text-slate-400">
-                        {loan.status === 'MENUNGGU' && (
+                        {canApproveLoans && loan.status === 'MENUNGGU' && (
                           <button onClick={() => updateStatus(loan.id, 'DISETUJUI')} className="hover:text-emerald-600 transition-colors" title="Setujui">
                             <CheckCircle className="w-4 h-4" />
                           </button>
                         )}
-                        {(loan.status === 'DISETUJUI' || loan.status === 'MENUNGGU') && (
+                        {canApproveLoans && (loan.status === 'DISETUJUI' || loan.status === 'MENUNGGU') && (
                           <button onClick={() => updateStatus(loan.id, 'DIPINJAM')} className="hover:text-blue-600 transition-colors" title="Mulai Dipinjam">
                             <CalendarClock className="w-4 h-4" />
                           </button>
                         )}
-                        {loan.status === 'DIPINJAM' && (
+                        {canApproveLoans && loan.status === 'DIPINJAM' && (
                           <button onClick={() => updateStatus(loan.id, 'SELESAI')} className="hover:text-emerald-600 transition-colors" title="Tandai Selesai">
                             <RotateCcw className="w-4 h-4" />
                           </button>
                         )}
-                        <button onClick={() => openEditForm(loan)} className="hover:text-blue-600 transition-colors" title="Edit">
+                        {canApproveLoans && (<button onClick={() => openEditForm(loan)} className="hover:text-blue-600 transition-colors" title="Edit">
                           <Pencil className="w-4 h-4" />
-                        </button>
-                        <button onClick={() => handleDelete(loan)} className="hover:text-red-600 transition-colors" title="Hapus Peminjaman">
+                        </button>)}
+                        {canRemove(role, 'iq-loans') && (<button onClick={() => handleDelete(loan)} className="hover:text-red-600 transition-colors" title="Hapus Peminjaman">
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </button>)}
                       </div>
                     </TableCell>
                   </TableRow>

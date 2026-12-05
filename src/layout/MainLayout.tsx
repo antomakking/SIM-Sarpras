@@ -1,6 +1,6 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { NavLink, Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Box, Warehouse, QrCode, ClipboardList, Menu, X, LogOut, Search, Sun, Moon, CalendarClock, History, Users, Bell, AlertTriangle, CheckCircle, Wrench, BookOpen, ClipboardCheck, ShoppingCart, Trash2, Settings, KeyRound, CloudOff, Loader2, Cloud, AlertOctagon, FileBarChart } from 'lucide-react';
+import { LayoutDashboard, Box, Warehouse, QrCode, ClipboardList, Menu, X, LogOut, Search, Sun, Moon, CalendarClock, History, Users, Bell, AlertTriangle, CheckCircle, Wrench, BookOpen, ClipboardCheck, ShoppingCart, Trash2, Settings, KeyRound, CloudOff, Loader2, Cloud, AlertOctagon, FileBarChart, ShieldCheck } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -10,11 +10,12 @@ import { initialAssets, initialConsumables, initialRooms, defaultCurrentUser, in
 import { initialProcurements, initialDisposals } from '../store/lifecycleData';
 import { logout } from '../store/auth';
 import { getMode, getStatus, subscribeStatus } from '../store/sync';
-import { canApprove, isAdmin } from '../store/keys';
+import { canAccessRoute, can } from '../store/permissions';
+import { setValueMask } from '../lib/assetUtils';
 import { buildNotifications } from '../lib/notifications';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 
-type SidebarLink = { name: string; to: string; icon: React.ComponentType<{ className?: string }>; adminOnly?: boolean };
+type SidebarLink = { name: string; to: string; icon: React.ComponentType<{ className?: string }> };
 
 const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
   { label: 'Utama', links: [{ name: 'Dashboard', to: '/', icon: LayoutDashboard }] },
@@ -42,9 +43,10 @@ const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
     label: 'Administrasi',
     links: [
       { name: 'Laporan', to: '/reports', icon: FileBarChart },
+      { name: 'Verifikasi Data PKL', to: '/reviews', icon: ShieldCheck },
       { name: 'Log Aktivitas', to: '/activity-log', icon: History },
-      { name: 'Kelola Pengguna', to: '/users', icon: Users, adminOnly: true },
-      { name: 'Pengaturan Sistem', to: '/settings', icon: Settings, adminOnly: true },
+      { name: 'Kelola Pengguna', to: '/users', icon: Users },
+      { name: 'Pengaturan Sistem', to: '/settings', icon: Settings },
     ],
   },
 ];
@@ -106,24 +108,28 @@ export default function MainLayout() {
   const [bookings] = useLocalStorage<any[]>('iq-bookings', initialBookings);
   const [procurements] = useLocalStorage<any[]>('iq-procurements', initialProcurements);
   const [disposals] = useLocalStorage<any[]>('iq-disposals', initialDisposals);
+  const [reviews] = useLocalStorage<any[]>('iq-reviews', []);
+  const pendingReviews = (reviews || []).filter((r) => r.status === 'PERLU_DIPERIKSA').length;
 
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
   };
 
-  const userIsAdmin = isAdmin(currentUser?.role);
+  // Akun tanpa hak melihat nilai (siswa PKL) tidak menampilkan nominal rupiah.
+  setValueMask(!!currentUser && !can(currentUser?.role, 'assets.viewValue'));
   const visibleGroups = sidebarGroups
-    .map((g) => ({ ...g, links: g.links.filter((l) => !l.adminOnly || userIsAdmin) }))
+    .map((g) => ({ ...g, links: g.links.filter((l) => canAccessRoute(currentUser?.role, l.to)) }))
     .filter((g) => g.links.length);
 
   const notifications = React.useMemo(
     () =>
       buildNotifications({
         assets, consumables, loans, bookLoans, maintenances, bookings, procurements, disposals,
-        canApprove: canApprove(currentUser?.role),
+        role: currentUser?.role,
+        reviews,
       }),
-    [assets, consumables, loans, bookLoans, maintenances, bookings, procurements, disposals, currentUser?.role],
+    [assets, consumables, loans, bookLoans, maintenances, bookings, procurements, disposals, reviews, currentUser?.role],
   );
 
   const searchResults = React.useMemo(() => {
@@ -167,8 +173,7 @@ export default function MainLayout() {
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
-  const adminOnlyPath = ['/users', '/settings'].some((p) => location.pathname.startsWith(p));
-  if (adminOnlyPath && !userIsAdmin) {
+  if (!canAccessRoute(currentUser?.role, location.pathname)) {
     return <Navigate to="/" replace />;
   }
 
@@ -250,6 +255,7 @@ export default function MainLayout() {
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0 opacity-90" />
                       <span className="truncate">{link.name}</span>
+                      {link.to === '/reviews' && pendingReviews > 0 && <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950">{pendingReviews}</span>}
                     </NavLink>
                   );
                 })}
