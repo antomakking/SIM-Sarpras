@@ -38,14 +38,37 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { ensureAssetUnits, AssetUnit, FUNDING_SOURCES, FundingSource, formatRupiah, isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
 
-const usageData = [
-  { name: 'Jan', peminjaman: 45, pengembalian: 40 },
-  { name: 'Feb', peminjaman: 52, pengembalian: 48 },
-  { name: 'Mar', peminjaman: 38, pengembalian: 35 },
-  { name: 'Apr', peminjaman: 65, pengembalian: 60 },
-  { name: 'May', peminjaman: 48, pengembalian: 45 },
-  { name: 'Jun', peminjaman: 30, pengembalian: 35 },
-];
+const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+/** Ubah tanggal "YYYY-MM-DD" atau "d/m/yyyy hh:mm:ss" menjadi Date. */
+function parseAnyDate(v: unknown): Date | null {
+  if (!v) return null;
+  const str = String(v).trim();
+  const dmy = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?)?/);
+  if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]), Number(dmy[4] || 0), Number(dmy[5] || 0), Number(dmy[6] || 0));
+  const d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/** Jumlah peminjaman & pengembalian per bulan selama 6 bulan terakhir, dari data peminjaman nyata. */
+function buildLoanTrend(loans: any[]) {
+  const now = new Date();
+  const buckets = Array.from({ length: 6 }, (_, k) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + k, 1);
+    return { y: d.getFullYear(), m: d.getMonth(), name: `${MONTHS_ID[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`, peminjaman: 0, pengembalian: 0 };
+  });
+  const find = (d: Date | null) => (d ? buckets.find((b) => b.y === d.getFullYear() && b.m === d.getMonth()) : undefined);
+  for (const l of loans || []) {
+    if (['MENUNGGU', 'DITOLAK'].includes(l.status)) continue;
+    const out = find(parseAnyDate(l.startDate));
+    if (out) out.peminjaman += 1;
+    if (l.status === 'SELESAI') {
+      const back = find(parseAnyDate(l.returnedAt || l.endDate));
+      if (back) back.pengembalian += 1;
+    }
+  }
+  return buckets;
+}
 
 export default function Dashboard() {
   const [assets] = useLocalStorage('iq-assets', initialAssets);
@@ -124,7 +147,7 @@ export default function Dashboard() {
   const totalDamagedUnits = rusakRinganCount + rusakBeratCount;
   const goodConditionPercent = totalPhysicalUnits > 0 
     ? Math.round((goodUnitsCount / totalPhysicalUnits) * 100) 
-    : 100;
+    : 0;
 
   // --- Funding Sources Categorization & Valuation ---
   const FUNDING_COLORS: Record<string, { hex: string; bg: string; text: string; border: string; desc: string }> = {
@@ -222,11 +245,29 @@ export default function Dashboard() {
     setLoans(loans.map((l: any) => l.id === loanId ? { ...l, status: 'SELESAI' } : l));
   };
 
-  const recentStockActivities = [
-    { id: 1, name: 'Kertas HVS A4 70gr', type: 'Keluar', qty: 3, unit: 'rim', date: '18/8/2026', by: 'Kelas XII TKJ' },
-    { id: 2, name: 'Spidol Whiteboard', type: 'Masuk', qty: 10, unit: 'pcs', date: '17/8/2026', by: 'Pembelian Baru' },
-    { id: 3, name: 'Tinta Printer Epson', type: 'Keluar', qty: 1, unit: 'botol', date: '15/8/2026', by: 'Ruang TU' },
-  ];
+  const usageData = React.useMemo(() => buildLoanTrend(loans), [loans]);
+  const hasLoanActivity = usageData.some((d) => d.peminjaman || d.pengembalian);
+
+  // Riwayat keluar/masuk Bahan Habis Pakai yang benar-benar tercatat
+  const recentStockActivities = React.useMemo(
+    () =>
+      (consumables || [])
+        .flatMap((c: any) =>
+          (Array.isArray(c.history) ? c.history : []).map((h: any, idx: number) => ({
+            id: `${c.id}-${h.id || idx}`,
+            name: c.name,
+            type: h.type,
+            qty: h.qty,
+            unit: c.unit || '',
+            when: parseAnyDate(h.date),
+            by: h.notes || h.actor || '-',
+          })),
+        )
+        .filter((a: any) => a.when)
+        .sort((a: any, b: any) => b.when.getTime() - a.when.getTime())
+        .slice(0, 5),
+    [consumables],
+  );
 
   // High-value assets for maintenance schedule (>Rp 1,500,000)
   const highValueAssets = assets.filter((a: any) => (a.price || 0) >= 1500000);
@@ -903,7 +944,7 @@ export default function Dashboard() {
               {totalAvailableBooks} <span className="text-xs font-normal text-blue-600">Eksemplar</span>
             </div>
             <p className="text-[11px] text-blue-600/80 dark:text-blue-400 mt-0.5">
-              Ready dipinjam ({totalBookCopies > 0 ? Math.round((totalAvailableBooks / totalBookCopies) * 100) : 100}%)
+              Ready dipinjam ({totalBookCopies > 0 ? Math.round((totalAvailableBooks / totalBookCopies) * 100) : 0}%)
             </p>
           </div>
 
@@ -987,13 +1028,18 @@ export default function Dashboard() {
           <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <div>
               <h4 className="font-bold text-slate-800 dark:text-slate-100">Tren Peminjaman & Pengembalian Aset</h4>
-              <p className="text-xs text-slate-400">Statistik transaksi peminjaman semester berjalan (2026)</p>
+              <p className="text-xs text-slate-400">Jumlah peminjaman sarpras 6 bulan terakhir</p>
             </div>
             <span className="text-xs bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 px-2.5 py-1 rounded-full font-semibold border border-emerald-200/50">
-              Live Sync
+              Data nyata
             </span>
           </div>
           <div className="p-6 flex-1 flex flex-col justify-end">
+            {!hasLoanActivity ? (
+              <div className="h-[250px] flex items-center justify-center text-sm text-slate-400 text-center">
+                Belum ada transaksi peminjaman. Grafik akan terisi otomatis saat peminjaman dicatat.
+              </div>
+            ) : (
             <div className="h-[250px] w-full mt-4">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={usageData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -1006,6 +1052,7 @@ export default function Dashboard() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
           </div>
         </Card>
 
@@ -1157,7 +1204,10 @@ export default function Dashboard() {
         <Card className="p-5 border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col bg-white dark:bg-slate-900">
           <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-4">Aktivitas Stok Terbaru</h4>
           <div className="space-y-4 flex-1">
-            {recentStockActivities.map((act) => (
+            {recentStockActivities.length === 0 && (
+              <p className="text-sm text-slate-400 text-center py-8">Belum ada aktivitas stok. Riwayat keluar/masuk BHP akan tampil di sini.</p>
+            )}
+            {recentStockActivities.map((act: any) => (
               <div key={act.id} className="flex items-start gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/50 last:border-0 last:pb-0">
                 <div className="mt-0.5">
                   {act.type === 'Keluar' ? <ArrowUpCircle className="h-4 w-4 text-rose-500" /> : <ArrowDownCircle className="h-4 w-4 text-emerald-500" />}
@@ -1165,7 +1215,7 @@ export default function Dashboard() {
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <p className="font-medium text-slate-800 dark:text-slate-200 text-sm">{act.name}</p>
-                    <span className="text-[10px] text-slate-400">{act.date}</span>
+                    <span className="text-[10px] text-slate-400">{act.when.toLocaleDateString('id-ID')}</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">{act.type} &bull; {act.qty} {act.unit} &bull; {act.by}</p>
                 </div>
@@ -1225,6 +1275,9 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {assets.length === 0 && (
+                <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-400">Belum ada aset tercatat. Mulai dari menu Inventaris Sarpras atau impor dari Excel.</td></tr>
+              )}
               {assets.slice(0, 5).map((asset: any) => (
                 <tr key={asset.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                   <td className="px-6 py-3.5">
