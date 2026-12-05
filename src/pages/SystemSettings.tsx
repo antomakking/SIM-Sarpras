@@ -1,3 +1,4 @@
+import { useSdmDirectory } from '../lib/sdmDirectory';
 import { localIsoDate } from '../lib/utils';
 import React, { useEffect, useRef, useState } from 'react';
 import { Settings, Save, Download, Upload, Database, AlertTriangle, CheckCircle2, School, PenLine, RotateCcw, HardDrive } from 'lucide-react';
@@ -45,6 +46,7 @@ export default function SystemSettings() {
   const serverMode = getMode() === 'server';
   const [settings, setSettings] = useLocalStorage<SignatorySettings>('iq-signatory-settings', initialSignatorySettings);
   const [form, setForm] = useState<SignatorySettings>({ ...initialSignatorySettings, ...settings });
+  const sdm = useSdmDirectory();
   const [saved, setSaved] = useState(false);
   const [info, setInfo] = useState<any>(null);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -209,7 +211,24 @@ export default function SystemSettings() {
           <div className="space-y-3">
             {SIGNERS.map(({ key, label }) => (
               <div key={key} className="grid grid-cols-1 md:grid-cols-[180px_1fr_200px_1fr] gap-2 items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
-                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">{label}</span>
+                <div className="space-y-1">
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">{label}</span>
+                  {sdm.length > 0 && (
+                    <select
+                      aria-label={`Ambil ${label} dari data pegawai SIM SDM`}
+                      className="w-full h-7 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 text-[11px] text-slate-600 dark:text-slate-300"
+                      value=""
+                      onChange={(e) => {
+                        const p = sdm.find((x) => x.id === e.target.value);
+                        if (!p) return;
+                        setForm((f: any) => ({ ...f, [key]: { ...f[key], name: p.nama, niy: p.niy ? `NIY. ${p.niy}` : '', title: f[key]?.title || p.jabatan } }));
+                      }}
+                    >
+                      <option value="">Ambil dari SIM SDM…</option>
+                      {sdm.map((p) => <option key={p.id} value={p.id}>{p.nama} — {p.jabatan}</option>)}
+                    </select>
+                  )}
+                </div>
                 <Input className={field} placeholder="Nama lengkap & gelar" value={form[key]?.name || ''} onChange={(e) => setSigner(key, 'name', e.target.value)} />
                 <Input className={field} placeholder="NIY / NIP" value={form[key]?.niy || ''} onChange={(e) => setSigner(key, 'niy', e.target.value)} />
                 <Input className={field} placeholder="Jabatan di dokumen" value={form[key]?.title || ''} onChange={(e) => setSigner(key, 'title', e.target.value)} />

@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 import type { BackupFile, LogEntry, Meta, PutResult, Storage, StoreRecord, StoredUser } from './storage';
 import { buildSeedStores, buildSeedUsers, seedMode } from './seed';
+import type { PegawaiLite } from './storage';
 import { SCHEMA_SQL } from './schemaSql';
 
 const MAX_LOGS = 10000;
@@ -177,9 +178,37 @@ export class PostgresStorage implements Storage {
   }
   async replaceUsers(users: StoredUser[]) {
     await this.tx(async (c) => {
-      await c.query('delete from sarpras_users where id <> all($1)', [users.map((u) => u.id)]);
+      const ids = users.map((u) => u.id);
+      await c.query('delete from sarpras_users where id <> all($1)', [ids]);
       for (const u of users) await c.query(UPSERT_USER, userToRow(u));
+      // Akun yang dihapus: lepaskan tautannya dari data pegawai SIM SDM
+      if (await this.hasSdm(c)) await c.query('update sdm_pegawai set user_id = null where user_id is not null and user_id <> all($1)', [ids]);
     });
+  }
+
+  /* ------------------------- integrasi SIM SDM ------------------------- */
+
+  private sdmChecked: boolean | null = null;
+  private async hasSdm(c: { query: pg.Pool['query'] } = this.pool) {
+    if (this.sdmChecked === true) return true;
+    const { rows } = await c.query("select to_regclass('public.sdm_pegawai') is not null as ok");
+    this.sdmChecked = rows[0].ok ? true : null; // cek ulang nanti bila belum ada
+    return !!rows[0].ok;
+  }
+  async listPegawai(): Promise<PegawaiLite[] | null> {
+    if (!(await this.hasSdm())) return null;
+    const { rows } = await this.pool.query(
+      `select id, user_id, nama, jenis, jabatan, tugas_tambahan, niy, nuptk, email, aktif, urutan
+         from sdm_pegawai order by urutan, nama`,
+    );
+    return rows.map((r) => ({
+      id: r.id, userId: r.user_id, nama: r.nama, jenis: r.jenis, jabatan: r.jabatan, tugasTambahan: r.tugas_tambahan,
+      niy: r.niy, nuptk: r.nuptk, email: String(r.email || '').trim().toLowerCase(), aktif: !!r.aktif, urutan: r.urutan,
+    }));
+  }
+  async linkPegawai(pegawaiId: string, userId: string | null) {
+    if (!(await this.hasSdm())) return;
+    await this.pool.query('update sdm_pegawai set user_id = $1, updated_at = now() where id = $2', [userId, pegawaiId]);
   }
 
   /* ---------------------------------- sesi --------------------------------- */
@@ -272,6 +301,9 @@ export class PostgresStorage implements Storage {
       await this.writeStores(c, values, (k) => Math.max(data.stores[k]?.version || 0, prevVersion.get(k) || 0) + 1);
       await c.query('delete from sarpras_users');
       for (const u of data.users) await c.query(INSERT_USER, userToRow(u));
+      if (await this.hasSdm(c)) {
+        await c.query('update sdm_pegawai set user_id = null where user_id is not null and user_id <> all($1)', [data.users.map((u) => u.id)]);
+      }
       await c.query('delete from sarpras_logs');
       for (let i = 0; i < (data.logs || []).length; i += 500) {
         const chunk = data.logs.slice(i, i + 500);

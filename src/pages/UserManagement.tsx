@@ -4,11 +4,12 @@ import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
-import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Sparkles, Lock, Eye, EyeOff, KeyRound, AlertCircle } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Sparkles, Lock, Eye, EyeOff, KeyRound, AlertCircle, Link2 } from 'lucide-react';
 import { commit, getMode } from '../store/sync';
 import { ALL_ROLES, ROLE, ROLE_DESCRIPTION, normalizeRole } from '../store/permissions';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialUsers } from '../store/data';
+import SdmSyncPanel from '../components/SdmSyncPanel';
 
 export default function UserManagement() {
   const [users] = useLocalStorage<any[]>('iq-users', initialUsers);
@@ -23,6 +24,8 @@ export default function UserManagement() {
   const [formError, setFormError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showSdm, setShowSdm] = useState(false);
+  const editingLinked = !!(editingId && users.find((u: any) => u.id === editingId)?.sdm);
 
   const defaultUser = {
     name: '',
@@ -137,6 +140,11 @@ export default function UserManagement() {
           </div>
           
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
+            {getMode() === 'server' && (
+              <Button variant="outline" onClick={() => setShowSdm(true)} className="hero-btn">
+                <Link2 className="w-4 h-4 mr-1.5" /> Sinkron SIM SDM
+              </Button>
+            )}
             <Button 
               onClick={() => { setEditingId(null); setFormError(null); setNewUser(defaultUser); setShowFormPassword(false); setShowAddForm(true); }} 
               className="hero-btn-primary"
@@ -220,7 +228,14 @@ export default function UserManagement() {
                           <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-sm">
                             {user.name.charAt(0)}
                           </div>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200">{user.name}</span>
+                          <div className="min-w-0">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 block">{user.name}</span>
+                            {user.sdm ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 dark:text-sky-300" title="Nama, NIY, dan jabatan mengikuti data pegawai SIM SDM">
+                                <Link2 className="w-3 h-3" /> SIM SDM • {user.sdm.jabatan}{user.sdm.aktif ? '' : ' • tidak aktif'}
+                              </span>
+                            ) : user.position ? <span className="text-[10px] text-slate-500">{user.position}</span> : null}
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell className="text-slate-600 dark:text-slate-300">
@@ -301,8 +316,9 @@ export default function UserManagement() {
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Nama Lengkap *</label>
                 <div className="relative">
                   <User className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <Input required className="pl-9" value={newUser.name} onChange={e => setNewUser({...newUser, name: e.target.value})} placeholder="Masukkan nama lengkap" />
+                  <Input required className="pl-9" value={newUser.name} disabled={editingLinked} onChange={e => setNewUser({...newUser, name: e.target.value})} placeholder="Masukkan nama lengkap" />
                 </div>
+                {editingLinked && <p className="text-[11px] text-sky-700 dark:text-sky-300">Akun ini tertaut ke SIM SDM: nama, NIY, dan jabatan diubah lewat data pegawai di SIM SDM.</p>}
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Alamat Email Login *</label>
@@ -338,11 +354,11 @@ export default function UserManagement() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">NIY / NIP</label>
-                  <Input value={newUser.niy} onChange={e => setNewUser({...newUser, niy: e.target.value})} placeholder="NIY. ..." />
+                  <Input value={newUser.niy} disabled={editingLinked} onChange={e => setNewUser({...newUser, niy: e.target.value})} placeholder="NIY. ..." />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Jabatan</label>
-                  <Input value={newUser.position} onChange={e => setNewUser({...newUser, position: e.target.value})} placeholder="mis. Kepala Lab RPL" />
+                  <Input value={newUser.position} disabled={editingLinked} onChange={e => setNewUser({...newUser, position: e.target.value})} placeholder="mis. Kepala Lab RPL" />
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -443,6 +459,7 @@ export default function UserManagement() {
           </div>
         </div>
       )}
+      {showSdm && <SdmSyncPanel onClose={() => setShowSdm(false)} />}
     </div>
   );
 }
