@@ -1,3 +1,4 @@
+import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
 import { localIsoDate } from '../lib/utils';
 import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS } from '../lib/assetUtils';
@@ -18,7 +19,6 @@ import {
   XCircle, 
   FileText, 
   Printer, 
-  DollarSign, 
   ArrowRight, 
   CheckCircle, 
   History, 
@@ -517,7 +517,7 @@ export default function Maintenance() {
             </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400">
-            <DollarSign className="w-6 h-6" />
+            <RupiahIcon className="w-6 h-6" />
           </div>
         </div>
       </div>

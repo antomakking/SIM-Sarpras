@@ -1,3 +1,4 @@
+import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove } from '../store/permissions';
@@ -12,7 +13,7 @@ import { initialAssets, initialRooms, initialMaintenanceRecords, initialLoans, i
 import { 
   Plus, Search, QrCode, Scan, Printer, Upload, Circle, Pencil, Trash2, X, Save, 
   TrendingDown, ChevronDown, ChevronUp, Layers, CheckCircle2, AlertTriangle, XCircle, 
-  Filter, Sparkles, SlidersHorizontal, DollarSign, Wallet, Building2, Calendar, Handshake, Info,
+  Filter, Sparkles, SlidersHorizontal, Wallet, Building2, Calendar, Handshake, Info,
   CheckSquare, XOctagon, ToggleLeft, ToggleRight, Share2, Lock, Unlock, Tag, FileText,
   MapPin, User, Settings2, RotateCcw, LayoutGrid, Check, Copy, ExternalLink, History, Download
 } from 'lucide-react';
@@ -677,7 +678,7 @@ export default function Inventory() {
       {/* Search & Filter Area */}
       <div className="pt-2 print:hidden flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="flex flex-1 flex-col sm:flex-row gap-3 items-center">
-          <div className="relative flex-1 min-w-[260px] w-full">
+          <div className="relative flex-1 min-w-0 sm:min-w-[260px] w-full">
             <Search className="absolute left-3.5 top-2.5 h-[18px] w-[18px] text-slate-400" />
             <Input 
               placeholder="Cari nama, kode induk, sub-kode, sumber anggaran..." 
@@ -687,12 +688,12 @@ export default function Inventory() {
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
             {/* Filter Sumber Anggaran */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
+            <div className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
               <Wallet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <select
-                className="bg-transparent focus:outline-none cursor-pointer pr-1 text-slate-700 dark:text-slate-200 font-medium"
+                className="bg-transparent focus:outline-none cursor-pointer pr-1 text-slate-700 dark:text-slate-200 font-medium min-w-0 w-full"
                 value={fundingFilter}
                 onChange={(e) => setFundingFilter(e.target.value)}
                 aria-label="Filter Sumber Anggaran"
@@ -705,10 +706,10 @@ export default function Inventory() {
             </div>
 
             {/* Filter Kategori */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
+            <div className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
               <Filter className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <select
-                className="bg-transparent focus:outline-none cursor-pointer pr-1 text-slate-700 dark:text-slate-200 font-medium"
+                className="bg-transparent focus:outline-none cursor-pointer pr-1 text-slate-700 dark:text-slate-200 font-medium min-w-0 w-full"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label="Filter Kategori"
@@ -724,10 +725,10 @@ export default function Inventory() {
             </div>
 
             {/* Filter Status Peminjaman */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
+            <div className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto bg-white dark:bg-slate-950 border border-emerald-100 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
               <Share2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <select
-                className="bg-transparent focus:outline-none cursor-pointer pr-1 text-slate-700 dark:text-slate-200 font-medium"
+                className="bg-transparent focus:outline-none cursor-pointer pr-1 text-slate-700 dark:text-slate-200 font-medium min-w-0 w-full"
                 value={borrowableFilter}
                 onChange={(e) => setBorrowableFilter(e.target.value)}
                 aria-label="Filter Status Peminjaman"

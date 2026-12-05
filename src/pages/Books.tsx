@@ -1863,7 +1863,7 @@ export default function Books() {
 
               {/* Filter Controls Bar */}
               <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center gap-3 text-xs shrink-0 print:hidden">
-                <div className="flex-1 min-w-[220px]">
+                <div className="flex-1 min-w-0 sm:min-w-[220px]">
                   <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
                     Pilih Judul Buku:
                   </label>
