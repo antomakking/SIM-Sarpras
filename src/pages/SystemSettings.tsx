@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import React, { useEffect, useRef, useState } from 'react';
 import { Settings, Save, Download, Upload, Database, AlertTriangle, CheckCircle2, School, PenLine, RotateCcw, HardDrive } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -93,7 +94,7 @@ export default function SystemSettings() {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup-sim-sarpras-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup-sim-sarpras-${localIsoDate()}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
       setMsg({ kind: 'ok', text: 'File backup berhasil diunduh. Simpan di flashdisk / Google Drive sekolah.' });

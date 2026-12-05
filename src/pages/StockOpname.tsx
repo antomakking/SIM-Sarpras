@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import React, { useState, useMemo } from 'react';
 import { 
   ClipboardCheck, 
@@ -82,8 +83,8 @@ export default function StockOpname() {
   const [newSession, setNewSession] = useState({
     title: '',
     type: 'ROOM' as 'ALL' | 'ASSET' | 'BHP' | 'ROOM',
-    targetLocation: 'Lab Komputer 1',
-    startDate: new Date().toISOString().split('T')[0],
+    targetLocation: (rooms[0] as any)?.name || '',
+    startDate: localIsoDate(),
     auditorName: currentUser?.name || 'Admin Sarpras & IT',
     notes: 'Pemeriksaan dan pencocokan fisik berkala sarpras & BHP.'
   });
@@ -394,9 +395,9 @@ export default function StockOpname() {
     const updated: StockOpnameSession = {
       ...currentSession,
       status: 'COMPLETED',
-      completedAt: new Date().toISOString().split('T')[0],
+      completedAt: localIsoDate(),
       approvedBy: signatorySettings.headmaster.name || 'Kepala Sekolah',
-      approvedAt: new Date().toISOString().split('T')[0]
+      approvedAt: localIsoDate()
     };
     setSessions(prev => prev.map(s => s.id === currentSession.id ? updated : s));
   };

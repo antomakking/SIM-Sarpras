@@ -1,3 +1,7 @@
+import { isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
+import { localIsoDate } from '../lib/utils';
+import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS } from '../lib/assetUtils';
+import { getSignatorySettings } from '../utils/pdfExport';
 import { getCurrentUser } from '../store/auth';
 import { can } from '../store/permissions';
 import React, { useState, useMemo } from 'react';
@@ -69,8 +73,8 @@ export default function Maintenance() {
     unitCode: '',
     type: 'RUTIN' as 'RUTIN' | 'PERBAIKAN' | 'DARURAT',
     title: '',
-    serviceDate: new Date().toISOString().split('T')[0],
-    intervalDays: 90,
+    serviceDate: localIsoDate(),
+    intervalDays: DEFAULT_SERVICE_INTERVAL_DAYS,
     status: 'SELESAI' as 'SELESAI' | 'SEDANG_DIKERJAKAN' | 'TERJADWAL',
     resultCondition: 'BAIK' as 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT',
     cost: 0,
@@ -84,28 +88,13 @@ export default function Maintenance() {
 
   // Calculate Routine Maintenance Schedule (Cuci AC, Servis PC, Cek Genset, dll)
   const scheduledAssets = useMemo(() => {
-    return assets.map((asset: any) => {
-      const lastDateStr = asset.lastServiceDate || asset.purchaseDate || '2026-01-01';
-      const interval = asset.maintenanceIntervalDays || 90;
-      
-      const lastDate = new Date(lastDateStr);
-      const nextDate = new Date(lastDate.getTime() + interval * 24 * 60 * 60 * 1000);
-      const nextDateStr = nextDate.toISOString().split('T')[0];
-      
-      const today = new Date();
-      // Set to midnight for accurate day difference
-      today.setHours(0, 0, 0, 0);
-      nextDate.setHours(0, 0, 0, 0);
-      
-      const diffTime = nextDate.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
-      let scheduleStatus: 'AMAN' | 'SEGERA' | 'TERLAMBAT' = 'AMAN';
-      if (diffDays < 0) {
-        scheduleStatus = 'TERLAMBAT';
-      } else if (diffDays <= 30) {
-        scheduleStatus = 'SEGERA';
-      }
+    return assets.filter((asset: any) => needsRoutineService(asset) && getServiceSchedule(asset)).map((asset: any) => {
+      const sch = getServiceSchedule(asset)!;
+      const lastDateStr = sch.baseDate;
+      const interval = sch.intervalDays;
+      const nextDateStr = sch.nextDate;
+      const diffDays = sch.diffDays;
+      const scheduleStatus: 'AMAN' | 'SEGERA' | 'TERLAMBAT' = sch.status;
 
       // Check if it's an AC or similar appliance
       const isAC = asset.name?.toLowerCase().includes('ac') || asset.name?.toLowerCase().includes('air conditioner');
@@ -233,18 +222,16 @@ export default function Maintenance() {
         unitCode: presetAsset.unitCode || '',
         type: presetType,
         title,
-        serviceDate: new Date().toISOString().split('T')[0],
-        intervalDays: presetAsset.maintenanceIntervalDays || 90,
+        serviceDate: localIsoDate(),
+        intervalDays: presetAsset.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS,
         status: 'SELESAI',
         resultCondition: 'BAIK',
-        cost: presetType === 'RUTIN' ? (isAC ? 150000 : 200000) : 350000,
-        technician: 'Pak Joko (Teknisi)',
-        technicianPhone: '0812-3456-7890',
-        vendorCompany: isAC ? 'CV Berkah Sejuk AC' : 'Teknisi Sarpras IT',
-        partsReplaced: presetType === 'RUTIN' ? 'Pembersihan filter & cek freon' : 'Penggantian suku cadang',
-        notes: presetType === 'RUTIN' 
-          ? 'Pembersihan unit secara menyeluruh, talang air, kondensor outdoor, dan uji fungsi normal.'
-          : 'Pengerjaan perbaikan telah tuntas, kondisi fisik dan operasional barang kembali prima (BAIK).',
+        cost: 0,
+        technician: '',
+        technicianPhone: '',
+        vendorCompany: '',
+        partsReplaced: '',
+        notes: '',
         autoUpdateConditionToGood: true
       });
     } else {
@@ -254,11 +241,11 @@ export default function Maintenance() {
         unitCode: '',
         type: presetType,
         title: presetType === 'RUTIN' ? 'Servis Rutin Berkala' : 'Perbaikan Kerusakan Aset',
-        serviceDate: new Date().toISOString().split('T')[0],
-        intervalDays: 90,
+        serviceDate: localIsoDate(),
+        intervalDays: DEFAULT_SERVICE_INTERVAL_DAYS,
         status: 'SELESAI',
         resultCondition: 'BAIK',
-        cost: 150000,
+        cost: 0,
         technician: '',
         technicianPhone: '',
         vendorCompany: '',
@@ -295,7 +282,7 @@ export default function Maintenance() {
         technician: '',
         notes: `Dilaporkan oleh ${getCurrentUser()?.name || 'pengguna'}: ${formState.notes || '-'}`,
         documentedBy: getCurrentUser()?.name || 'Pelapor',
-        createdAt: `${new Date().toISOString().split('T')[0]} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`,
+        createdAt: `${localIsoDate()} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`,
       } as MaintenanceRecord;
       setMaintenances([report, ...maintenances]);
       setShowAddModal(false);
@@ -305,7 +292,7 @@ export default function Maintenance() {
 
     const newRecordId = `m-${Date.now()}`;
     const nextDueDateObj = new Date(new Date(formState.serviceDate).getTime() + (formState.intervalDays || 90) * 24 * 60 * 60 * 1000);
-    const nextDueDate = nextDueDateObj.toISOString().split('T')[0];
+    const nextDueDate = localIsoDate(nextDueDateObj);
 
     const newRecord: MaintenanceRecord = {
       id: newRecordId,
@@ -331,7 +318,7 @@ export default function Maintenance() {
       partsReplaced: formState.partsReplaced,
       notes: formState.notes,
       documentedBy: getCurrentUser()?.name || 'Admin Sarpras',
-      createdAt: `${new Date().toISOString().split('T')[0]} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
+      createdAt: `${localIsoDate()} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
     };
 
     // 1. Add to maintenance records
@@ -384,127 +371,23 @@ export default function Maintenance() {
   // Quick Action: Selesaikan Cuci AC / Servis Rutin
   const handleQuickWashSubmit = (asset: any) => {
     if (!canManageMaint) return alert('Penyelesaian servis hanya dapat dicatat oleh Waka Sarpras / Kepala Lab.');
-    const todayStr = new Date().toISOString().split('T')[0];
-    const interval = asset.maintenanceIntervalDays || 90;
-    const nextDateObj = new Date(new Date().getTime() + interval * 24 * 60 * 60 * 1000);
-    const nextDueDate = nextDateObj.toISOString().split('T')[0];
-
-    const isAC = asset.name?.toLowerCase().includes('ac');
-    const title = isAC 
-      ? `Cuci Steam AC & Pembersihan Filter (Selesai Tepat Waktu)` 
-      : `Servis Rutin Berkala Selesai`;
-
-    const newRecord: MaintenanceRecord = {
-      id: `m-${Date.now()}`,
-      ticketNumber: `SPK-${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 900) + 100)}`,
-      assetId: asset.id,
-      assetCode: asset.assetCode,
-      assetName: asset.name,
-      location: asset.location,
-      category: asset.category,
-      type: 'RUTIN',
-      title,
-      serviceDate: todayStr,
-      nextDueDate,
-      intervalDays: interval,
-      status: 'SELESAI',
-      previousCondition: asset.condition || 'BAIK',
-      resultCondition: 'BAIK',
-      cost: isAC ? 150000 : 200000,
-      technician: 'Pak Joko (Teknisi AC)',
-      technicianPhone: '0812-3456-7890',
-      vendorCompany: 'CV Berkah Sejuk AC',
-      partsReplaced: 'Pembersihan evaporator, filter udara, dan cek tekanan freon',
-      notes: `Pencucian berkala telah dilaksanakan pada ${todayStr}. Tekanan freon stabil, pendinginan optimal, dan talang pembuangan air bersih lancar. Jadwal cuci berikutnya: ${nextDueDate}.`,
-      documentedBy: getCurrentUser()?.name || 'Sarpras Sekolah',
-      createdAt: `${todayStr} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
-    };
-
-    setMaintenances([newRecord, ...maintenances]);
-
-    // Update asset lastServiceDate
-    setAssets(assets.map((a: any) => {
-      if (a.id === asset.id) {
-        return {
-          ...a,
-          lastServiceDate: todayStr,
-          condition: 'BAIK',
-          units: a.units ? a.units.map((u: any) => ({ ...u, condition: 'BAIK' })) : a.units
-        };
-      }
-      return a;
-    }));
-
+    // Buka formulir lengkap agar biaya, teknisi/vendor, dan tindakan diisi sesuai kenyataan.
     setShowQuickWashModal(false);
     setTargetAssetForAction(null);
+    handleOpenAddModal(asset, 'RUTIN');
   };
 
-  // Quick Action: Selesaikan Perbaikan Barang Rusak -> Pulihkan ke BAIK
+  // Quick Action: Selesaikan Perbaikan Barang Rusak -> buka formulir perbaikan untuk unit tersebut
   const handleQuickCompleteRepair = (damagedItem: any) => {
     if (!canManageMaint) return alert('Penyelesaian perbaikan hanya dapat dicatat oleh Waka Sarpras / Kepala Lab.');
-    const todayStr = new Date().toISOString().split('T')[0];
-    const isAC = damagedItem.assetName?.toLowerCase().includes('ac');
-
-    const newRecord: MaintenanceRecord = {
-      id: `m-${Date.now()}`,
-      ticketNumber: damagedItem.activeTicket?.ticketNumber || `SPK-${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 900) + 100)}`,
-      assetId: damagedItem.assetId,
-      assetCode: damagedItem.assetCode,
-      assetName: damagedItem.assetName,
-      unitCode: damagedItem.unitCode,
-      unitNumber: damagedItem.unitNumber,
-      location: damagedItem.location,
-      category: damagedItem.category,
-      type: 'PERBAIKAN',
-      title: `Perbaikan Tuntas & Pemulihan Kondisi ${damagedItem.assetName}`,
-      serviceDate: todayStr,
-      status: 'SELESAI',
-      previousCondition: (damagedItem.condition as 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT') || 'RUSAK_RINGAN',
-      resultCondition: 'BAIK',
-      cost: 250000,
-      technician: 'Teknisi Mitra Sarpras',
-      technicianPhone: '0857-1122-3344',
-      vendorCompany: isAC ? 'Sejuk Abadi Service' : 'Mitra Teknisi Sarpras',
-      partsReplaced: 'Suku cadang diganti & disetel ulang',
-      notes: `Perbaikan kerusakan pada unit ${damagedItem.unitCode || damagedItem.assetCode} berhasil diselesaikan. Seluruh fungsi telah diuji coba dan kembali beroperasi normal (Status: BAIK).`,
-      documentedBy: getCurrentUser()?.name || 'Admin Sarpras',
-      createdAt: `${todayStr} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
-    };
-
-    setMaintenances([newRecord, ...maintenances]);
-
-    // Update asset condition to BAIK
-    setAssets(assets.map((a: any) => {
-      if (a.id === damagedItem.assetId) {
-        const updatedUnits = a.units ? a.units.map((u: any) => {
-          if (u.unitCode === damagedItem.unitCode || u.id === damagedItem.unitId) {
-            return {
-              ...u,
-              condition: 'BAIK',
-              notes: `Selesai diperbaiki pada ${todayStr}. Berfungsi normal.`
-            };
-          }
-          return u;
-        }) : a.units;
-
-        // Check if any unit is still broken
-        const hasBrokenUnit = updatedUnits?.some((u: any) => u.condition === 'RUSAK_BERAT' || u.condition === 'RUSAK_RINGAN');
-
-        return {
-          ...a,
-          condition: hasBrokenUnit ? 'RUSAK_RINGAN' : 'BAIK',
-          lastServiceDate: todayStr,
-          units: updatedUnits
-        };
-      }
-      return a;
-    }));
-
     setShowCompleteRepairModal(false);
     setTargetAssetForAction(null);
+    const asset = assets.find((a: any) => String(a.id) === String(damagedItem.assetId));
+    handleOpenAddModal({ ...(asset || {}), id: damagedItem.assetId, name: damagedItem.assetName, unitCode: damagedItem.unitCode }, 'PERBAIKAN');
   };
 
   const formatRupiah = (val: number) => {
+    if (isValueMasked()) return MASKED_VALUE;
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
   };
 
@@ -817,7 +700,7 @@ export default function Maintenance() {
 
                         <TableCell>
                           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Tiap {asset.maintenanceIntervalDays || 90} Hari
+                            Tiap {asset.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS} Hari
                           </div>
                           <p className="text-[11px] text-slate-400">
                             {asset.maintenanceIntervalDays === 90 ? '(Triwulan / 3 Bulan)' : 
@@ -1120,7 +1003,7 @@ export default function Maintenance() {
                     <td className="border border-slate-300 p-2 font-mono">{a.assetCode}</td>
                     <td className="border border-slate-300 p-2 font-semibold">{a.name}</td>
                     <td className="border border-slate-300 p-2">{a.location}</td>
-                    <td className="border border-slate-300 p-2">Tiap {a.maintenanceIntervalDays || 90} Hari</td>
+                    <td className="border border-slate-300 p-2">Tiap {a.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS} Hari</td>
                     <td className="border border-slate-300 p-2">{formatDateIndo(a.lastServiceDateStr)}</td>
                     <td className="border border-slate-300 p-2 font-bold">{formatDateIndo(a.nextServiceDateStr)}</td>
                     <td className="border border-slate-300 p-2 text-center font-bold">
@@ -1165,24 +1048,24 @@ export default function Maintenance() {
                 <p>Mengetahui,</p>
                 <p className="font-bold">Kepala Sekolah</p>
                 <div className="h-20"></div>
-                <p className="font-bold underline">Anto, S.E.I., M.E., Gr., MCF.</p>
-                <p className="text-[10px] text-slate-500">NIP. 196805121992031005</p>
+                <p className="font-bold underline">{getSignatorySettings().headmaster.name}</p>
+                <p className="text-[10px] text-slate-500">{getSignatorySettings().headmaster.niy}</p>
               </div>
 
               <div>
-                <p>Penanggung Jawab Sarana & Prasarana</p>
+                <p>{getSignatorySettings().sarprasOfficer.title}</p>
                 <p className="font-bold">&nbsp;</p>
                 <div className="h-20"></div>
-                <p className="font-bold underline">Budi Santoso, S.Kom</p>
-                <p className="text-[10px] text-slate-500">NIP. 198004152005011002</p>
+                <p className="font-bold underline">{getSignatorySettings().sarprasOfficer.name}</p>
+                <p className="text-[10px] text-slate-500">{getSignatorySettings().sarprasOfficer.niy}</p>
               </div>
 
               <div>
-                <p>Koordinator Teknisi / Pemeliharaan</p>
+                <p>{getSignatorySettings().maintenanceCoordinator?.title || 'Koordinator Pemeliharaan'}</p>
                 <p className="font-bold">&nbsp;</p>
                 <div className="h-20"></div>
-                <p className="font-bold underline">Pak Joko Widodo</p>
-                <p className="text-[10px] text-slate-500">CV Berkah Sejuk AC</p>
+                <p className="font-bold underline">{getSignatorySettings().maintenanceCoordinator?.name || '(.................................)'}</p>
+                <p className="text-[10px] text-slate-500">{getSignatorySettings().maintenanceCoordinator?.niy || ''}</p>
               </div>
             </div>
           </div>
@@ -1420,16 +1303,16 @@ export default function Maintenance() {
             <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl text-xs space-y-2 mb-5">
               <div className="flex justify-between">
                 <span className="text-slate-500">Tanggal Servis:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">{formatDateIndo(new Date().toISOString().split('T')[0])}</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">{formatDateIndo(localIsoDate())}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Siklus Servis:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">Tiap {targetAssetForAction.maintenanceIntervalDays || 90} Hari</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">Tiap {targetAssetForAction.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS} Hari</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Jadwal Cuci Berikutnya:</span>
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                  {formatDateIndo(new Date(Date.now() + (targetAssetForAction.maintenanceIntervalDays || 90) * 86400000).toISOString().split('T')[0])}
+                  {formatDateIndo(localIsoDate(new Date(Date.now() + (targetAssetForAction.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS) * 86400000)))}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -1446,7 +1329,7 @@ export default function Maintenance() {
                 onClick={() => handleQuickWashSubmit(targetAssetForAction)}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"
               >
-                <CheckCircle className="w-4 h-4 mr-1.5" /> Ya, Catat Selesai
+                <CheckCircle className="w-4 h-4 mr-1.5" /> Lanjut Isi Biaya & Teknisi
               </Button>
             </div>
           </div>
@@ -1503,7 +1386,7 @@ export default function Maintenance() {
                 onClick={() => handleQuickCompleteRepair(targetAssetForAction)}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"
               >
-                <CheckCircle className="w-4 h-4 mr-1.5" /> Konfirmasi Selesai
+                <CheckCircle className="w-4 h-4 mr-1.5" /> Lanjut Isi Rincian Perbaikan
               </Button>
             </div>
           </div>

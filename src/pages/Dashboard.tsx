@@ -1,3 +1,6 @@
+import { conditionSummary, getAssetConditionStats } from '../lib/assetUtils';
+import { localIsoDate } from '../lib/utils';
+import { needsRoutineService, getServiceSchedule } from '../lib/assetUtils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
 import React, { useState } from 'react';
@@ -270,18 +273,13 @@ export default function Dashboard() {
   );
 
   // High-value assets for maintenance schedule (>Rp 1,500,000)
-  const highValueAssets = assets.filter((a: any) => (a.price || 0) >= 1500000);
+  const highValueAssets = assets.filter((a: any) => needsRoutineService(a) && getServiceSchedule(a));
 
   const maintenanceList = highValueAssets.map((asset: any) => {
-    const lastDate = asset.lastServiceDate || asset.purchaseDate || '2026-01-01';
-    const intervalDays = asset.maintenanceIntervalDays || 180;
-    
-    const lastDateObj = new Date(lastDate);
-    const nextDueDateObj = new Date(lastDateObj.getTime() + intervalDays * 24 * 60 * 60 * 1000);
-    
-    const today = new Date();
-    const diffTime = nextDueDateObj.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const sch = getServiceSchedule(asset)!;
+    const lastDate = sch.baseDate;
+    const nextDueDateObj = new Date(sch.nextDate + 'T00:00:00');
+    const diffDays = sch.diffDays;
     
     let status = 'Aman';
     let badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-400';
@@ -298,7 +296,7 @@ export default function Dashboard() {
     return {
       ...asset,
       lastServiceDate: lastDate,
-      nextDueDate: nextDueDateObj.toISOString().split('T')[0],
+      nextDueDate: sch.nextDate,
       diffDays,
       status,
       badgeColor
@@ -1045,7 +1043,7 @@ export default function Dashboard() {
                 <BarChart data={usageData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.5} />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94A3B8' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8' }} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8' }} />
                   <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                   <Bar dataKey="peminjaman" fill="#5E7C9A" radius={[4, 4, 0, 0]} name="Peminjaman" barSize={32} />
                   <Bar dataKey="pengembalian" fill="#A9BDD1" radius={[4, 4, 0, 0]} name="Pengembalian" barSize={32} />
@@ -1278,13 +1276,13 @@ export default function Dashboard() {
               {assets.length === 0 && (
                 <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-400">Belum ada aset tercatat. Mulai dari menu Inventaris Sarpras atau impor dari Excel.</td></tr>
               )}
-              {assets.slice(0, 5).map((asset: any) => (
+              {[...assets].sort((a: any, b: any) => String(b.purchaseDate || '').localeCompare(String(a.purchaseDate || ''))).slice(0, 5).map((asset: any) => (
                 <tr key={asset.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                   <td className="px-6 py-3.5">
                     <div className="flex items-center gap-2.5">
                       <div className={`w-2.5 h-2.5 rounded-full ${
-                        asset.condition === 'BAIK' ? 'bg-emerald-500' : 
-                        asset.condition === 'RUSAK_RINGAN' ? 'bg-amber-500' : 'bg-rose-500'
+                        getAssetConditionStats(asset).dominantCondition === 'BAIK' ? 'bg-emerald-500' : 
+                        getAssetConditionStats(asset).dominantCondition === 'RUSAK_RINGAN' ? 'bg-amber-500' : 'bg-rose-500'
                       }`}></div>
                       <div>
                         <span className="text-sm text-slate-800 dark:text-slate-200 font-medium block">{asset.name}</span>
@@ -1295,11 +1293,11 @@ export default function Dashboard() {
                   <td className="px-6 py-3.5 text-xs text-slate-600 dark:text-slate-400">{asset.category}</td>
                   <td className="px-6 py-3.5 text-xs">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      asset.condition === 'BAIK' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' :
-                      asset.condition === 'RUSAK_RINGAN' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' :
+                      getAssetConditionStats(asset).dominantCondition === 'BAIK' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' :
+                      getAssetConditionStats(asset).dominantCondition === 'RUSAK_RINGAN' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' :
                       'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                     }`}>
-                      {asset.condition === 'BAIK' ? 'BAIK' : asset.condition === 'RUSAK_RINGAN' ? 'RUSAK RINGAN' : 'RUSAK BERAT'}
+                      {conditionSummary(asset)}
                     </span>
                   </td>
                   <td className="px-6 py-3.5 text-xs text-slate-600 dark:text-slate-400">{asset.location}</td>

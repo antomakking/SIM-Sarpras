@@ -1,3 +1,5 @@
+import { localIsoDate } from './utils';
+import { needsRoutineService, getServiceSchedule } from './assetUtils';
 import { can, type Permission } from '../store/permissions';
 
 /** Pemberitahuan yang dihitung dari data nyata (bukan teks statis). */
@@ -14,12 +16,6 @@ const todayStr = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-function addDays(date: string, days: number) {
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return '';
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 export function buildNotifications(data: {
   assets: any[];
@@ -49,11 +45,7 @@ export function buildNotifications(data: {
   }
 
   // Jadwal pemeliharaan jatuh tempo (berdasarkan servis terakhir + interval)
-  const dueAssets = data.assets.filter((a) => {
-    if (!a.lastServiceDate || !a.maintenanceIntervalDays) return false;
-    const due = addDays(a.lastServiceDate, Number(a.maintenanceIntervalDays));
-    return due && due <= today;
-  });
+  const dueAssets = data.assets.filter((a) => needsRoutineService(a) && getServiceSchedule(a)?.status === 'TERLAMBAT');
   if (dueAssets.length) {
     out.push({
       id: 'maint-due',

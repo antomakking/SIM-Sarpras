@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import React, { useState } from 'react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -249,7 +250,7 @@ export default function UserManagement() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {user.expiresAt && user.expiresAt < new Date().toISOString().slice(0, 10) ? (
+                        {user.expiresAt && user.expiresAt < localIsoDate() ? (
                           <Badge className="font-medium px-2.5 py-0.5 rounded-full border-none shadow-none text-xs bg-amber-100 text-amber-800 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300">
                             Kedaluwarsa
                           </Badge>

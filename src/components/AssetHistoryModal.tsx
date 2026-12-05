@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import React, { useState, useMemo } from 'react';
 import { 
   X, 
@@ -96,7 +97,7 @@ export default function AssetHistoryModal({
     newState: asset.condition || 'BAIK',
     partsReplaced: '',
     notes: '',
-    date: new Date().toISOString().split('T')[0]
+    date: localIsoDate()
   });
 
   // Units list
@@ -250,7 +251,7 @@ export default function AssetHistoryModal({
       newState: asset.condition || 'BAIK',
       partsReplaced: '',
       notes: '',
-      date: new Date().toISOString().split('T')[0]
+      date: localIsoDate()
     });
     setShowAddForm(false);
   };

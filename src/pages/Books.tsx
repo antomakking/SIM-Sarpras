@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove } from '../store/permissions';
 import { formatRupiah } from '../lib/assetUtils';
@@ -99,7 +100,7 @@ export default function Books() {
     copyBarcode: '',
     borrowerName: '',
     borrowerType: 'SISWA' as 'SISWA' | 'GURU' | 'TENDIK',
-    borrowerClass: 'XII RPL 1',
+    borrowerClass: '',
     borrowerContact: '',
     durationDays: 7,
     notes: ''
@@ -295,7 +296,7 @@ export default function Books() {
       copyBarcode: preselectedBarcode || (availableCopy ? availableCopy.barcode : ''),
       borrowerName: '',
       borrowerType: 'SISWA',
-      borrowerClass: 'XII RPL 1',
+      borrowerClass: '',
       borrowerContact: '',
       durationDays: 7,
       notes: ''
@@ -311,8 +312,8 @@ export default function Books() {
     const dueDate = new Date();
     dueDate.setDate(today.getDate() + (Number(loanFormData.durationDays) || 7));
 
-    const todayStr = today.toISOString().split('T')[0];
-    const dueDateStr = dueDate.toISOString().split('T')[0];
+    const todayStr = localIsoDate(today);
+    const dueDateStr = localIsoDate(dueDate);
 
     const copyBarcode = loanFormData.copyBarcode || selectedBookForLoan.copies.find(c => c.status === 'TERSEDIA')?.barcode || `${selectedBookForLoan.bookCode}-01`;
     const copyObj = selectedBookForLoan.copies.find(c => c.barcode === copyBarcode);
@@ -389,7 +390,7 @@ export default function Books() {
     e.preventDefault();
     if (!selectedLoanForReturn) return;
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = localIsoDate();
 
     // 1. Update loan status to DIKEMBALIKAN
     const updatedLoans = bookLoans.map(l => {
@@ -560,7 +561,7 @@ export default function Books() {
               {totalAvailable} <span className="text-xs font-semibold text-slate-500">Buku</span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-              Ready dipinjam ({totalCopies > 0 ? Math.round((totalAvailable / totalCopies) * 100) : 100}%)
+              Ready dipinjam ({totalCopies > 0 ? Math.round((totalAvailable / totalCopies) * 100) : 0}%)
             </p>
           </div>
         </Card>
@@ -593,7 +594,7 @@ export default function Books() {
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-purple-700 dark:text-purple-400 leading-none">
-              {totalCopies > 0 ? Math.round((totalGoodCopies / totalCopies) * 100) : 100}%
+              {totalCopies > 0 ? Math.round((totalGoodCopies / totalCopies) * 100) : 0}%
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium truncate">
               {totalLightDamageCopies} Rusak Ringan &bull; {formatRupiah(totalValuation)}

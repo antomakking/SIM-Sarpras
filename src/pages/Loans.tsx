@@ -1,3 +1,4 @@
+import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove, can } from '../store/permissions';
 import React, { useState } from 'react';
@@ -53,7 +54,7 @@ export default function Loans() {
       'Nama Barang / Ruangan': l.itemName,
       'Tanggal Mulai': l.startDate,
       'Tanggal Selesai': l.endDate,
-      'Status': l.status,
+      'Status': l.status === 'DIPINJAM' && l.endDate && l.endDate < localIsoDate() ? 'TERLAMBAT' : l.status,
       'Catatan / Keperluan': l.notes || '-'
     }));
 
@@ -71,11 +72,13 @@ export default function Loans() {
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Data Peminjaman');
-    const today = new Date().toISOString().split('T')[0];
+    const today = localIsoDate();
     XLSX.writeFile(wb, `Data_Peminjaman_SMKIT_Ibnul_Qayyim_${today}.xlsx`);
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, endDate?: string) => {
+    // Pinjaman yang lewat tanggal selesai ditandai terlambat walau statusnya masih "Dipinjam"
+    if (status === 'DIPINJAM' && endDate && endDate < localIsoDate()) status = 'TERLAMBAT';
     switch (status) {
       case 'MENUNGGU':
         return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-400 border-none shadow-none font-medium">Menunggu</Badge>;
@@ -235,7 +238,7 @@ export default function Loans() {
                       {loan.endDate}
                     </TableCell>
                     <TableCell>
-                      {getStatusBadge(loan.status)}
+                      {getStatusBadge(loan.status, loan.endDate)}
                     </TableCell>
                     <TableCell className="text-right pr-6">
                       <div className="flex items-center justify-end gap-2 text-slate-400">
