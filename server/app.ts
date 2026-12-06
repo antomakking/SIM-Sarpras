@@ -112,7 +112,7 @@ export function createApp(storage: Storage) {
 
   const usersVersion = async () => (await storage.getVersions([USERS_KEY]))[USERS_KEY] || 1;
 
-  /* --- Data pegawai SIM SDM (database bersama). Disimpan sebentar agar tidak dibaca di setiap permintaan. --- */
+  /* --- Data pegawai SIM Pegawai (database bersama). Disimpan sebentar agar tidak dibaca di setiap permintaan. --- */
   let pegawaiCache: { at: number; list: PegawaiLite[] | null } | null = null;
   async function pegawaiList(fresh = false): Promise<PegawaiLite[] | null> {
     if (!storage.listPegawai) return null;
@@ -121,7 +121,7 @@ export function createApp(storage: Storage) {
     try {
       list = await storage.listPegawai();
     } catch {
-      list = null; // SIM SDM tidak tersedia: SIM Sarpras tetap berjalan seperti biasa
+      list = null; // SIM Pegawai tidak tersedia: SIM Sarpras tetap berjalan seperti biasa
     }
     pegawaiCache = { at: Date.now(), list };
     return list;
@@ -129,7 +129,7 @@ export function createApp(storage: Storage) {
   async function pegawaiOfUser(userId: string) {
     return (await pegawaiList())?.find((p) => p.userId === userId);
   }
-  /** Akun lengkap dengan data terbaru dari SIM SDM (nama, NIY, jabatan, status aktif). */
+  /** Akun lengkap dengan data terbaru dari SIM Pegawai (nama, NIY, jabatan, status aktif). */
   function withSdm(u: StoredUser, list: PegawaiLite[] | null) {
     const p = list?.find((x) => x.userId === u.id);
     if (!p) return publicUser(u);
@@ -193,7 +193,7 @@ export function createApp(storage: Storage) {
     }
     const pegawai = await pegawaiOfUser(user.id);
     if (pegawai && !pegawai.aktif) {
-      return res.status(403).json({ error: 'Data kepegawaian Anda berstatus tidak aktif di SIM SDM. Silakan hubungi Admin.' });
+      return res.status(403).json({ error: 'Data kepegawaian Anda berstatus tidak aktif di SIM Pegawai. Silakan hubungi Admin.' });
     }
     if (pegawai?.nama) user.name = pegawai.nama;
     attempts.delete(key);
@@ -298,7 +298,7 @@ export function createApp(storage: Storage) {
       if (!prev && newPassword.length < 8) return res.status(400).json({ error: `Kata sandi untuk ${name} minimal 8 karakter.` });
       if (prev && newPassword && newPassword.length < 8) return res.status(400).json({ error: `Kata sandi baru untuk ${name} minimal 8 karakter.` });
       const { password: _p, passwordHash: _h, defaultPassword: _d, expiresAt: _e, sdm: _s, ...rest } = raw;
-      // Field milik SIM SDM pada akun bersama tidak boleh hilang saat disimpan dari SIM Sarpras
+      // Field milik SIM Pegawai pada akun bersama tidak boleh hilang saat disimpan dari SIM Sarpras
       const sdmOwned = Object.fromEntries(SDM_OWNED_FIELDS.filter((k) => prev && prev[k] !== undefined).map((k) => [k, prev![k]]));
       next.push({
         ...rest,
@@ -321,7 +321,7 @@ export function createApp(storage: Storage) {
     if (!self || self.status !== 'Aktif' || self.role !== ROLE.ADMIN) {
       return res.status(400).json({ error: 'Anda tidak dapat menghapus, menonaktifkan, atau menurunkan peran akun Anda sendiri.' });
     }
-    // Nama, NIY, dan jabatan akun yang tertaut ke SIM SDM selalu mengikuti SIM SDM
+    // Nama, NIY, dan jabatan akun yang tertaut ke SIM Pegawai selalu mengikuti SIM Pegawai
     const pegawai = await pegawaiList(true);
     if (pegawai) {
       for (let i = 0; i < next.length; i++) {
@@ -381,9 +381,9 @@ export function createApp(storage: Storage) {
 
   /* ----------------------------------- Log ---------------------------------- */
 
-  /* --------------------------- Sinkronisasi SIM SDM --------------------------- */
+  /* --------------------------- Sinkronisasi SIM Pegawai --------------------------- */
 
-  const SDM_UNAVAILABLE = 'Data pegawai SIM SDM belum tersedia di database ini.';
+  const SDM_UNAVAILABLE = 'Data pegawai SIM Pegawai belum tersedia di database ini.';
 
   /** Direktori nama pegawai aktif (tanpa data pribadi) untuk isian nama peminjam, PJ ruangan, dan penandatangan. */
   app.get('/api/sdm/direktori', requireAuth, h(async (_req, res) => {
@@ -395,7 +395,7 @@ export function createApp(storage: Storage) {
     });
   }));
 
-  /** Pratinjau sinkronisasi: status tautan setiap pegawai dan akun yang tidak ada di SIM SDM. */
+  /** Pratinjau sinkronisasi: status tautan setiap pegawai dan akun yang tidak ada di SIM Pegawai. */
   app.get('/api/sdm/status', requirePerm('users.manage', 'Hanya Admin Utama yang dapat menyinkronkan pengguna.'), h(async (_req, res) => {
     const list = await pegawaiList(true);
     if (!list) return res.json({ available: false, pegawai: [], unlinkedUsers: [] });
@@ -423,7 +423,7 @@ export function createApp(storage: Storage) {
 
   /**
    * Jalankan sinkronisasi:
-   * 1. akun yang tertaut diperbarui dari SIM SDM (nama, NIY, jabatan; nonaktif bila pegawai nonaktif);
+   * 1. akun yang tertaut diperbarui dari SIM Pegawai (nama, NIY, jabatan; nonaktif bila pegawai nonaktif);
    * 2. pegawai tanpa tautan yang emailnya sudah punya akun langsung ditautkan;
    * 3. akun baru dibuat untuk pegawai yang dipilih admin, dengan kata sandi sementara acak.
    */
@@ -472,8 +472,8 @@ export function createApp(storage: Storage) {
       // 3. Buat akun baru bila dipilih admin
       const want = createReq.find((x) => x.pegawaiId === p.id);
       if (!want) continue;
-      if (!p.aktif) { skipped.push({ nama: p.nama, alasan: 'Pegawai berstatus tidak aktif di SIM SDM' }); continue; }
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { skipped.push({ nama: p.nama, alasan: 'Email belum diisi di SIM SDM' }); continue; }
+      if (!p.aktif) { skipped.push({ nama: p.nama, alasan: 'Pegawai berstatus tidak aktif di SIM Pegawai' }); continue; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { skipped.push({ nama: p.nama, alasan: 'Email belum diisi di SIM Pegawai' }); continue; }
       if (match) { skipped.push({ nama: p.nama, alasan: `Email ${p.email} sudah dipakai akun lain` }); continue; }
       const role = (ALL_ROLES as string[]).includes(want.role) ? want.role : ROLE.STAFF;
       if (role === ROLE.ADMIN) { skipped.push({ nama: p.nama, alasan: 'Peran Admin Utama hanya dapat diberikan lewat Kelola Pengguna' }); continue; }
@@ -481,7 +481,7 @@ export function createApp(storage: Storage) {
       const user: StoredUser = {
         id: `sdm-${crypto.randomBytes(6).toString('hex')}`,
         name: p.nama, email: p.email, role, status: 'Aktif', niy: p.niy, position: p.jabatan,
-        passwordHash: hashPassword(password), defaultPassword: true, createdBy: 'Sinkronisasi SIM SDM',
+        passwordHash: hashPassword(password), defaultPassword: true, createdBy: 'Sinkronisasi SIM Pegawai',
       };
       await storage.updateUser(user);
       await storage.linkPegawai(p.id, user.id);
@@ -495,7 +495,7 @@ export function createApp(storage: Storage) {
     if (changes) {
       await storage.bumpVersion(USERS_KEY, me.name);
       await storage.addLogs([{
-        ...actor(me), menu: 'Kelola Pengguna', action: 'Sinkron SIM SDM', target: `${changes} akun`,
+        ...actor(me), menu: 'Kelola Pengguna', action: 'Sinkron SIM Pegawai', target: `${changes} akun`,
         details: [
           updated.length && `diperbarui: ${updated.join(', ')}`,
           deactivated.length && `dinonaktifkan: ${deactivated.join(', ')}`,

@@ -181,12 +181,12 @@ export class PostgresStorage implements Storage {
       const ids = users.map((u) => u.id);
       await c.query('delete from sarpras_users where id <> all($1)', [ids]);
       for (const u of users) await c.query(UPSERT_USER, userToRow(u));
-      // Akun yang dihapus: lepaskan tautannya dari data pegawai SIM SDM
+      // Akun yang dihapus: lepaskan tautannya dari data pegawai SIM Pegawai
       if (await this.hasSdm(c)) await c.query('update sdm_pegawai set user_id = null where user_id is not null and user_id <> all($1)', [ids]);
     });
   }
 
-  /* ------------------------- integrasi SIM SDM ------------------------- */
+  /* ------------------------- integrasi SIM Pegawai ------------------------- */
 
   private sdmChecked: boolean | null = null;
   private async hasSdm(c: { query: pg.Pool['query'] } = this.pool) {

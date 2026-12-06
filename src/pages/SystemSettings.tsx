@@ -215,7 +215,7 @@ export default function SystemSettings() {
                   <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">{label}</span>
                   {sdm.length > 0 && (
                     <select
-                      aria-label={`Ambil ${label} dari data pegawai SIM SDM`}
+                      aria-label={`Ambil ${label} dari data pegawai SIM Pegawai`}
                       className="w-full h-7 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 text-[11px] text-slate-600 dark:text-slate-300"
                       value=""
                       onChange={(e) => {
@@ -224,7 +224,7 @@ export default function SystemSettings() {
                         setForm((f: any) => ({ ...f, [key]: { ...f[key], name: p.nama, niy: p.niy ? `NIY. ${p.niy}` : '', title: f[key]?.title || p.jabatan } }));
                       }}
                     >
-                      <option value="">Ambil dari SIM SDM…</option>
+                      <option value="">Ambil dari SIM Pegawai…</option>
                       {sdm.map((p) => <option key={p.id} value={p.id}>{p.nama} — {p.jabatan}</option>)}
                     </select>
                   )}
