@@ -142,7 +142,7 @@ export default function UserManagement() {
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
             {getMode() === 'server' && (
               <Button variant="outline" onClick={() => setShowSdm(true)} className="hero-btn">
-                <Link2 className="w-4 h-4 mr-1.5" /> Sinkron SIM SDM
+                <Link2 className="w-4 h-4 mr-1.5" /> Sinkron SIM Pegawai
               </Button>
             )}
             <Button 
@@ -231,8 +231,8 @@ export default function UserManagement() {
                           <div className="min-w-0">
                             <span className="font-semibold text-slate-800 dark:text-slate-200 block">{user.name}</span>
                             {user.sdm ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 dark:text-sky-300" title="Nama, NIY, dan jabatan mengikuti data pegawai SIM SDM">
-                                <Link2 className="w-3 h-3" /> SIM SDM • {user.sdm.jabatan}{user.sdm.aktif ? '' : ' • tidak aktif'}
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 dark:text-sky-300" title="Nama, NIY, dan jabatan mengikuti data pegawai SIM Pegawai">
+                                <Link2 className="w-3 h-3" /> SIM Pegawai • {user.sdm.jabatan}{user.sdm.aktif ? '' : ' • tidak aktif'}
                               </span>
                             ) : user.position ? <span className="text-[10px] text-slate-500">{user.position}</span> : null}
                           </div>
@@ -318,7 +318,7 @@ export default function UserManagement() {
                   <User className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <Input required className="pl-9" value={newUser.name} disabled={editingLinked} onChange={e => setNewUser({...newUser, name: e.target.value})} placeholder="Masukkan nama lengkap" />
                 </div>
-                {editingLinked && <p className="text-[11px] text-sky-700 dark:text-sky-300">Akun ini tertaut ke SIM SDM: nama, NIY, dan jabatan diubah lewat data pegawai di SIM SDM.</p>}
+                {editingLinked && <p className="text-[11px] text-sky-700 dark:text-sky-300">Akun ini tertaut ke SIM Pegawai: nama, NIY, dan jabatan diubah lewat data pegawai di SIM Pegawai.</p>}
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Alamat Email Login *</label>

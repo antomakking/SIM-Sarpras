@@ -54,7 +54,7 @@ export interface BackupFile {
   sessions?: Record<string, unknown>;
 }
 
-/** Data pegawai dari SIM SDM (tabel sdm_pegawai di database yang sama). Hanya kolom non-rahasia. */
+/** Data pegawai dari SIM Pegawai (tabel sdm_pegawai di database yang sama). Hanya kolom non-rahasia. */
 export interface PegawaiLite {
   id: string;
   userId: string | null;
@@ -106,8 +106,8 @@ export interface Storage {
 
   info(): Promise<{ location: string; backups: { name: string; size: number }[]; users: number; logs: number }>;
 
-  /* ------------- Integrasi SIM SDM (hanya bila tabel sdm_pegawai tersedia) ------------- */
-  /** Daftar pegawai SIM SDM; `null` bila SIM SDM tidak memakai database yang sama. */
+  /* ------------- Integrasi SIM Pegawai (hanya bila tabel sdm_pegawai tersedia) ------------- */
+  /** Daftar pegawai SIM Pegawai; `null` bila SIM Pegawai tidak memakai database yang sama. */
   listPegawai?(): Promise<PegawaiLite[] | null>;
   /** Tautkan/lepas akun login ke data pegawai. */
   linkPegawai?(pegawaiId: string, userId: string | null): Promise<void>;

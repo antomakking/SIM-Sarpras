@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, getMode } from '../store/sync';
 
-/** Pegawai aktif dari SIM SDM (tanpa data pribadi) untuk isian nama. */
+/** Pegawai aktif dari SIM Pegawai (tanpa data pribadi) untuk isian nama. */
 export interface SdmPegawai {
   id: string;
   nama: string;
@@ -27,7 +27,7 @@ async function load(): Promise<SdmPegawai[]> {
   return inflight;
 }
 
-/** Daftar pegawai SIM SDM; kosong bila SIM SDM tidak tersedia atau mode demo. */
+/** Daftar pegawai SIM Pegawai; kosong bila SIM Pegawai tidak tersedia atau mode demo. */
 export function useSdmDirectory() {
   const [list, setList] = useState<SdmPegawai[]>(cache?.list ?? []);
   useEffect(() => {

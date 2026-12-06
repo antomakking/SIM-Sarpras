@@ -40,7 +40,7 @@ const STATE_LABEL: Record<State, { text: string; cls: string }> = {
   EMAIL_COCOK: { text: 'Akan ditautkan (email sama)', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   EMAIL_DIPAKAI: { text: 'Email dipakai akun lain', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
   BELUM_ADA_AKUN: { text: 'Belum punya akun', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  TANPA_EMAIL: { text: 'Email belum diisi di SIM SDM', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
+  TANPA_EMAIL: { text: 'Email belum diisi di SIM Pegawai', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
 };
 
 /** Cetak daftar akun baru di jendela terpisah (hanya tabel akun, tanpa tampilan aplikasi). */
@@ -48,9 +48,9 @@ function printCredentials(rows: SyncResp['created']) {
   const w = window.open('', '_blank', 'width=800,height=600');
   if (!w) return;
   const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Akun SIM Sarpras & SIM SDM</title>
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Akun SIM Sarpras & SIM Pegawai</title>
   <style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px 8px;font-size:13px;text-align:left}h2{margin:0 0 4px}p{font-size:12px;color:#444}</style></head><body>
-  <h2>Akun Login SIM Sarpras & SIM SDM</h2><p>Alamat: sim-sarpras-smkit.vercel.app — kata sandi sementara wajib diganti saat pertama masuk. Serahkan langsung kepada pemilik akun.</p>
+  <h2>Akun Login SIM Sarpras & SIM Pegawai</h2><p>Alamat: sim-sarpras-smkit.vercel.app — kata sandi sementara wajib diganti saat pertama masuk. Serahkan langsung kepada pemilik akun.</p>
   <table><thead><tr><th>Nama</th><th>Email login</th><th>Peran</th><th>Kata sandi sementara</th></tr></thead><tbody>
   ${rows.map((r) => `<tr><td>${esc(r.nama)}</td><td>${esc(r.email)}</td><td>${esc(r.role)}</td><td><b>${esc(r.password)}</b></td></tr>`).join('')}
   </tbody></table></body></html>`);
@@ -61,7 +61,7 @@ function printCredentials(rows: SyncResp['created']) {
 
 const ASSIGNABLE = ALL_ROLES.filter((r) => r !== ROLE.ADMIN);
 
-/** Panel sinkronisasi akun SIM Sarpras dengan data pegawai SIM SDM. */
+/** Panel sinkronisasi akun SIM Sarpras dengan data pegawai SIM Pegawai. */
 export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
   const [data, setData] = useState<StatusResp | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
       for (const p of r.pegawai) if (p.state === 'BELUM_ADA_AKUN' && p.aktif) init[p.id] = { on: true, role: p.suggestedRole };
       setPick(init);
     } catch (e: any) {
-      setError(e?.message || 'Gagal memuat data SIM SDM.');
+      setError(e?.message || 'Gagal memuat data SIM Pegawai.');
     }
   };
   useEffect(() => { refresh(); }, []);
@@ -112,9 +112,9 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-5xl my-6 border border-slate-100 dark:border-slate-800">
         <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 rounded-t-2xl flex items-start justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2"><Link2 className="w-5 h-5" /> Sinkronisasi dengan SIM SDM</h3>
+            <h3 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2"><Link2 className="w-5 h-5" /> Sinkronisasi dengan SIM Pegawai</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-3xl">
-              Data induk guru & staf (nama, NIY, jabatan, status aktif) diambil dari SIM SDM. Akun yang tertaut selalu mengikuti SIM SDM, dan pegawai yang dinonaktifkan di SIM SDM tidak dapat masuk ke SIM Sarpras. Akun login berlaku di kedua aplikasi.
+              Data induk guru & staf (nama, NIY, jabatan, status aktif) diambil dari SIM Pegawai. Akun yang tertaut selalu mengikuti SIM Pegawai, dan pegawai yang dinonaktifkan di SIM Pegawai tidak dapat masuk ke SIM Sarpras. Akun login berlaku di kedua aplikasi.
             </p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Tutup"><X className="w-5 h-5" /></Button>
@@ -122,16 +122,16 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
 
         <div className="p-5 space-y-4">
           {error && <div className="flex items-start gap-2 p-3 rounded-lg bg-rose-50 text-rose-700 text-xs border border-rose-200"><AlertCircle className="w-4 h-4 shrink-0" /> {error}</div>}
-          {!data && !error && <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat data pegawai SIM SDM…</p>}
+          {!data && !error && <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat data pegawai SIM Pegawai…</p>}
           {data && !data.available && (
-            <p className="text-sm text-slate-600">Data pegawai SIM SDM belum tersedia di database ini. Pastikan SIM SDM memakai database Supabase yang sama dengan SIM Sarpras.</p>
+            <p className="text-sm text-slate-600">Data pegawai SIM Pegawai belum tersedia di database ini. Pastikan SIM Pegawai memakai database Supabase yang sama dengan SIM Sarpras.</p>
           )}
 
           {result && (
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 space-y-2">
               <p className="font-semibold flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> Sinkronisasi selesai</p>
               <ul className="text-xs list-disc pl-5 space-y-0.5">
-                <li>{result.updated.length} akun diperbarui dari SIM SDM{result.updated.length ? `: ${result.updated.join(', ')}` : ''}</li>
+                <li>{result.updated.length} akun diperbarui dari SIM Pegawai{result.updated.length ? `: ${result.updated.join(', ')}` : ''}</li>
                 <li>{result.linked.length} akun lama ditautkan berdasarkan email{result.linked.length ? `: ${result.linked.join(', ')}` : ''}</li>
                 <li>{result.deactivated.length} akun dinonaktifkan karena pegawai tidak aktif{result.deactivated.length ? `: ${result.deactivated.join(', ')}` : ''}</li>
                 <li>{result.created.length} akun baru dibuat</li>
@@ -161,7 +161,7 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
           {data?.available && (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span className="block text-slate-500">Pegawai di SIM SDM</span><b className="text-lg text-slate-800 dark:text-white">{data.pegawai.length}</b></div>
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span className="block text-slate-500">Pegawai di SIM Pegawai</span><b className="text-lg text-slate-800 dark:text-white">{data.pegawai.length}</b></div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span className="block text-slate-500">Sudah tertaut</span><b className="text-lg text-slate-800 dark:text-white">{counts.TERTAUT}</b></div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span className="block text-slate-500">Akan ditautkan</span><b className="text-lg text-slate-800 dark:text-white">{counts.EMAIL_COCOK}</b></div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span className="block text-slate-500">Belum punya akun</span><b className="text-lg text-slate-800 dark:text-white">{counts.BELUM_ADA_AKUN}</b></div>
@@ -171,7 +171,7 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
                 <table className="w-full text-xs">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 text-left">
                     <tr>
-                      <th className="p-2.5">Pegawai (SIM SDM)</th>
+                      <th className="p-2.5">Pegawai (SIM Pegawai)</th>
                       <th className="p-2.5">Email</th>
                       <th className="p-2.5">Status di SIM Sarpras</th>
                       <th className="p-2.5">Buat akun &amp; peran</th>
@@ -216,7 +216,7 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
 
               {data.unlinkedUsers.length > 0 && (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                  <p className="font-semibold mb-1">Akun SIM Sarpras yang tidak ada di data pegawai SIM SDM ({data.unlinkedUsers.length})</p>
+                  <p className="font-semibold mb-1">Akun SIM Sarpras yang tidak ada di data pegawai SIM Pegawai ({data.unlinkedUsers.length})</p>
                   <p className="mb-1.5">Misalnya akun admin, petugas pencatat (siswa PKL), atau akun contoh. Bila akun ini milik orang yang tidak ada di sekolah, nonaktifkan atau hapus lewat tabel pengguna.</p>
                   <p>{data.unlinkedUsers.map((u) => `${u.name} (${u.email}, ${u.role}${u.status !== 'Aktif' ? ', nonaktif' : ''})`).join(' • ')}</p>
                 </div>
