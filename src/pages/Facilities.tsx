@@ -1,3 +1,5 @@
+import { useCurrentRole } from '../hooks/useCurrentRole';
+import { can } from '../store/permissions';
 import { useSdmDirectory } from '../lib/sdmDirectory';
 import { localIsoDate } from '../lib/utils';
 import { formatRupiah } from '../lib/assetUtils';
@@ -75,11 +77,13 @@ function isAssetInRoom(assetLocation: string, roomName: string): boolean {
 function SortableRoomCard({ 
   room, 
   onEdit, 
+  canReorder = true,
   onViewInventory,
   roomAssets 
 }: { 
   room: any; 
-  onEdit: (room: any) => void;
+  onEdit?: (room: any) => void;
+  canReorder?: boolean;
   onViewInventory: (room: any) => void;
   roomAssets: any[];
 }) {
@@ -90,7 +94,7 @@ function SortableRoomCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: room.id });
+  } = useSortable({ id: room.id, disabled: !canReorder });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -139,18 +143,18 @@ function SortableRoomCard({
             </div>
             
             <div className="flex items-center gap-1.5 shrink-0">
-              <button 
+              {onEdit && (<button 
                 type="button"
                 title="Edit Informasi Ruangan"
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => { 
                   e.stopPropagation(); 
-                  onEdit(room); 
+                  onEdit?.(room); 
                 }}
                 className="p-1.5 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 rounded-lg transition-colors"
               >
                 <Pencil className="h-4 w-4" />
-              </button>
+              </button>)}
               <div className="bg-emerald-100 dark:bg-emerald-950/80 p-2 rounded-xl text-emerald-700 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-xs">
                 <DoorOpen className="h-4 w-4" />
               </div>
@@ -210,6 +214,8 @@ function SortableRoomCard({
 }
 
 export default function Facilities() {
+  // Tambah/ubah/urutkan ruangan hanya untuk Admin Utama, Kepala Sekolah, dan Waka Sarpras
+  const canManageRooms = can(useCurrentRole(), 'rooms.manage');
   const sdmPegawai = useSdmDirectory();
   const [rooms, setRooms] = useLocalStorage('iq-rooms', initialRooms);
   const [bookings, setBookings] = useLocalStorage('iq-bookings', initialBookings);
@@ -502,6 +508,7 @@ export default function Facilities() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
+            {canManageRooms && (
             <Button 
               variant="outline" 
               onClick={() => setIsAddRoomOpen(true)}
@@ -509,6 +516,7 @@ export default function Facilities() {
             >
               <Plus className="h-4 w-4 mr-2" /> Tambah Ruangan
             </Button>
+            )}
             <Button 
               onClick={() => setIsBookingOpen(true)}
               className="hero-btn-primary"
@@ -563,10 +571,11 @@ export default function Facilities() {
                   key={room.id} 
                   room={room} 
                   roomAssets={matchedAssets}
-                  onEdit={(r) => {
+                  canReorder={canManageRooms}
+                  onEdit={canManageRooms ? (r) => {
                     setEditingRoom(r);
                     setIsEditRoomOpen(true);
-                  }}
+                  } : undefined}
                   onViewInventory={(r) => {
                     setSelectedRoomForInventory(r);
                     setInventorySearchTerm('');
