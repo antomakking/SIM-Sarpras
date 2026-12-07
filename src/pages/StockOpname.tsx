@@ -60,6 +60,8 @@ export default function StockOpname() {
   const [currentUser] = useLocalStorage('iq-current-user', defaultCurrentUser);
   const canManageOpname = can(currentUser?.role, 'opname.manage');
   const canApproveOpname = can(currentUser?.role, 'opname.approve');
+  // Waka Sarpras & petugas pencatat aset boleh membuat sesi opname baru
+  const canCreateOpname = canManageOpname || can(currentUser?.role, 'opname.create');
   const [signatorySettings] = useLocalStorage('iq-signatory-settings', initialSignatorySettings);
 
   // Active navigation / tab
@@ -306,7 +308,7 @@ export default function StockOpname() {
   // Create new session with items extracted from assets or consumables
   const handleCreateSession = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canManageOpname) { alert('Membuat sesi opname hanya dapat dilakukan Waka Sarpras.'); return; }
+    if (!canCreateOpname) { alert('Membuat sesi opname hanya dapat dilakukan Waka Sarpras atau Petugas Pencatat Aset.'); return; }
     if (!newSession.title.trim()) return;
 
     const generatedItems: StockOpnameItem[] = [];
@@ -507,7 +509,7 @@ export default function StockOpname() {
                 </Button>
               </div>
             )}
-            {canManageOpname && (<Button
+            {canCreateOpname && (<Button
               onClick={() => setShowNewModal(true)}
               className="hero-btn-primary"
             >
@@ -661,7 +663,7 @@ export default function StockOpname() {
                 {sessions.length} Sesi Terdaftar
               </Badge>
             </div>
-            {canManageOpname && (<Button
+            {canCreateOpname && (<Button
               onClick={() => setShowNewModal(true)}
               className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs"
             >

@@ -48,7 +48,7 @@ export function isExpired(u: StoredUser) {
 }
 
 /** Data yang perubahannya oleh petugas pencatat aset perlu diperiksa Waka Sarpras. */
-const RECORDER_REVIEW_KEYS = new Set(['iq-assets', 'iq-consumables', 'iq-stock-opnames']);
+const RECORDER_REVIEW_KEYS = new Set(['iq-assets', 'iq-consumables', 'iq-stock-opnames', 'iq-books']);
 
 const actor = (u: StoredUser) => ({ userId: u.id, user: u.name, role: u.role });
 
