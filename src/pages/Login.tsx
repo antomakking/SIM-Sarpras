@@ -12,11 +12,6 @@ import { getMode } from '../store/sync';
 /** Dalil tentang amanah & menjaga harta lembaga; berganti setiap 3 detik. */
 const DALIL: { ar: string; pre: string; hl: string; post: string; src: string }[] = [
   {
-    ar: 'إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا',
-    pre: '“Sesungguhnya Allah menyuruh kamu menyampaikan ', hl: 'amanat', post: ' kepada yang berhak menerimanya …”',
-    src: 'QS. An-Nisa: 58',
-  },
-  {
     ar: 'إِنَّ اللَّهَ كَرِهَ لَكُمْ ثَلَاثًا: قِيلَ وَقَالَ، وَإِضَاعَةَ الْمَالِ، وَكَثْرَةَ السُّؤَالِ',
     pre: '“Sesungguhnya Allah membenci tiga hal pada kalian: desas-desus (katanya dan katanya), ', hl: 'menyia-nyiakan harta', post: ', dan banyak bertanya (yang tidak bermanfaat).”',
     src: 'HR. Bukhari no. 1477 dan Muslim no. 593',
@@ -30,11 +25,6 @@ const DALIL: { ar: string; pre: string; hl: string; post: string; src: string }[
     ar: 'وَمَن يَغْلُلْ يَأْتِ بِمَا غَلَّ يَوْمَ الْقِيَامَةِ',
     pre: '“… Barangsiapa yang ', hl: 'berkhianat', post: ' (dalam urusan harta amanah/ghulul), maka pada hari kiamat ia akan datang membawa apa yang dikhianatkannya itu …”',
     src: 'QS. Ali ‘Imran: 161',
-  },
-  {
-    ar: 'وَالَّذِينَ هُمْ لِأَمَانَاتِهِمْ وَعَهْدِهِمْ رَاعُونَ',
-    pre: '“Dan orang-orang yang ', hl: 'memelihara amanat-amanat', post: ' (yang dipikulnya) dan janjinya.”',
-    src: 'QS. Al-Mu’minun: 8',
   },
 ];
 
