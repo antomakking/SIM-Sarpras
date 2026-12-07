@@ -5,6 +5,7 @@ import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
 import React, { useState } from 'react';
 import { Card } from '../components/ui/card';
+import QuickActions from '../components/QuickActions';
 import { 
   Box, 
   CheckCircle2, 
@@ -1054,67 +1055,8 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Quick Action Box */}
-        <div className="bg-gradient-to-br from-[#3B5672] via-[#46627F] to-[#58789A] rounded-2xl shadow-lg p-6 text-white flex flex-col justify-between border border-[#46607A]/50">
-          <div>
-            <h4 className="font-bold mb-1 text-[#EAF0F6] flex items-center gap-2">
-              <span>⚡</span> Menu Cepat Sarpras
-            </h4>
-            <p className="text-xs text-emerald-100/70 mb-5">Pintasan operasional tata usaha dan petugas inventaris</p>
-
-            <div className="space-y-2.5">
-              <button 
-                onClick={() => navigate('/inventory')} 
-                className="w-full bg-gradient-to-r from-[#EAF0F6] to-[#D3DEEA] hover:from-[#F5F7FA] hover:to-[#C7D5E4] py-3 px-4 rounded-xl font-bold text-sm text-slate-950 flex items-center justify-between transition-all shadow-md shadow-amber-950/20 cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5 text-slate-950">
-                  <Box className="w-4 h-4 text-slate-950" /> Kelola Master Aset & Unit
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-950" />
-              </button>
-
-              <button 
-                onClick={() => navigate('/loans')} 
-                className="w-full bg-[#3D546B]/60 hover:bg-[#3D546B] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#4F6A85]/50 cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5 text-emerald-100">
-                  <Clock className="w-4 h-4 text-[#EAF0F6]" /> Peminjaman ({pendingLoansCount} Menunggu)
-                </span>
-                <ChevronRight className="w-4 h-4 text-emerald-300" />
-              </button>
-
-              <button 
-                onClick={() => navigate('/consumables')} 
-                className="w-full bg-[#3D546B]/60 hover:bg-[#3D546B] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#4F6A85]/50 cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5 text-emerald-100">
-                  <CheckCircle2 className="w-4 h-4 text-[#EAF0F6]" /> Restok Barang Habis Pakai
-                </span>
-                <ChevronRight className="w-4 h-4 text-emerald-300" />
-              </button>
-
-              <button 
-                onClick={() => navigate('/facilities')} 
-                className="w-full bg-[#3D546B]/60 hover:bg-[#3D546B] py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-between transition-colors border border-[#4F6A85]/50 cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5 text-emerald-100">
-                  <Building2 className="w-4 h-4 text-[#EAF0F6]" /> Reservasi Lab & Ruangan
-                </span>
-                <ChevronRight className="w-4 h-4 text-emerald-300" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 bg-[#141B24]/90 rounded-xl p-3.5 border border-[#3D546B] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#EAF0F6] animate-pulse"></div>
-              <span className="text-xs text-emerald-100/90 font-medium">Sistem Sarpras Online</span>
-            </div>
-            <span className="text-[10px] font-mono font-bold text-[#EAF0F6] bg-[#33475C] px-2.5 py-0.5 rounded border border-[#46607A]">
-              v2.4 Ready
-            </span>
-          </div>
-        </div>
+        {/* Menu Cepat sesuai hak akses peran */}
+        <QuickActions />
       </div>
 
       {/* Maintenance Deadline Widget for High-Value Inventory */}
