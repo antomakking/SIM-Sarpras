@@ -1,6 +1,7 @@
 import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
-import { canRemove } from '../store/permissions';
+import { canRemove, can } from '../store/permissions';
+import { getCurrentUser } from '../store/auth';
 import { formatRupiah } from '../lib/assetUtils';
 import React, { useState } from 'react';
 import { 
@@ -47,6 +48,13 @@ import { QRCodeSVG } from 'qrcode.react';
 
 export default function Books() {
   const role = useCurrentRole();
+  // Pengelola perpustakaan (Waka Sarpras, Kepala Lab, Admin) mengelola koleksi & sirkulasi;
+  // guru & staf mengajukan pinjam buku untuk dirinya sendiri.
+  const canManageBooks = can(role, 'books.manage');
+  const canRequestBook = can(role, 'loans.request');
+  const me = getCurrentUser();
+  const [requestBook, setRequestBook] = useState<Book | null>(null);
+  const [requestForm, setRequestForm] = useState({ borrowerType: 'GURU' as 'GURU' | 'TENDIK', durationDays: 7, notes: '' });
   const [books, setBooks] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans, setBookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
   const [assets] = useLocalStorage('iq-assets', initialAssets);
@@ -173,6 +181,8 @@ export default function Books() {
 
   // Filtered Loans List
   const filteredLoans = bookLoans.filter(loan => {
+    // Guru & staf hanya melihat peminjaman/pengajuannya sendiri
+    if (!canManageBooks && !(loan.requestedById ? loan.requestedById === me?.id : loan.borrowerName === me?.name)) return false;
     const term = searchTerm.toLowerCase();
     return loan.borrowerName.toLowerCase().includes(term) ||
            loan.bookTitle.toLowerCase().includes(term) ||
@@ -374,6 +384,71 @@ export default function Books() {
     setSelectedBookForLoan(null);
   };
 
+  // ==========================================
+  // PENGAJUAN PINJAM BUKU OLEH GURU & STAF
+  // ==========================================
+  const pendingRequests = bookLoans.filter(l => l.status === 'MENUNGGU');
+
+  const submitBookRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!requestBook) return;
+    const today = localIsoDate();
+    const days = Number(requestForm.durationDays) || 7;
+    const due = new Date(); due.setDate(due.getDate() + days);
+    const req: BookLoan = {
+      id: `bl-${Date.now()}`,
+      loanCode: `AJU-BK-${today.replace(/-/g, '').slice(2)}-${String(Date.now()).slice(-4)}`,
+      bookId: requestBook.id,
+      bookTitle: requestBook.title,
+      bookCode: requestBook.bookCode,
+      copyBarcode: '',
+      copyNumber: 0,
+      borrowerName: me?.name || 'Pengguna',
+      borrowerType: requestForm.borrowerType,
+      borrowerClass: me?.position || (requestForm.borrowerType === 'GURU' ? 'Guru' : 'Tenaga Kependidikan'),
+      borrowDate: today,
+      dueDate: localIsoDate(due),
+      status: 'MENUNGGU',
+      borrowCondition: 'BAIK',
+      notes: requestForm.notes ? `${requestForm.notes} (lama pinjam ${days} hari)` : `Lama pinjam ${days} hari`,
+      requestedBy: me?.name,
+      requestedById: me?.id,
+      requestDate: today,
+    };
+    setBookLoans([req, ...bookLoans]);
+    setRequestBook(null);
+    alert('Pengajuan pinjam buku terkirim. Ambil buku di perpustakaan setelah disetujui petugas.');
+  };
+
+  /** Petugas menyerahkan buku untuk pengajuan: pilih eksemplar tersedia, status menjadi DIPINJAM. */
+  const approveBookRequest = (loan: BookLoan) => {
+    const book = books.find(b => b.id === loan.bookId);
+    const copy = book?.copies.find(c => c.status === 'TERSEDIA');
+    if (!book || !copy) return alert('Tidak ada eksemplar buku ini yang tersedia saat ini.');
+    const today = localIsoDate();
+    const days = Math.max(1, Math.round((new Date(loan.dueDate).getTime() - new Date(loan.borrowDate).getTime()) / 86400000)) || 7;
+    const due = new Date(); due.setDate(due.getDate() + days);
+    const dueStr = localIsoDate(due);
+    setBooks(books.map(b => {
+      if (b.id !== book.id) return b;
+      const copies = b.copies.map(c => c.barcode === copy.barcode
+        ? { ...c, status: 'DIPINJAM' as const, borrowerName: `${loan.borrowerName} (${loan.borrowerClass})`, borrowerRole: loan.borrowerType, borrowDate: today, dueDate: dueStr }
+        : c);
+      const borrowed = copies.filter(c => c.status === 'DIPINJAM').length;
+      const lost = copies.filter(c => c.status === 'HILANG').length;
+      return { ...b, copies, borrowedCopies: borrowed, availableCopies: Math.max(0, b.totalCopies - borrowed - lost) };
+    }));
+    setBookLoans(bookLoans.map(l => l.id === loan.id
+      ? { ...l, status: 'DIPINJAM', copyBarcode: copy.barcode, copyNumber: copy.copyNumber, borrowDate: today, dueDate: dueStr, borrowCondition: copy.condition || 'BAIK', handledBy: me?.name }
+      : l));
+  };
+
+  const setRequestStatus = (loan: BookLoan, status: 'DITOLAK' | 'DIBATALKAN') => {
+    const why = status === 'DITOLAK' ? window.prompt('Alasan pengajuan ditolak:') : '';
+    if (why === null) return;
+    setBookLoans(bookLoans.map(l => l.id === loan.id ? { ...l, status, handledBy: me?.name, notes: why ? `${l.notes || ''} • Ditolak: ${why}` : l.notes } : l));
+  };
+
   // Open Return Modal
   const openReturnModal = (loan: BookLoan) => {
     setSelectedLoanForReturn(loan);
@@ -501,7 +576,8 @@ export default function Books() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
-            <Button
+            {canManageBooks && (<>
+<Button
               onClick={() => {
                 setShowBatchPrintModal(true);
                 setTimeout(() => window.print(), 200);
@@ -522,6 +598,7 @@ export default function Books() {
             >
               <Plus className="w-4 h-4 mr-1.5" /> Tambah Judul Buku
             </Button>
+            </>)}
           </div>
         </div>
       </div>
@@ -837,14 +914,14 @@ export default function Books() {
                             <div className="flex items-center justify-end gap-1.5">
                               <Button
                                 size="sm"
-                                disabled={book.availableCopies <= 0}
-                                onClick={() => openNewLoanForBook(book)}
+                                disabled={book.availableCopies <= 0 || (!canManageBooks && !canRequestBook)}
+                                onClick={() => (canManageBooks ? openNewLoanForBook(book) : (setRequestForm({ borrowerType: 'GURU', durationDays: 7, notes: '' }), setRequestBook(book)))}
                                 className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-8 px-3 rounded-lg shadow-xs gap-1"
                                 title={book.availableCopies <= 0 ? "Semua eksemplar sedang dipinjam" : "Catat peminjaman buku ini"}
                               >
                                 <CalendarClock className="w-3.5 h-3.5 text-[#EAF0F6]" /> Pinjam
                               </Button>
-                              <Button
+                              {canManageBooks && (<Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => openEditBook(book)}
@@ -852,7 +929,7 @@ export default function Books() {
                                 title="Edit data buku"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
-                              </Button>
+                              </Button>)}
                               {canRemove(role, 'iq-books') && (<Button
                                 size="sm"
                                 variant="ghost"
@@ -976,7 +1053,7 @@ export default function Books() {
                                               <QrCode className="w-3 h-3 text-[#EAF0F6]" /> QR Label
                                             </Button>
 
-                                            {copy.status === 'TERSEDIA' && (
+                                            {copy.status === 'TERSEDIA' && canManageBooks && (
                                               <Button
                                                 size="sm"
                                                 variant="ghost"
@@ -1035,7 +1112,7 @@ export default function Books() {
               </div>
             </div>
 
-            <Button
+            {canManageBooks && (<Button
               onClick={() => {
                 if (books.length > 0) {
                   openNewLoanForBook(books[0]);
@@ -1044,7 +1121,7 @@ export default function Books() {
               className="bg-[#33475C] hover:bg-[#3D546B] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs gap-1.5"
             >
               <Plus className="w-4 h-4 text-[#EAF0F6]" /> Catat Peminjaman Baru
-            </Button>
+            </Button>)}
           </div>
 
           {/* Loans Table */}
@@ -1066,6 +1143,7 @@ export default function Books() {
                   filteredLoans.map((loan) => {
                     const isOverdue = loan.status === 'TERLAMBAT';
                     const isReturned = loan.status === 'DIKEMBALIKAN';
+                    const isClosed = loan.status === 'DITOLAK' || loan.status === 'DIBATALKAN';
 
                     return (
                       <TableRow key={loan.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
@@ -1074,6 +1152,7 @@ export default function Books() {
                           <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 block">
                             {loan.loanCode}
                           </span>
+                          {loan.requestedBy && <span className="text-[10px] text-slate-500 block">Diajukan {loan.requestDate}{loan.handledBy ? ` • diproses ${loan.handledBy}` : ''}</span>}
                         </TableCell>
 
                         {/* Borrower */}
@@ -1097,7 +1176,7 @@ export default function Books() {
                             {loan.bookTitle}
                           </span>
                           <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.2 rounded inline-block mt-0.5 border border-emerald-200/60 dark:border-emerald-800/60">
-                            {loan.copyBarcode} (Eks #{loan.copyNumber})
+                            {loan.copyBarcode ? `${loan.copyBarcode} (Eks #${loan.copyNumber})` : 'Eksemplar dipilih petugas'}
                           </span>
                         </TableCell>
 
@@ -1118,6 +1197,12 @@ export default function Books() {
 
                         {/* Status */}
                         <TableCell>
+                          {loan.status === 'MENUNGGU' && (
+                            <Badge className="bg-amber-50 text-amber-800 border border-amber-200 font-medium">Menunggu diserahkan</Badge>
+                          )}
+                          {isClosed && (
+                            <Badge className="bg-slate-100 text-slate-600 border border-slate-200 font-medium">{loan.status === 'DITOLAK' ? 'Ditolak' : 'Dibatalkan'}</Badge>
+                          )}
                           {loan.status === 'DIPINJAM' && (
                             <Badge className="bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 font-medium">
                               Sedang Dipinjam
@@ -1151,7 +1236,20 @@ export default function Books() {
 
                         {/* Action Return */}
                         <TableCell className="text-right">
-                          {!isReturned ? (
+                          {loan.status === 'MENUNGGU' ? (
+                            canManageBooks ? (
+                              <div className="flex justify-end gap-1.5">
+                                <Button size="sm" className="h-8 text-xs" onClick={() => approveBookRequest(loan)}>Serahkan Buku</Button>
+                                <Button size="sm" variant="outline" className="h-8 text-xs text-rose-700" onClick={() => setRequestStatus(loan, 'DITOLAK')}>Tolak</Button>
+                              </div>
+                            ) : (
+                              <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setRequestStatus(loan, 'DIBATALKAN')}>Batalkan</Button>
+                            )
+                          ) : isClosed ? (
+                            <span className="text-xs text-slate-400">—</span>
+                          ) : !isReturned && !canManageBooks ? (
+                            <span className="text-xs text-slate-500">Kembalikan ke perpustakaan sebelum tenggat</span>
+                          ) : !isReturned ? (
                             <Button
                               size="sm"
                               onClick={() => openReturnModal(loan)}
@@ -2174,6 +2272,47 @@ export default function Books() {
               </Button>
             </div>
           </div>
+        </div>
+      )}
+      {requestBook && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 overflow-y-auto print:hidden">
+          <form onSubmit={submitBookRequest} className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-md my-6 p-5 space-y-4 border border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 className="text-lg font-bold text-slate-800 dark:text-white">Ajukan Pinjam Buku</h3>
+              <p className="text-xs text-slate-500 mt-1">Pengajuan diteruskan ke petugas perpustakaan. Ambil buku setelah petugas menyerahkannya.</p>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-sm">
+              <b className="block text-slate-800 dark:text-white">{requestBook.title}</b>
+              <span className="text-xs text-slate-500">{requestBook.author} • {requestBook.availableCopies} eksemplar tersedia</span>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium" htmlFor="rq-nama">Peminjam</label>
+              <Input id="rq-nama" value={me?.name || ''} disabled />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium" htmlFor="rq-jenis">Status</label>
+                <select id="rq-jenis" className="w-full h-10 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-2 text-sm" value={requestForm.borrowerType} onChange={(e) => setRequestForm({ ...requestForm, borrowerType: e.target.value as any })}>
+                  <option value="GURU">Guru</option>
+                  <option value="TENDIK">Tenaga Kependidikan</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium" htmlFor="rq-lama">Lama pinjam</label>
+                <select id="rq-lama" className="w-full h-10 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-2 text-sm" value={requestForm.durationDays} onChange={(e) => setRequestForm({ ...requestForm, durationDays: Number(e.target.value) })}>
+                  {[3, 7, 14, 30].map((d) => <option key={d} value={d}>{d} hari</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium" htmlFor="rq-ket">Keperluan (opsional)</label>
+              <Input id="rq-ket" value={requestForm.notes} onChange={(e) => setRequestForm({ ...requestForm, notes: e.target.value })} placeholder="mis. bahan ajar kelas XI" />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setRequestBook(null)}>Batal</Button>
+              <Button type="submit">Kirim Pengajuan</Button>
+            </div>
+          </form>
         </div>
       )}
     </div>

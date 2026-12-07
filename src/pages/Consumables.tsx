@@ -1,5 +1,5 @@
 import { useCurrentRole } from '../hooks/useCurrentRole';
-import { canRemove } from '../store/permissions';
+import { canRemove, can } from '../store/permissions';
 import { getSignatorySettings } from '../utils/pdfExport';
 import { getCurrentUser } from '../store/auth';
 import { readSheetRows, mapConsumableRows, downloadTemplate } from '../utils/excelImport';
@@ -63,6 +63,8 @@ const STANDARD_UNITS = [
 
 export default function Consumables() {
   const role = useCurrentRole();
+  // Guru & staf hanya melihat stok; pencatatan BHP oleh pengelola
+  const canEditBhp = can(role, 'consumables.edit');
   const [consumables, setConsumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -438,35 +440,35 @@ export default function Consumables() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <Button 
+            {canEditBhp && (<Button 
               onClick={() => downloadTemplate('consumable')} 
               variant="outline" 
               title="Unduh templat Excel untuk impor"
               className="hero-btn"
             >
               <Download className="w-4 h-4 mr-2" /> Unduh Templat
-            </Button>
-            <Button 
+            </Button>)}
+            {canEditBhp && (<Button 
               variant="outline" 
               onClick={() => fileInputRef.current?.click()} 
               className="hero-btn"
             >
               <Upload className="h-4 w-4 mr-2" /> Impor Excel
-            </Button>
-            <Button 
+            </Button>)}
+            {canEditBhp && (<Button 
               variant="outline" 
               onClick={() => { resetForm(); setIsRestockOpen(true); }}
               className="hero-btn"
             >
               <ArrowUpFromLine className="h-4 w-4 mr-2 text-emerald-400" /> Restok Masuk
-            </Button>
-            <Button 
+            </Button>)}
+            {canEditBhp && (<Button 
               variant="outline" 
               onClick={() => { resetForm(); setIsOutOpen(true); }}
               className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-rose-200 border-rose-900/50 font-medium transition-all shadow-xs"
             >
               <ArrowDownToLine className="h-4 w-4 mr-2 text-rose-400" /> Catat Keluar
-            </Button>
+            </Button>)}
             <Button 
               variant="outline" 
               onClick={() => { 
@@ -479,7 +481,7 @@ export default function Consumables() {
             >
               <FileText className="h-4 w-4 mr-2" /> Ekspor PDF Stok
             </Button>
-            <Button 
+            {canEditBhp && (<Button 
               onClick={() => { 
                 resetForm(); 
                 setNewItem({
@@ -491,7 +493,7 @@ export default function Consumables() {
               className="hero-btn-primary"
             >
               <PackagePlus className="h-4 w-4 mr-1.5" /> Tambah Barang Baru
-            </Button>
+            </Button>)}
           </div>
         </div>
       </div>
@@ -667,27 +669,27 @@ export default function Consumables() {
                         >
                           <History className="w-4 h-4" />
                         </button>
-                        <button 
+                        {canEditBhp && (<button 
                           onClick={() => { setSelectedItem(item.id); setIsRestockOpen(true); }}
                           className="p-1.5 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors" 
                           title="Restok Masuk"
                         >
                           <ArrowUpFromLine className="w-4 h-4" />
-                        </button>
-                        <button 
+                        </button>)}
+                        {canEditBhp && (<button 
                           onClick={() => { setSelectedItem(item.id); setIsOutOpen(true); }}
                           className="p-1.5 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" 
                           title="Catat Keluar"
                         >
                           <ArrowDownCircle className="w-4 h-4" />
-                        </button>
-                        <button 
+                        </button>)}
+                        {canEditBhp && (<button 
                           onClick={() => { setSelectedItem(item.id); setEditForm(item); setIsEditOpen(true); }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" 
                           title="Edit Data"
                         >
                           <Pencil className="w-4 h-4" />
-                        </button>
+                        </button>)}
                         {canRemove(role, 'iq-consumables') && (<button 
                           onClick={() => { setSelectedItem(item.id); setIsDeleteOpen(true); }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" 

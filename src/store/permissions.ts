@@ -151,7 +151,8 @@ export function canAccessRoute(role: string | undefined, path: string): boolean 
 type Rec = Record<string, any>;
 
 interface WriteRule {
-  add: Permission[];
+  /** Izin menambah; bisa bergantung pada isi data baru (mis. hanya status pengajuan). */
+  add: Permission[] | ((item: Rec, role: string) => Permission[] | null);
   update: Permission[] | ((before: Rec, after: Rec, role: string) => Permission[] | null);
   remove: Permission[];
 }
@@ -180,10 +181,20 @@ export const WRITE_RULES: Record<string, WriteRule> = {
   'iq-consumables': { add: ['consumables.edit', 'procurement.receive'], update: ['consumables.edit', 'procurement.receive', 'opname.manage'], remove: ['assets.delete'] },
   'iq-rooms': { add: ['facilities.manage'], update: ['facilities.manage'], remove: ['facilities.manage'] },
   'iq-books': { add: ['books.manage'], update: ['books.manage'], remove: ['books.manage'] },
-  'iq-book-loans': { add: ['books.manage'], update: ['books.manage'], remove: ['books.manage'] },
+  'iq-book-loans': {
+    // Guru & staf boleh mengajukan pinjam buku (status MENUNGGU); penyerahan buku oleh pengelola perpustakaan
+    add: (item) => (item.status === 'MENUNGGU' ? ['loans.request', 'books.manage'] : ['books.manage']),
+    update: (b, a) => (b.status === 'MENUNGGU' && a.status === 'DIBATALKAN' ? ['loans.request', 'books.manage'] : ['books.manage']),
+    remove: ['books.manage'],
+  },
   'iq-loans': { add: ['loans.request'], update: ['loans.approve'], remove: ['loans.approve'] },
   'iq-bookings': { add: ['loans.request'], update: ['loans.approve', 'facilities.manage'], remove: ['loans.approve', 'facilities.manage'] },
-  'iq-maintenances': { add: ['maintenance.report'], update: ['maintenance.manage', 'maintenance.cost'], remove: ['maintenance.manage'] },
+  'iq-maintenances': {
+    // Semua pengguna berwenang boleh melapor kerusakan (status DILAPORKAN, tanpa biaya); catatan servis oleh pengelola
+    add: (item) => (item.status === 'DILAPORKAN' && !Number(item.cost) ? ['maintenance.report'] : ['maintenance.manage']),
+    update: ['maintenance.manage', 'maintenance.cost'],
+    remove: ['maintenance.manage'],
+  },
   'iq-stock-opnames': {
     add: ['opname.manage'],
     update: (b, a) => {
@@ -237,7 +248,8 @@ export function checkWrite(key: string, before: unknown, after: unknown, role: s
     return perms && canAny(r, perms) ? null : `Peran ${r} tidak berhak mengubah data ini.`;
   }
   for (const item of diff.added) {
-    if (!canAny(r, rule.add)) return `Peran ${r} tidak berhak menambah data (${label(item)}).`;
+    const perms = typeof rule.add === 'function' ? rule.add(item, r) : rule.add;
+    if (!perms || !canAny(r, perms)) return `Peran ${r} tidak berhak menambah data (${label(item)}).`;
   }
   for (const item of diff.removed) {
     if (!canAny(r, rule.remove)) return `Peran ${r} tidak berhak menghapus "${label(item)}".`;
@@ -263,5 +275,5 @@ export function canRemove(role: string | undefined, key: string): boolean {
 export function canAdd(role: string | undefined, key: string): boolean {
   if (isAdminRole(role)) return true;
   const rule = WRITE_RULES[key];
-  return !rule || canAny(role, rule.add);
+  return !rule || (typeof rule.add === 'function' ? true : canAny(role, rule.add));
 }
