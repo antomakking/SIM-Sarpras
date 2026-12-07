@@ -37,6 +37,7 @@ export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown>
       'iq-procurements': [],
       'iq-disposals': [],
       'iq-reviews': [],
+      'iq-feedback': [],
       'iq-signatory-settings': initialSignatorySettings,
     };
   }
@@ -53,6 +54,7 @@ export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown>
     'iq-procurements': initialProcurements,
     'iq-disposals': initialDisposals,
     'iq-reviews': [],
+      'iq-feedback': [],
     'iq-signatory-settings': initialSignatorySettings,
   };
 }

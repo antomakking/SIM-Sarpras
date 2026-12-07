@@ -28,6 +28,7 @@ export function buildNotifications(data: {
   disposals: any[];
   role?: string;
   reviews?: any[];
+  feedback?: any[];
 }): AppNotification[] {
   const allowed = (perm: Permission) => can(data.role, perm);
   const today = todayStr();
@@ -119,6 +120,7 @@ export function buildNotifications(data: {
     ['disposal.approve', count(data.disposals, 'DIVERIFIKASI'), { id: 'disp-approve', title: 'Usulan penghapusan menunggu persetujuan', desc: '', type: 'info', link: '/disposals' }],
     ['maintenance.manage', count(data.maintenances || [], 'DILAPORKAN'), { id: 'damage-report', title: 'Laporan kerusakan baru dari guru/staf', desc: '', type: 'warning', link: '/maintenance' }],
     ['books.manage', count(data.bookLoans || [], 'MENUNGGU'), { id: 'book-request', title: 'Pengajuan pinjam buku menunggu', desc: '', type: 'info', link: '/books' }],
+    ['feedback.manage', count(data.feedback || [], 'DIKIRIM'), { id: 'feedback-new', title: 'Masukan/usulan fitur baru dari pengguna', desc: '', type: 'info', link: '/feedback' }],
     ['review.input', (data.reviews || []).filter((r) => r.status === 'PERLU_DIPERIKSA').length, { id: 'input-review', title: 'Input petugas pencatat aset perlu diperiksa', desc: '', type: 'warning', link: '/reviews' }],
   ];
   for (const [perm, n, note] of tasks) {
