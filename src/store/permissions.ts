@@ -65,6 +65,7 @@ export type Permission =
   | 'assets.viewValue'
   | 'consumables.edit'
   | 'facilities.manage'
+  | 'rooms.manage'
   | 'books.manage'
   | 'loans.request'
   | 'loans.approve'
@@ -88,11 +89,11 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
   [ROLE.ADMIN]: 'ALL',
   [ROLE.HEADMASTER]: [
     'logs.view', 'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report',
-    'opname.approve', 'procurement.approve', 'disposal.approve',
+    'opname.approve', 'procurement.approve', 'disposal.approve', 'rooms.manage',
   ],
   [ROLE.WAKA]: [
     'logs.view', 'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
-    'facilities.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
+    'facilities.manage', 'rooms.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
     'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
     'disposal.manage', 'disposal.verify',
   ],
@@ -179,7 +180,8 @@ const DISPOSAL_TRANSITIONS: Record<string, Permission[]> = {
 export const WRITE_RULES: Record<string, WriteRule> = {
   'iq-assets': { add: ['assets.edit', 'procurement.receive'], update: ASSET_WRITERS, remove: ['assets.delete', 'disposal.manage'] },
   'iq-consumables': { add: ['consumables.edit', 'procurement.receive'], update: ['consumables.edit', 'procurement.receive', 'opname.manage'], remove: ['assets.delete'] },
-  'iq-rooms': { add: ['facilities.manage'], update: ['facilities.manage'], remove: ['facilities.manage'] },
+  // Data ruangan (tambah, ubah, hapus, urutan) hanya Admin Utama, Kepala Sekolah, dan Waka Sarpras
+  'iq-rooms': { add: ['rooms.manage'], update: ['rooms.manage'], remove: ['rooms.manage'] },
   'iq-books': { add: ['books.manage'], update: ['books.manage'], remove: ['books.manage'] },
   'iq-book-loans': {
     // Guru & staf boleh mengajukan pinjam buku (status MENUNGGU); penyerahan buku oleh pengelola perpustakaan
