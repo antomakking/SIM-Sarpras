@@ -89,8 +89,10 @@ export default function Login() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900">Masuk</h2>
-              <p className="text-sm text-slate-500 mt-1">Gunakan email & kata sandi yang sama dengan SIM Pegawai.</p>
+              {/* Logo sekolah (di HP sudah tampil pada kartu identitas di atas) */}
+              <img src="/logo.png" alt="Logo SMK IT Ibnul Qayyim" className="hidden lg:block h-20 w-auto object-contain mb-5" onError={(e) => (e.currentTarget.style.display = 'none')} />
+              <h2 className="text-2xl font-bold text-slate-900">Assalamu&rsquo;alaikum</h2>
+              <p className="text-sm text-slate-500 mt-1">Gunakan akun IQIS Anda untuk masuk</p>
             </div>
 
             {isAuthenticated && currentUser && (
@@ -127,7 +129,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@smkit.sch.id"
+                placeholder="nama@iqis.sch.id"
                 autoComplete="username"
                 autoFocus
                 required
