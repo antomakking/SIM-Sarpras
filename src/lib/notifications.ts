@@ -117,6 +117,8 @@ export function buildNotifications(data: {
     ['procurement.receive', count(data.procurements, 'PROSES_PEMBELIAN'), { id: 'proc-receive', title: 'Barang pengadaan menunggu diterima', desc: '', type: 'info', link: '/procurement' }],
     ['disposal.verify', count(data.disposals, 'DIAJUKAN'), { id: 'disp-verify', title: 'Usulan penghapusan perlu pemeriksaan tim', desc: '', type: 'info', link: '/disposals' }],
     ['disposal.approve', count(data.disposals, 'DIVERIFIKASI'), { id: 'disp-approve', title: 'Usulan penghapusan menunggu persetujuan', desc: '', type: 'info', link: '/disposals' }],
+    ['maintenance.manage', count(data.maintenances || [], 'DILAPORKAN'), { id: 'damage-report', title: 'Laporan kerusakan baru dari guru/staf', desc: '', type: 'warning', link: '/maintenance' }],
+    ['books.manage', count(data.bookLoans || [], 'MENUNGGU'), { id: 'book-request', title: 'Pengajuan pinjam buku menunggu', desc: '', type: 'info', link: '/books' }],
     ['review.input', (data.reviews || []).filter((r) => r.status === 'PERLU_DIPERIKSA').length, { id: 'input-review', title: 'Input petugas pencatat aset perlu diperiksa', desc: '', type: 'warning', link: '/reviews' }],
   ];
   for (const [perm, n, note] of tasks) {

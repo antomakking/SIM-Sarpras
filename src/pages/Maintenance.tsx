@@ -5,6 +5,7 @@ import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS 
 import { getSignatorySettings } from '../utils/pdfExport';
 import { getCurrentUser } from '../store/auth';
 import { can } from '../store/permissions';
+import ReportDamageModal from '../components/ReportDamageModal';
 import React, { useState, useMemo } from 'react';
 import { 
   Wrench, 
@@ -57,6 +58,10 @@ export default function Maintenance() {
 
   // Modals
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  /** Laporan kerusakan yang sedang ditindaklanjuti lewat formulir servis */
+  const [linkedReportId, setLinkedReportId] = useState<string | null>(null);
+  const canReport = can(getCurrentUser()?.role, 'maintenance.report');
   const [showCompleteRepairModal, setShowCompleteRepairModal] = useState(false);
   const [showQuickWashModal, setShowQuickWashModal] = useState(false);
   const [selectedRecordForDetail, setSelectedRecordForDetail] = useState<MaintenanceRecord | null>(null);
@@ -164,7 +169,16 @@ export default function Maintenance() {
   const overdueCount = scheduledAssets.filter(a => a.scheduleStatus === 'TERLAMBAT').length;
   const urgentCount = scheduledAssets.filter(a => a.scheduleStatus === 'SEGERA').length;
   const damagedCount = damagedItemsList.length;
-  const inProgressCount = maintenances.filter(m => m.status === 'SEDANG_DIKERJAKAN').length;
+  const inProgressCount = maintenances.filter(m => m.status === 'SEDANG_DIKERJAKAN' && !m.reportedBy).length;
+  // Laporan kerusakan: yang menunggu di atas, lalu terbaru
+  const damageReports = useMemo(
+    () => maintenances
+      .filter((m: MaintenanceRecord) => !!m.reportedBy)
+      .sort((a: MaintenanceRecord, b: MaintenanceRecord) => (a.status === 'DILAPORKAN' ? 0 : 1) - (b.status === 'DILAPORKAN' ? 0 : 1) || String(b.reportedAt).localeCompare(String(a.reportedAt)))
+      .slice(0, 50),
+    [maintenances],
+  );
+  const pendingReports = damageReports.filter((r: MaintenanceRecord) => r.status === 'DILAPORKAN').length;
   const completedCount = maintenances.filter(m => m.status === 'SELESAI').length;
   const totalCost = maintenances.reduce((acc, m) => acc + (m.cost || 0), 0);
 
@@ -262,33 +276,7 @@ export default function Maintenance() {
     e.preventDefault();
     const selectedAsset = assets.find(a => a.id === formState.assetId);
     if (!selectedAsset) return;
-    if (!canManageMaint) {
-      const report: MaintenanceRecord = {
-        id: `m-${Date.now()}`,
-        ticketNumber: `LAP-${Date.now().toString().slice(-6)}`,
-        assetId: selectedAsset.id,
-        assetCode: selectedAsset.assetCode,
-        assetName: selectedAsset.name,
-        unitCode: formState.unitCode,
-        location: selectedAsset.location,
-        type: 'PERBAIKAN',
-        title: formState.title || 'Laporan kerusakan',
-        serviceDate: formState.serviceDate,
-        intervalDays: formState.intervalDays,
-        status: 'TERJADWAL',
-        previousCondition: (selectedAsset.condition as 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT') || 'BAIK',
-        resultCondition: (selectedAsset.condition as 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT') || 'BAIK',
-        cost: 0,
-        technician: '',
-        notes: `Dilaporkan oleh ${getCurrentUser()?.name || 'pengguna'}: ${formState.notes || '-'}`,
-        documentedBy: getCurrentUser()?.name || 'Pelapor',
-        createdAt: `${localIsoDate()} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`,
-      } as MaintenanceRecord;
-      setMaintenances([report, ...maintenances]);
-      setShowAddModal(false);
-      alert('Laporan kerusakan terkirim. Waka Sarpras / Kepala Lab akan menindaklanjuti.');
-      return;
-    }
+    if (!canManageMaint) return;
 
     const newRecordId = `m-${Date.now()}`;
     const nextDueDateObj = new Date(new Date(formState.serviceDate).getTime() + (formState.intervalDays || 90) * 24 * 60 * 60 * 1000);
@@ -322,7 +310,16 @@ export default function Maintenance() {
     };
 
     // 1. Add to maintenance records
-    setMaintenances([newRecord, ...maintenances]);
+    // Bila berasal dari laporan kerusakan guru/staf, tandai laporannya sudah ditindaklanjuti
+    const others = linkedReportId
+      ? maintenances.map((m: MaintenanceRecord) =>
+          m.id === linkedReportId
+            ? { ...m, status: newRecord.status === 'SELESAI' ? 'SELESAI' : 'SEDANG_DIKERJAKAN', followUpTicket: newRecord.ticketNumber, followUpBy: getCurrentUser()?.name || '' } as MaintenanceRecord
+            : m,
+        )
+      : maintenances;
+    setMaintenances([newRecord, ...others]);
+    setLinkedReportId(null);
 
     // 2. Update asset master record
     setAssets(assets.map((a: any) => {
@@ -417,13 +414,20 @@ export default function Maintenance() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
+            {canReport && (
+              <Button onClick={() => setShowReportModal(true)} className={canManageMaint ? 'hero-btn' : 'hero-btn-primary'} variant={canManageMaint ? 'outline' : 'default'}>
+                <AlertTriangle className="w-4 h-4 mr-1.5" /> Laporkan Kerusakan
+              </Button>
+            )}
+            {canManageMaint && (
             <Button 
-              onClick={() => handleOpenAddModal()} 
+              onClick={() => { setLinkedReportId(null); handleOpenAddModal(); }} 
               className="hero-btn-primary"
             >
               <Plus className="w-4 h-4 mr-1.5" /> Catat Servis / Perbaikan
             </Button>
-            <Button 
+            )}
+            {canManageMaint && (<Button 
               onClick={() => {
                 setActiveTab('spk');
                 setTimeout(() => window.print(), 200);
@@ -432,7 +436,7 @@ export default function Maintenance() {
               className="bg-[#3D546B]/80 hover:bg-[#4A6580] text-emerald-100 border-[#4F6A85] font-medium"
             >
               <Printer className="w-4 h-4 mr-1.5" /> Cetak SPK / Rekap
-            </Button>
+            </Button>)}
           </div>
         </div>
       </div>
@@ -744,6 +748,7 @@ export default function Maintenance() {
                         </TableCell>
 
                         <TableCell className="text-right">
+                          {canManageMaint ? (
                           <div className="inline-flex items-center gap-1.5">
                             <Button
                               size="sm"
@@ -764,6 +769,9 @@ export default function Maintenance() {
                               Detail SPK
                             </Button>
                           </div>
+                          ) : (
+                            <Button size="sm" variant="outline" className="text-xs rounded-xl" onClick={() => setShowReportModal(true)}>Laporkan</Button>
+                          )}
                         </TableCell>
                       </TableRow>
                     );
@@ -786,6 +794,82 @@ export default function Maintenance() {
                 Daftar barang rusak yang terdeteksi pada inventaris. Ketika perbaikan selesai dilakukan teknisi, klik <strong>"Selesaikan & Pulihkan ke BAIK"</strong>. Sistem akan mencatat riwayat perbaikan, nama teknisi, biaya, dan langsung memulihkan status kondisi aset menjadi <strong>BAIK</strong> di seluruh sistem inventaris.
               </p>
             </div>
+          </div>
+
+          {/* Laporan kerusakan dari guru & staf */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h3 className="font-bold text-sm text-slate-800 dark:text-white">Laporan Kerusakan dari Guru &amp; Staf</h3>
+                <p className="text-xs text-slate-500">{pendingReports} laporan menunggu tindak lanjut{canManageMaint ? '' : '. Laporan Anda diproses oleh Waka Sarpras / Kepala Lab.'}</p>
+              </div>
+              {canReport && (
+                <Button size="sm" className="h-8 bg-rose-600 hover:bg-rose-700 text-white" onClick={() => setShowReportModal(true)}>
+                  <AlertTriangle className="w-3.5 h-3.5 mr-1" /> Laporkan Kerusakan
+                </Button>
+              )}
+            </div>
+            {damageReports.length === 0 ? (
+              <p className="p-6 text-center text-xs text-slate-500">Belum ada laporan kerusakan.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="pl-4">Laporan</TableHead>
+                      <TableHead>Barang</TableHead>
+                      <TableHead>Pelapor</TableHead>
+                      <TableHead>Status</TableHead>
+                      {canManageMaint && <TableHead className="text-right pr-4">Tindakan</TableHead>}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {damageReports.map((r: MaintenanceRecord) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="pl-4 text-xs">
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 block">{r.title}</span>
+                          <span className="text-slate-500">{r.ticketNumber} • {r.damageLevel === 'RUSAK_BERAT' ? 'Rusak berat' : 'Rusak ringan'}</span>
+                          {r.notes && <span className="block text-slate-500 italic">{r.notes}</span>}
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          <span className="block font-medium">{r.assetName}</span>
+                          <span className="text-slate-500">{r.unitCode || r.assetCode} • {r.location}</span>
+                        </TableCell>
+                        <TableCell className="text-xs"><span className="block">{r.reportedBy}</span><span className="text-slate-500">{r.reportedAt}</span></TableCell>
+                        <TableCell className="text-xs">
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            r.status === 'DILAPORKAN' ? 'bg-rose-100 text-rose-800' : r.status === 'SEDANG_DIKERJAKAN' ? 'bg-amber-100 text-amber-800' : r.status === 'SELESAI' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                          }`}>
+                            {r.status === 'DILAPORKAN' ? 'MENUNGGU' : r.status === 'SEDANG_DIKERJAKAN' ? 'DIKERJAKAN' : r.status === 'SELESAI' ? 'SELESAI' : 'DITOLAK'}
+                          </span>
+                          {r.followUpTicket && <span className="block text-slate-500 mt-0.5">SPK {r.followUpTicket}{r.followUpBy ? ` • ${r.followUpBy}` : ''}</span>}
+                          {r.status === 'DIBATALKAN' && r.followUpNote && <span className="block text-slate-500 mt-0.5">{r.followUpNote}</span>}
+                        </TableCell>
+                        {canManageMaint && (
+                          <TableCell className="text-right pr-4 whitespace-nowrap">
+                            {r.status === 'DILAPORKAN' && (
+                              <div className="flex justify-end gap-1.5">
+                                <Button size="sm" className="h-7 text-xs" onClick={() => {
+                                  const a = assets.find((x: any) => String(x.id) === String(r.assetId));
+                                  setLinkedReportId(r.id);
+                                  handleOpenAddModal({ ...(a || {}), id: r.assetId, name: r.assetName, unitCode: r.unitCode }, 'PERBAIKAN');
+                                  setFormState((f: any) => ({ ...f, title: r.title, notes: `Laporan ${r.ticketNumber} oleh ${r.reportedBy}${r.notes ? `: ${r.notes}` : ''}`, status: 'SEDANG_DIKERJAKAN' }));
+                                }}>Tindak Lanjuti</Button>
+                                <Button size="sm" variant="outline" className="h-7 text-xs text-rose-700" onClick={() => {
+                                  const reason = window.prompt('Alasan laporan ditolak (mis. barang tidak rusak / sudah ditangani):');
+                                  if (reason === null) return;
+                                  setMaintenances(maintenances.map((m: MaintenanceRecord) => (m.id === r.id ? { ...m, status: 'DIBATALKAN', followUpBy: getCurrentUser()?.name || '', followUpNote: reason || 'Ditolak' } as MaintenanceRecord : m)));
+                                }}>Tolak</Button>
+                              </div>
+                            )}
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -835,6 +919,7 @@ export default function Maintenance() {
                     )}
                   </div>
 
+                  {canManageMaint && (
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
                     <Button
                       onClick={() => {
@@ -855,6 +940,7 @@ export default function Maintenance() {
                       <Wrench className="w-3.5 h-3.5" />
                     </Button>
                   </div>
+                  )}
                 </div>
               ))
             )}
@@ -895,7 +981,7 @@ export default function Maintenance() {
                           rec.status === 'SEDANG_DIKERJAKAN' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' :
                           'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                         }`}>
-                          {rec.status === 'SELESAI' ? 'SELESAI' : rec.status === 'SEDANG_DIKERJAKAN' ? 'DIKERJAKAN' : 'TERJADWAL'}
+                          {rec.status === 'SELESAI' ? 'SELESAI' : rec.status === 'SEDANG_DIKERJAKAN' ? 'DIKERJAKAN' : rec.status === 'DILAPORKAN' ? 'LAPORAN' : rec.status === 'DIBATALKAN' ? 'DITOLAK' : 'TERJADWAL'}
                         </span>
                       </TableCell>
 
@@ -1476,6 +1562,7 @@ export default function Maintenance() {
           </div>
         </div>
       )}
+      {showReportModal && <ReportDamageModal onClose={() => setShowReportModal(false)} />}
     </div>
   );
 }

@@ -917,7 +917,12 @@ export interface BookLoan {
   borrowDate: string;
   dueDate: string;
   returnDate?: string;
-  status: 'DIPINJAM' | 'DIKEMBALIKAN' | 'TERLAMBAT';
+  status: 'MENUNGGU' | 'DIPINJAM' | 'DIKEMBALIKAN' | 'TERLAMBAT' | 'DITOLAK' | 'DIBATALKAN';
+  /** Pengajuan oleh guru/staf lewat aplikasi */
+  requestedBy?: string;
+  requestedById?: string;
+  requestDate?: string;
+  handledBy?: string;
   borrowCondition: 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT';
   returnCondition?: 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT' | 'HILANG';
   penaltyAmount?: number;
@@ -1565,7 +1570,14 @@ export interface MaintenanceRecord {
   serviceDate: string;
   nextDueDate?: string;
   intervalDays?: number;
-  status: 'SELESAI' | 'SEDANG_DIKERJAKAN' | 'TERJADWAL' | 'DIBATALKAN';
+  status: 'SELESAI' | 'SEDANG_DIKERJAKAN' | 'TERJADWAL' | 'DIBATALKAN' | 'DILAPORKAN';
+  /** Laporan kerusakan dari guru/staf */
+  reportedBy?: string;
+  reportedAt?: string;
+  damageLevel?: 'RUSAK_RINGAN' | 'RUSAK_BERAT';
+  followUpTicket?: string;
+  followUpBy?: string;
+  followUpNote?: string;
   previousCondition: 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT';
   resultCondition: 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT';
   cost: number;

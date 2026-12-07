@@ -1,7 +1,8 @@
+import ReportDamageModal from '../components/ReportDamageModal';
 import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
-import { canRemove } from '../store/permissions';
+import { canRemove, can } from '../store/permissions';
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/ui/input';
@@ -35,6 +36,10 @@ import { readSheetRows, mapAssetRows, nextAssetCode, downloadTemplate } from '..
 
 export default function Inventory() {
   const role = useCurrentRole();
+  // Guru & staf hanya melihat data; tambah/impor/ubah inventaris untuk pengelola aset
+  const canEditAssets = can(role, 'assets.edit');
+  const canReportDamage = can(role, 'maintenance.report');
+  const [reportFor, setReportFor] = useState<{ assetId?: string } | null>(null);
   const navigate = useNavigate();
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
@@ -395,6 +400,7 @@ export default function Inventory() {
 
   // Unit Modification Handlers
   const handleUpdateUnitCondition = (assetId: string, unitIndex: number, newCondition: 'BAIK' | 'RUSAK_RINGAN' | 'RUSAK_BERAT') => {
+    if (!canEditAssets) { alert('Perubahan data unit dilakukan oleh pengelola aset. Gunakan tombol Laporkan Kerusakan bila barang rusak.'); return; }
     setAssets(assets.map((asset: any) => {
       if (asset.id === assetId) {
         const units = ensureAssetUnits(asset);
@@ -419,6 +425,7 @@ export default function Inventory() {
   };
 
   const handleUpdateUnitBorrowable = (assetId: string, unitIndex: number, borrowable: boolean) => {
+    if (!canEditAssets) { alert('Perubahan data unit dilakukan oleh pengelola aset. Gunakan tombol Laporkan Kerusakan bila barang rusak.'); return; }
     setAssets(assets.map((asset: any) => {
       if (asset.id === assetId) {
         const units = ensureAssetUnits(asset);
@@ -439,6 +446,7 @@ export default function Inventory() {
   };
 
   const handleUpdateUnitNotes = (assetId: string, unitIndex: number, notes: string) => {
+    if (!canEditAssets) { alert('Perubahan data unit dilakukan oleh pengelola aset. Gunakan tombol Laporkan Kerusakan bila barang rusak.'); return; }
     setAssets(assets.map((asset: any) => {
       if (asset.id === assetId) {
         const units = ensureAssetUnits(asset);
@@ -650,6 +658,7 @@ export default function Inventory() {
             >
               <Printer className="w-4 h-4 mr-2" /> Cetak Label Massal
             </Button>
+{canEditAssets ? (<>
             <Button 
               onClick={() => downloadTemplate('asset')} 
               variant="outline" 
@@ -671,6 +680,11 @@ export default function Inventory() {
             >
               <Plus className="w-4 h-4 mr-1.5" /> Tambah Inventaris
             </Button>
+            </>) : canReportDamage && (
+              <Button onClick={() => setReportFor({})} className="hero-btn-primary">
+                <AlertTriangle className="w-4 h-4 mr-1.5" /> Laporkan Kerusakan
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -968,9 +982,14 @@ export default function Inventory() {
                             >
                               <QrCode className="w-4 h-4" />
                             </button>
-                            <button onClick={() => openEditForm(asset)} className="p-1 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors" title="Edit Data">
+                            {canReportDamage && (
+                              <button onClick={() => setReportFor({ assetId: asset.id })} className="p-1 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors" title="Laporkan Kerusakan">
+                                <AlertTriangle className="w-4 h-4" />
+                              </button>
+                            )}
+                            {canEditAssets && (<button onClick={() => openEditForm(asset)} className="p-1 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors" title="Edit Data">
                               <Pencil className="w-4 h-4" />
-                            </button>
+                            </button>)}
                             {canRemove(role, 'iq-assets') && (<button onClick={() => handleDelete(asset)} className="p-1 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors" title="Hapus Aset">
                               <Trash2 className="w-4 h-4" />
                             </button>)}
@@ -2431,6 +2450,7 @@ export default function Inventory() {
           onAddCustomEvent={handleAddCustomHistoryEvent}
         />
       )}
+      {reportFor && <ReportDamageModal presetAssetId={reportFor.assetId} onClose={() => setReportFor(null)} />}
     </div>
   );
 }
