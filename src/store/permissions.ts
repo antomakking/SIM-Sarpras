@@ -67,12 +67,14 @@ export type Permission =
   | 'facilities.manage'
   | 'rooms.manage'
   | 'books.manage'
+  | 'books.add'
   | 'loans.request'
   | 'loans.approve'
   | 'maintenance.report'
   | 'maintenance.manage'
   | 'maintenance.cost'
   | 'opname.count'
+  | 'opname.create'
   | 'opname.manage'
   | 'opname.approve'
   | 'procurement.propose'
@@ -106,7 +108,7 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
     'loans.approve', 'maintenance.report', 'maintenance.manage', 'opname.count', 'procurement.propose',
   ],
   [ROLE.STAFF]: ['assets.viewValue', 'loans.request', 'maintenance.report', 'procurement.propose'],
-  [ROLE.RECORDER]: ['assets.edit', 'consumables.edit', 'opname.count', 'maintenance.report'],
+  [ROLE.RECORDER]: ['assets.edit', 'consumables.edit', 'books.add', 'opname.create', 'opname.count', 'maintenance.report'],
 };
 
 export function can(role: string | undefined, perm: Permission): boolean {
@@ -182,7 +184,8 @@ export const WRITE_RULES: Record<string, WriteRule> = {
   'iq-consumables': { add: ['consumables.edit', 'procurement.receive'], update: ['consumables.edit', 'procurement.receive', 'opname.manage'], remove: ['assets.delete'] },
   // Data ruangan (tambah, ubah, hapus, urutan) hanya Admin Utama, Kepala Sekolah, dan Waka Sarpras
   'iq-rooms': { add: ['rooms.manage'], update: ['rooms.manage'], remove: ['rooms.manage'] },
-  'iq-books': { add: ['books.manage'], update: ['books.manage'], remove: ['books.manage'] },
+  // Petugas pencatat boleh menambah judul/eksemplar & melengkapi data buku (masuk antrean verifikasi); hapus & sirkulasi oleh pengelola
+  'iq-books': { add: ['books.manage', 'books.add'], update: ['books.manage', 'books.add'], remove: ['books.manage'] },
   'iq-book-loans': {
     // Guru & staf boleh mengajukan pinjam buku (status MENUNGGU); penyerahan buku oleh pengelola perpustakaan
     add: (item) => (item.status === 'MENUNGGU' ? ['loans.request', 'books.manage'] : ['books.manage']),
@@ -198,7 +201,8 @@ export const WRITE_RULES: Record<string, WriteRule> = {
     remove: ['maintenance.manage'],
   },
   'iq-stock-opnames': {
-    add: ['opname.manage'],
+    // Sesi opname dapat dibuat Waka Sarpras atau petugas pencatat aset
+    add: ['opname.manage', 'opname.create'],
     update: (b, a) => {
       if (b.status === a.status) return ['opname.count', 'opname.manage', 'opname.approve'];
       if (a.status === 'COMPLETED') return ['opname.approve'];

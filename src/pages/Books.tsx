@@ -51,6 +51,8 @@ export default function Books() {
   // Pengelola perpustakaan (Waka Sarpras, Kepala Lab, Admin) mengelola koleksi & sirkulasi;
   // guru & staf mengajukan pinjam buku untuk dirinya sendiri.
   const canManageBooks = can(role, 'books.manage');
+  // Petugas pencatat aset boleh menambah & melengkapi data buku (tanpa sirkulasi/hapus)
+  const canEditBooks = canManageBooks || can(role, 'books.add');
   const canRequestBook = can(role, 'loans.request');
   const me = getCurrentUser();
   const [requestBook, setRequestBook] = useState<Book | null>(null);
@@ -576,7 +578,7 @@ export default function Books() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
-            {canManageBooks && (<>
+            {canEditBooks && (<>
 <Button
               onClick={() => {
                 setShowBatchPrintModal(true);
@@ -921,7 +923,7 @@ export default function Books() {
                               >
                                 <CalendarClock className="w-3.5 h-3.5 text-[#EAF0F6]" /> Pinjam
                               </Button>
-                              {canManageBooks && (<Button
+                              {canEditBooks && (<Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => openEditBook(book)}
