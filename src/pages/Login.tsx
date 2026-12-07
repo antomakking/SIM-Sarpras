@@ -130,7 +130,7 @@ export default function Login() {
             <p className="flex gap-3"><FileBarChart className="w-5 h-5 shrink-0 text-[#a9bdd2]" /> Stok opname dan laporan resmi siap cetak, setiap perubahan tercatat atas nama penggunanya.</p>
           </div>
         </div>
-        <p className="text-xs text-[#a9bdd2]">Terhubung dengan SIM Pegawai — satu akun untuk kedua aplikasi.</p>
+        <p className="text-xs text-[#a9bdd2]">Terhubung dengan semua SIM SMK — satu akun untuk semua aplikasi.</p>
       </div>
 
       {/* Panel kanan: formulir masuk */}
