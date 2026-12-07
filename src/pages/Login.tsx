@@ -1,5 +1,5 @@
 import '@fontsource/amiri/arabic-400.css';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, LogIn, AlertCircle, CheckCircle2, Boxes, Workflow, FileBarChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/ui/input';
@@ -9,23 +9,76 @@ import { defaultCurrentUser } from '../store/data';
 import { login, logout } from '../store/auth';
 import { getMode } from '../store/sync';
 
-/** Dalil pembuka: larangan berkhianat (ghulul) atas harta amanah lembaga. */
+/** Dalil tentang amanah & menjaga harta lembaga; berganti setiap 3 detik. */
+const DALIL: { ar: string; pre: string; hl: string; post: string; src: string }[] = [
+  {
+    ar: 'إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا',
+    pre: '“Sesungguhnya Allah menyuruh kamu menyampaikan ', hl: 'amanat', post: ' kepada yang berhak menerimanya …”',
+    src: 'QS. An-Nisa: 58',
+  },
+  {
+    ar: 'إِنَّ اللَّهَ كَرِهَ لَكُمْ ثَلَاثًا: قِيلَ وَقَالَ، وَإِضَاعَةَ الْمَالِ، وَكَثْرَةَ السُّؤَالِ',
+    pre: '“Sesungguhnya Allah membenci tiga hal pada kalian: desas-desus (katanya dan katanya), ', hl: 'menyia-nyiakan harta', post: ', dan banyak bertanya (yang tidak bermanfaat).”',
+    src: 'HR. Bukhari no. 1477 dan Muslim no. 593',
+  },
+  {
+    ar: 'عَلَى الْيَدِ مَا أَخَذَتْ حَتَّى تُؤَدِّيَهُ',
+    pre: '“Tangan (yang mengambil/meminjam) ', hl: 'bertanggung jawab', post: ' atas apa yang diambilnya sampai ia mengembalikannya.”',
+    src: 'HR. Abu Dawud no. 3561, Tirmidzi no. 1266, Ibnu Majah no. 2400; dinilai shahih oleh Al-Hakim dan disepakati Adz-Dzahabi',
+  },
+  {
+    ar: 'وَمَن يَغْلُلْ يَأْتِ بِمَا غَلَّ يَوْمَ الْقِيَامَةِ',
+    pre: '“… Barangsiapa yang ', hl: 'berkhianat', post: ' (dalam urusan harta amanah/ghulul), maka pada hari kiamat ia akan datang membawa apa yang dikhianatkannya itu …”',
+    src: 'QS. Ali ‘Imran: 161',
+  },
+  {
+    ar: 'وَالَّذِينَ هُمْ لِأَمَانَاتِهِمْ وَعَهْدِهِمْ رَاعُونَ',
+    pre: '“Dan orang-orang yang ', hl: 'memelihara amanat-amanat', post: ' (yang dipikulnya) dan janjinya.”',
+    src: 'QS. Al-Mu’minun: 8',
+  },
+];
+
 function Hadith({ compact = false }: { compact?: boolean }) {
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setInterval(() => setIdx((i) => (i + 1) % DALIL.length), 3000);
+    return () => window.clearInterval(t);
+  }, [paused]);
+
   return (
-    <figure>
-      <p
-        lang="ar"
-        dir="rtl"
-        className={`font-['Amiri',serif] text-[#ccd9e6] leading-loose ${compact ? 'text-xl mb-1' : 'text-3xl mb-3'}`}
-      >
-        وَمَن يَغْلُلْ يَأْتِ بِمَا غَلَّ يَوْمَ الْقِيَامَةِ
-      </p>
-      <blockquote className={compact ? 'text-[15px] font-semibold leading-snug text-white' : 'text-2xl font-semibold leading-snug'}>
-        “… Barangsiapa yang <span className="text-[#ccd9e6]">berkhianat</span> (dalam urusan harta amanah/ghulul), maka pada hari kiamat ia akan
-        datang membawa apa yang dikhianatkannya itu …”
-      </blockquote>
-      <figcaption className={`mt-3 text-[#a9bdd2] ${compact ? 'text-[11px]' : 'text-xs'}`}>— QS. Ali &lsquo;Imran: 161</figcaption>
-    </figure>
+    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {/* Semua dalil ditumpuk di sel grid yang sama agar tinggi panel tetap (tidak melompat saat berganti) */}
+      <div className="grid" aria-live="polite">
+        {DALIL.map((d, i) => (
+          <figure
+            key={d.src}
+            aria-hidden={i !== idx}
+            className={`[grid-area:1/1] transition-opacity duration-700 motion-reduce:transition-none ${i === idx ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          >
+            <p lang="ar" dir="rtl" className={`font-['Amiri',serif] text-[#ccd9e6] leading-loose ${compact ? 'text-xl mb-1' : 'text-3xl mb-3'}`}>
+              {d.ar}
+            </p>
+            <blockquote className={compact ? 'text-[15px] font-semibold leading-snug text-white' : 'text-2xl font-semibold leading-snug'}>
+              {d.pre}<span className="text-[#ccd9e6]">{d.hl}</span>{d.post}
+            </blockquote>
+            <figcaption className={`mt-3 text-[#a9bdd2] ${compact ? 'text-[11px]' : 'text-xs'}`}>— {d.src}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className={`flex gap-1.5 ${compact ? 'mt-3' : 'mt-5'}`}>
+        {DALIL.map((d, i) => (
+          <button
+            key={d.src}
+            type="button"
+            aria-label={`Tampilkan dalil ${i + 1}: ${d.src}`}
+            onClick={() => setIdx(i)}
+            className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-[#ccd9e6]' : 'w-1.5 bg-white/30 hover:bg-white/50'}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
