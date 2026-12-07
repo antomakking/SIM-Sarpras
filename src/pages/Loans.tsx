@@ -110,6 +110,8 @@ export default function Loans() {
 
     const loanToSave = {
       ...newLoan,
+      // Status ditetapkan petugas; pengajuan dari guru/staf selalu menunggu persetujuan
+      status: canApproveLoans ? newLoan.status : 'MENUNGGU',
       itemName
     };
     
@@ -341,6 +343,7 @@ export default function Loans() {
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <label className="text-sm font-medium">Status</label>
+                  {canApproveLoans ? (
                   <select 
                     className="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     value={newLoan.status}
@@ -352,6 +355,14 @@ export default function Loans() {
                     <option value="SELESAI">Selesai / Dikembalikan</option>
                     <option value="TERLAMBAT">Terlambat</option>
                   </select>
+                  ) : (
+                    <>
+                      <div className="flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-50 dark:bg-slate-800/60 dark:border-slate-700 px-3 text-sm text-slate-600 dark:text-slate-300 cursor-not-allowed" aria-readonly="true">
+                        Menunggu Persetujuan
+                      </div>
+                      <p className="text-xs text-slate-500">Status diatur oleh petugas sarpras setelah pengajuan diperiksa.</p>
+                    </>
+                  )}
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <label className="text-sm font-medium">Catatan / Keperluan</label>

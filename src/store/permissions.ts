@@ -189,8 +189,8 @@ export const WRITE_RULES: Record<string, WriteRule> = {
     update: (b, a) => (b.status === 'MENUNGGU' && a.status === 'DIBATALKAN' ? ['loans.request', 'books.manage'] : ['books.manage']),
     remove: ['books.manage'],
   },
-  'iq-loans': { add: ['loans.request'], update: ['loans.approve'], remove: ['loans.approve'] },
-  'iq-bookings': { add: ['loans.request'], update: ['loans.approve', 'facilities.manage'], remove: ['loans.approve', 'facilities.manage'] },
+  'iq-loans': { add: (item) => (item.status === 'MENUNGGU' ? ['loans.request', 'loans.approve'] : ['loans.approve']), update: ['loans.approve'], remove: ['loans.approve'] },
+  'iq-bookings': { add: (item) => (item.status === 'PENDING' ? ['loans.request', 'loans.approve', 'facilities.manage'] : ['loans.approve', 'facilities.manage']), update: ['loans.approve', 'facilities.manage'], remove: ['loans.approve', 'facilities.manage'] },
   'iq-maintenances': {
     // Semua pengguna berwenang boleh melapor kerusakan (status DILAPORKAN, tanpa biaya); catatan servis oleh pengelola
     add: (item) => (item.status === 'DILAPORKAN' && !Number(item.cost) ? ['maintenance.report'] : ['maintenance.manage']),
