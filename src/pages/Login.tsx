@@ -1,3 +1,4 @@
+import '@fontsource/amiri/arabic-400.css';
 import React, { useState } from 'react';
 import { Eye, EyeOff, LogIn, AlertCircle, CheckCircle2, Boxes, Workflow, FileBarChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -8,15 +9,22 @@ import { defaultCurrentUser } from '../store/data';
 import { login, logout } from '../store/auth';
 import { getMode } from '../store/sync';
 
-/** Hadits pembuka: amanah menjaga aset lembaga. */
+/** Dalil pembuka: larangan berkhianat (ghulul) atas harta amanah lembaga. */
 function Hadith({ compact = false }: { compact?: boolean }) {
   return (
     <figure>
+      <p
+        lang="ar"
+        dir="rtl"
+        className={`font-['Amiri',serif] text-[#ccd9e6] leading-loose ${compact ? 'text-xl mb-1' : 'text-3xl mb-3'}`}
+      >
+        وَمَن يَغْلُلْ يَأْتِ بِمَا غَلَّ يَوْمَ الْقِيَامَةِ
+      </p>
       <blockquote className={compact ? 'text-[15px] font-semibold leading-snug text-white' : 'text-2xl font-semibold leading-snug'}>
-        “… Seorang pekerja/pengelola adalah <span className="text-[#ccd9e6]">penjaga</span> atas harta/aset tuannya (lembaganya), dan ia akan
-        dimintai pertanggungjawaban atas apa yang dijaganya.”
+        “… Barangsiapa yang <span className="text-[#ccd9e6]">berkhianat</span> (dalam urusan harta amanah/ghulul), maka pada hari kiamat ia akan
+        datang membawa apa yang dikhianatkannya itu …”
       </blockquote>
-      <figcaption className={`mt-3 text-[#a9bdd2] ${compact ? 'text-[11px]' : 'text-xs'}`}>— HR. Bukhari no. 893 dan Muslim no. 1829</figcaption>
+      <figcaption className={`mt-3 text-[#a9bdd2] ${compact ? 'text-[11px]' : 'text-xs'}`}>— QS. Ali &lsquo;Imran: 161</figcaption>
     </figure>
   );
 }
@@ -52,7 +60,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-white font-sans">
-      {/* Panel kiri: identitas & hadits (sama dengan SIM Pegawai) */}
+      {/* Panel kiri: identitas & dalil (sama dengan SIM Pegawai) */}
       <div className="hidden lg:flex flex-col justify-between bg-[#2a394a] text-white p-12">
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="" className="w-11 h-11 rounded-xl bg-white/90 p-1 object-contain" onError={(e) => (e.currentTarget.style.display = 'none')} />
@@ -75,7 +83,7 @@ export default function Login() {
       {/* Panel kanan: formulir masuk */}
       <div className="flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-4">
-          {/* Di HP panel kiri tersembunyi: tampilkan identitas & hadits secara ringkas */}
+          {/* Di HP panel kiri tersembunyi: tampilkan identitas & dalil secara ringkas */}
           <div className="lg:hidden rounded-2xl bg-[#2a394a] text-white p-5 space-y-4">
             <div className="flex items-center gap-3">
               <img src="/logo.png" alt="" className="w-10 h-10 rounded-xl bg-white/90 p-1 object-contain" onError={(e) => (e.currentTarget.style.display = 'none')} />
