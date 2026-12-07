@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import '@fontsource/amiri/arabic-400.css';
+import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, LogIn, AlertCircle, CheckCircle2, Boxes, Workflow, FileBarChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/ui/input';
@@ -8,16 +9,76 @@ import { defaultCurrentUser } from '../store/data';
 import { login, logout } from '../store/auth';
 import { getMode } from '../store/sync';
 
-/** Hadits pembuka: amanah menjaga aset lembaga. */
+/** Dalil tentang amanah & menjaga harta lembaga; berganti setiap 3 detik. */
+const DALIL: { ar: string; pre: string; hl: string; post: string; src: string }[] = [
+  {
+    ar: 'إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا',
+    pre: '“Sesungguhnya Allah menyuruh kamu menyampaikan ', hl: 'amanat', post: ' kepada yang berhak menerimanya …”',
+    src: 'QS. An-Nisa: 58',
+  },
+  {
+    ar: 'إِنَّ اللَّهَ كَرِهَ لَكُمْ ثَلَاثًا: قِيلَ وَقَالَ، وَإِضَاعَةَ الْمَالِ، وَكَثْرَةَ السُّؤَالِ',
+    pre: '“Sesungguhnya Allah membenci tiga hal pada kalian: desas-desus (katanya dan katanya), ', hl: 'menyia-nyiakan harta', post: ', dan banyak bertanya (yang tidak bermanfaat).”',
+    src: 'HR. Bukhari no. 1477 dan Muslim no. 593',
+  },
+  {
+    ar: 'عَلَى الْيَدِ مَا أَخَذَتْ حَتَّى تُؤَدِّيَهُ',
+    pre: '“Tangan (yang mengambil/meminjam) ', hl: 'bertanggung jawab', post: ' atas apa yang diambilnya sampai ia mengembalikannya.”',
+    src: 'HR. Abu Dawud no. 3561, Tirmidzi no. 1266, Ibnu Majah no. 2400; dinilai shahih oleh Al-Hakim dan disepakati Adz-Dzahabi',
+  },
+  {
+    ar: 'وَمَن يَغْلُلْ يَأْتِ بِمَا غَلَّ يَوْمَ الْقِيَامَةِ',
+    pre: '“… Barangsiapa yang ', hl: 'berkhianat', post: ' (dalam urusan harta amanah/ghulul), maka pada hari kiamat ia akan datang membawa apa yang dikhianatkannya itu …”',
+    src: 'QS. Ali ‘Imran: 161',
+  },
+  {
+    ar: 'وَالَّذِينَ هُمْ لِأَمَانَاتِهِمْ وَعَهْدِهِمْ رَاعُونَ',
+    pre: '“Dan orang-orang yang ', hl: 'memelihara amanat-amanat', post: ' (yang dipikulnya) dan janjinya.”',
+    src: 'QS. Al-Mu’minun: 8',
+  },
+];
+
 function Hadith({ compact = false }: { compact?: boolean }) {
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setInterval(() => setIdx((i) => (i + 1) % DALIL.length), 3000);
+    return () => window.clearInterval(t);
+  }, [paused]);
+
   return (
-    <figure>
-      <blockquote className={compact ? 'text-[15px] font-semibold leading-snug text-white' : 'text-2xl font-semibold leading-snug'}>
-        “… Seorang pekerja/pengelola adalah <span className="text-[#ccd9e6]">penjaga</span> atas harta/aset tuannya (lembaganya), dan ia akan
-        dimintai pertanggungjawaban atas apa yang dijaganya.”
-      </blockquote>
-      <figcaption className={`mt-3 text-[#a9bdd2] ${compact ? 'text-[11px]' : 'text-xs'}`}>— HR. Bukhari no. 893 dan Muslim no. 1829</figcaption>
-    </figure>
+    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {/* Semua dalil ditumpuk di sel grid yang sama agar tinggi panel tetap (tidak melompat saat berganti) */}
+      <div className="grid" aria-live="polite">
+        {DALIL.map((d, i) => (
+          <figure
+            key={d.src}
+            aria-hidden={i !== idx}
+            className={`[grid-area:1/1] transition-opacity duration-700 motion-reduce:transition-none ${i === idx ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          >
+            <p lang="ar" dir="rtl" className={`font-['Amiri',serif] text-[#ccd9e6] leading-loose ${compact ? 'text-xl mb-1' : 'text-3xl mb-3'}`}>
+              {d.ar}
+            </p>
+            <blockquote className={compact ? 'text-[15px] font-semibold leading-snug text-white' : 'text-2xl font-semibold leading-snug'}>
+              {d.pre}<span className="text-[#ccd9e6]">{d.hl}</span>{d.post}
+            </blockquote>
+            <figcaption className={`mt-3 text-[#a9bdd2] ${compact ? 'text-[11px]' : 'text-xs'}`}>— {d.src}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className={`flex gap-1.5 ${compact ? 'mt-3' : 'mt-5'}`}>
+        {DALIL.map((d, i) => (
+          <button
+            key={d.src}
+            type="button"
+            aria-label={`Tampilkan dalil ${i + 1}: ${d.src}`}
+            onClick={() => setIdx(i)}
+            className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-[#ccd9e6]' : 'w-1.5 bg-white/30 hover:bg-white/50'}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -52,7 +113,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-white font-sans">
-      {/* Panel kiri: identitas & hadits (sama dengan SIM Pegawai) */}
+      {/* Panel kiri: identitas & dalil (sama dengan SIM Pegawai) */}
       <div className="hidden lg:flex flex-col justify-between bg-[#2a394a] text-white p-12">
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="" className="w-11 h-11 rounded-xl bg-white/90 p-1 object-contain" onError={(e) => (e.currentTarget.style.display = 'none')} />
@@ -75,7 +136,7 @@ export default function Login() {
       {/* Panel kanan: formulir masuk */}
       <div className="flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-4">
-          {/* Di HP panel kiri tersembunyi: tampilkan identitas & hadits secara ringkas */}
+          {/* Di HP panel kiri tersembunyi: tampilkan identitas & dalil secara ringkas */}
           <div className="lg:hidden rounded-2xl bg-[#2a394a] text-white p-5 space-y-4">
             <div className="flex items-center gap-3">
               <img src="/logo.png" alt="" className="w-10 h-10 rounded-xl bg-white/90 p-1 object-contain" onError={(e) => (e.currentTarget.style.display = 'none')} />
