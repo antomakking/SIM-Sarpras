@@ -41,7 +41,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login(email.trim(), password);
-      setSuccessMessage(`Selamat datang, ${user.name}! Mengalihkan ke dashboard...`);
+      setSuccessMessage(`Selamat datang, ${user.name}! Mengalihkan ke beranda...`);
       setTimeout(() => navigate('/', { replace: true }), 400);
     } catch (err: any) {
       setErrorMessage(err?.message || 'Gagal login. Periksa koneksi ke server sekolah.');
@@ -97,7 +97,7 @@ export default function Login() {
               <div className="p-3 rounded-lg border border-[#ccd9e6] bg-[#f3f6fa] text-xs text-slate-700 space-y-2">
                 <p>Sesi aktif: <strong className="text-slate-900">{currentUser.name}</strong> ({currentUser.role})</p>
                 <div className="flex gap-2">
-                  <Button type="button" size="sm" className="h-8 flex-1" onClick={() => navigate('/')}>Lanjut ke Dashboard</Button>
+                  <Button type="button" size="sm" className="h-8 flex-1" onClick={() => navigate('/')}>Lanjut ke Beranda</Button>
                   <Button type="button" size="sm" variant="outline" className="h-8" onClick={async () => { await logout(); setSuccessMessage(null); setErrorMessage(null); }}>Ganti Akun</Button>
                 </div>
               </div>

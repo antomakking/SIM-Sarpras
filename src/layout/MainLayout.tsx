@@ -18,7 +18,7 @@ import ChangePasswordModal from '../components/ChangePasswordModal';
 type SidebarLink = { name: string; to: string; icon: React.ComponentType<{ className?: string }> };
 
 const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
-  { label: 'Utama', links: [{ name: 'Dashboard', to: '/', icon: LayoutDashboard }] },
+  { label: 'Utama', links: [{ name: 'Beranda', to: '/', icon: LayoutDashboard }] },
   {
     label: 'Siklus Aset',
     links: [

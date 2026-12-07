@@ -2195,7 +2195,7 @@ export const initialUsers: UserAccount[] = [
     status: 'Aktif',
     isSignatory: true,
     signatoryTitle: 'Kepala Sekolah',
-    description: 'Akses baca menyeluruh untuk dashboard analitik, nilai aset, depresiasi, serta approval pengadaan & disposal aset.'
+    description: 'Akses baca menyeluruh untuk beranda analitik, nilai aset, depresiasi, serta approval pengadaan & disposal aset.'
   },
   { 
     id: '3', 
