@@ -17,6 +17,7 @@ export const STORE_META = {
   'iq-signatory-settings': { menu: 'Pengaturan Sistem', itemLabel: 'pengaturan penandatangan' },
   'iq-users': { menu: 'Kelola Pengguna', itemLabel: 'pengguna' },
   'iq-reviews': { menu: 'Verifikasi Input Data', itemLabel: 'catatan pemeriksaan' },
+  'iq-feedback': { menu: 'Masukan & Usulan', itemLabel: 'masukan/usulan' },
 } as const;
 
 export type StoreKey = keyof typeof STORE_META;

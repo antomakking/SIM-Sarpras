@@ -22,6 +22,7 @@ const Procurement = lazy(() => import('./pages/Procurement'));
 const Disposals = lazy(() => import('./pages/Disposals'));
 const SystemSettings = lazy(() => import('./pages/SystemSettings'));
 const InputReviews = lazy(() => import('./pages/InputReviews'));
+const Feedback = lazy(() => import('./pages/Feedback'));
 
 function Loading({ text = 'Memuat…' }: { text?: string }) {
   return (
@@ -67,6 +68,7 @@ export default function App() {
                 <Route path="reviews" element={<InputReviews />} />
                 <Route path="users" element={<UserManagement />} />
                 <Route path="settings" element={<SystemSettings />} />
+                <Route path="feedback" element={<Feedback />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
               <Route path="*" element={<Navigate to="/login" replace />} />

@@ -85,30 +85,32 @@ export type Permission =
   | 'disposal.manage'
   | 'disposal.verify'
   | 'disposal.approve'
-  | 'disposal.proceeds';
+  | 'disposal.proceeds'
+  | 'feedback.submit'
+  | 'feedback.manage';
 
 const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
   [ROLE.ADMIN]: 'ALL',
   [ROLE.HEADMASTER]: [
     'logs.view', 'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report',
-    'opname.approve', 'procurement.approve', 'disposal.approve', 'rooms.manage',
+    'opname.approve', 'procurement.approve', 'disposal.approve', 'rooms.manage', 'feedback.submit', 'feedback.manage',
   ],
   [ROLE.WAKA]: [
     'logs.view', 'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
     'facilities.manage', 'rooms.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
     'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
-    'disposal.manage', 'disposal.verify',
+    'disposal.manage', 'disposal.verify', 'feedback.submit',
   ],
   [ROLE.BENDAHARA]: [
     'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report', 'maintenance.cost',
-    'procurement.verifyBudget', 'procurement.purchase', 'disposal.verify', 'disposal.proceeds',
+    'procurement.verifyBudget', 'procurement.purchase', 'disposal.verify', 'disposal.proceeds', 'feedback.submit',
   ],
   [ROLE.LAB]: [
     'reports.view', 'assets.edit', 'assets.viewValue', 'consumables.edit', 'books.manage', 'loans.request',
-    'loans.approve', 'maintenance.report', 'maintenance.manage', 'opname.count', 'procurement.propose',
+    'loans.approve', 'maintenance.report', 'maintenance.manage', 'opname.count', 'procurement.propose', 'feedback.submit',
   ],
-  [ROLE.STAFF]: ['assets.viewValue', 'loans.request', 'maintenance.report', 'procurement.propose'],
-  [ROLE.RECORDER]: ['assets.edit', 'consumables.edit', 'books.add', 'opname.create', 'opname.count', 'maintenance.report'],
+  [ROLE.STAFF]: ['assets.viewValue', 'loans.request', 'maintenance.report', 'procurement.propose', 'feedback.submit'],
+  [ROLE.RECORDER]: ['assets.edit', 'consumables.edit', 'books.add', 'opname.create', 'opname.count', 'maintenance.report', 'feedback.submit'],
 };
 
 export function can(role: string | undefined, perm: Permission): boolean {
@@ -140,6 +142,7 @@ const ROUTE_ACCESS: Record<string, Permission[] | 'ALL'> = {
   '/reviews': ['review.input'],
   '/users': ['users.manage'],
   '/settings': ['settings.manage'],
+  '/feedback': 'ALL',
 };
 
 export function canAccessRoute(role: string | undefined, path: string): boolean {
@@ -233,6 +236,13 @@ export const WRITE_RULES: Record<string, WriteRule> = {
     remove: ['users.manage'],
   },
   'iq-reviews': { add: ['users.manage'], update: ['review.input'], remove: ['users.manage'] },
+  'iq-feedback': {
+    // Semua pengguna boleh mengirim masukan (status DIKIRIM) dan membatalkannya sebelum diterima;
+    // penerimaan, tindak lanjut, penyelesaian, dan penolakan oleh Admin Utama / Kepala Sekolah
+    add: (item) => (item.status === 'DIKIRIM' ? ['feedback.submit', 'feedback.manage'] : ['feedback.manage']),
+    update: (b, a) => (b.status === 'DIKIRIM' && a.status === 'DIBATALKAN' ? ['feedback.submit', 'feedback.manage'] : ['feedback.manage']),
+    remove: ['feedback.manage'],
+  },
   'iq-signatory-settings': { add: ['settings.manage'], update: ['settings.manage'], remove: ['settings.manage'] },
 };
 
