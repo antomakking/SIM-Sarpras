@@ -12,6 +12,7 @@ import { ALL_ROLES, ROLE, can, checkWrite, isAdminRole, isRecorderRole, normaliz
 import { diffCollections, itemLabel } from '../src/store/merge';
 import { SDM_OWNED_FIELDS, applyPegawai, linkInfo, suggestRole } from './sdm';
 import type { PegawaiLite } from './storage';
+import { DriveError, driveConfigured, drivePhoto, drivePing, driveTrash, driveUpload, isDriveId } from './drive';
 
 const SESSION_DAYS = 7;
 const COOKIE = 'sarpras_sid';
@@ -517,6 +518,82 @@ export function createApp(storage: Storage) {
     if (!menu || !action) return res.status(400).json({ error: 'menu & action wajib diisi' });
     await storage.addLogs([{ ...actor(req.user!), menu: String(menu), action: String(action), target: String(target || '-'), details: String(details || '') }]);
     res.json({ ok: true });
+  }));
+
+  /* ------------------------- Foto barang (Google Drive) ------------------------ */
+
+  /** Peran yang boleh menambah/mengubah data aset juga boleh mengunggah fotonya. */
+  const PHOTO_WRITERS: Permission[] = ['assets.edit', 'procurement.receive', 'facilities.manage', 'maintenance.manage', 'opname.manage'];
+  const requirePhotoWriter = h(async (req, res, next) => {
+    const user = await currentUser(req);
+    if (!user) return res.status(401).json({ error: 'Sesi berakhir. Silakan login kembali.' });
+    if (!PHOTO_WRITERS.some((p) => can(user.role, p))) return res.status(403).json({ error: 'Anda tidak memiliki akses untuk mengunggah foto barang.' });
+    req.user = user;
+    next();
+  });
+  const driveFail = (res: Response, e: unknown) => {
+    if (e instanceof DriveError) return res.status(e.status).json({ error: e.message });
+    throw e;
+  };
+  const clean = (v: unknown, max = 80) => String(v ?? '').replace(/[\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+  app.get('/api/photos/status', requireAuth, (_req, res) => res.json({ configured: driveConfigured() }));
+
+  app.post('/api/photos', requirePhotoWriter, h(async (req, res) => {
+    const { assetCode, assetName, mime, data, kind } = req.body || {};
+    if (!/^image\/(jpeg|png|webp)$/.test(String(mime))) return res.status(400).json({ error: 'Format foto harus JPG, PNG, atau WEBP.' });
+    if (typeof data !== 'string' || !data.length) return res.status(400).json({ error: 'Foto kosong.' });
+    const bytes = Math.floor((data.length * 3) / 4);
+    if (bytes > 3 * 1024 * 1024) return res.status(413).json({ error: 'Ukuran foto maksimal 3 MB.' });
+    const code = clean(assetCode, 40) || 'TANPA-KODE';
+    const stamp = new Date(Date.now() + 8 * 3600_000).toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    const ext = String(mime).split('/')[1].replace('jpeg', 'jpg');
+    const thumb = kind === 'thumb';
+    try {
+      const out = await driveUpload({
+        folder: code,
+        name: `${code} - ${clean(assetName, 60) || 'Barang'} - ${stamp}${thumb ? ' (kecil)' : ''}.${ext}`,
+        mime: String(mime),
+        data,
+        description: `${code} | ${clean(assetName, 80)} | diunggah ${req.user!.name}`,
+      });
+      if (!thumb) {
+        await storage.addLogs([{ ...actor(req.user!), menu: 'Inventaris Sarpras', action: 'Unggah Foto', target: code, details: `Foto ${clean(assetName, 80)} disimpan di Google Drive` }]);
+      }
+      res.json({ fileId: out.id, url: out.url });
+    } catch (e) {
+      driveFail(res, e);
+    }
+  }));
+
+  app.get('/api/photos/:id', requireAuth, h(async (req, res) => {
+    if (!isDriveId(req.params.id)) return res.status(400).json({ error: 'ID foto tidak valid.' });
+    try {
+      const { mime, buf } = await drivePhoto(req.params.id);
+      res.setHeader('Content-Type', mime);
+      res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      res.send(buf);
+    } catch (e) {
+      driveFail(res, e);
+    }
+  }));
+
+  app.delete('/api/photos/:id', requirePhotoWriter, h(async (req, res) => {
+    if (!isDriveId(req.params.id)) return res.status(400).json({ error: 'ID foto tidak valid.' });
+    try {
+      await driveTrash(req.params.id);
+      res.json({ ok: true });
+    } catch (e) {
+      driveFail(res, e);
+    }
+  }));
+
+  app.post('/api/admin/drive-test', requireAdmin, h(async (_req, res) => {
+    try {
+      res.json({ ok: true, ...(await drivePing()) });
+    } catch (e) {
+      driveFail(res, e);
+    }
   }));
 
   /* ------------------------------ Administrasi ------------------------------ */

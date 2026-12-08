@@ -1,3 +1,4 @@
+import { PhotoStrip } from '../components/AssetPhotos';
 import { localIsoDate } from '../lib/utils';
 import React, { useEffect, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
@@ -266,6 +267,7 @@ export default function Scanner() {
                       <Box className="w-4 h-4 text-emerald-600" />
                       <span>{matchedAsset.name} {matchedUnit ? `(Unit #${matchedUnit.unitNumber} - ${matchedUnit.unitCode})` : ''}</span>
                     </div>
+                    {matchedAsset.photos?.length > 0 && <PhotoStrip photos={matchedAsset.photos} title={matchedAsset.name} size="lg" />}
                     <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
                       <div className="flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-slate-400" />
