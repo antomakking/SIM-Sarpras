@@ -49,6 +49,7 @@ if (distDir) {
       },
     }),
   );
+  app.get('/assets/*', (_req, res) => res.status(404).send('Berkas tidak ditemukan'));
   app.get('*', (_req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(distDir, 'index.html'));

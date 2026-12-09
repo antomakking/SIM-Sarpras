@@ -12,6 +12,25 @@
     <meta property="og:description" content="Sistem Informasi Manajemen Sarana dan Prasarana SMK IT Ibnul Qayyim." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      /* Bila berkas tampilan (CSS/JS) gagal dimuat, mis. tepat saat versi baru diterapkan, muat ulang sekali. */
+      (function () {
+        var KEY = 'iq-asset-retry';
+        function retry() {
+          try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) {}
+          location.reload();
+        }
+        window.addEventListener('vite:preloadError', function (e) { e.preventDefault(); retry(); });
+        window.addEventListener('load', function () {
+          var links = [].slice.call(document.querySelectorAll('link[rel="stylesheet"]'));
+          var ok = links.every(function (l) {
+            try { return !!l.sheet && l.sheet.cssRules.length > 0; } catch (e) { return true; }
+          });
+          if (!ok) return retry();
+          setTimeout(function () { try { sessionStorage.removeItem(KEY); } catch (e) {} }, 3000);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

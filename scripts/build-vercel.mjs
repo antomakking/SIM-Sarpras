@@ -43,6 +43,8 @@ fs.writeFileSync(
         { src: '^/api/(.*)$', dest: '/api?__p=$1' },
         { src: '^/assets/(.*)$', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },
         { handle: 'filesystem' },
+        // Berkas aset lama/tidak ada jangan dijawab dengan index.html (tampilan jadi tanpa gaya); kembalikan 404
+        { src: '^/assets/(.*)$', status: 404, dest: '/404.txt' },
         { src: '^/(.*)$', dest: '/index.html' },
       ],
     },
