@@ -2,7 +2,8 @@ import { conditionSummary, getAssetConditionStats } from '../lib/assetUtils';
 import { localIsoDate } from '../lib/utils';
 import { needsRoutineService, getServiceSchedule } from '../lib/assetUtils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
-import { can } from '../store/permissions';
+import { can, normalizeRole, ROLE } from '../store/permissions';
+import RecorderInputMonitor from '../components/RecorderInputMonitor';
 import React, { useState } from 'react';
 import { Card } from '../components/ui/card';
 import QuickActions from '../components/QuickActions';
@@ -79,6 +80,7 @@ export default function Dashboard() {
   const [consumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [loans, setLoans] = useLocalStorage('iq-loans', initialLoans);
   const canApproveLoans = can(useCurrentRole(), 'loans.approve');
+  const showInputMonitor = ([ROLE.HEADMASTER, ROLE.ADMIN] as string[]).includes(normalizeRole(useCurrentRole()));
   const [books] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
   const navigate = useNavigate();
@@ -359,6 +361,8 @@ export default function Dashboard() {
         </div>
       </div>
       
+      {showInputMonitor && <RecorderInputMonitor />}
+
       {/* ========================================================================= */}
       {/* PRIMARY DASHBOARD SUMMARY CARDS VIEW (Total Assets, Damaged Items, Pending Loans) */}
       {/* ========================================================================= */}
