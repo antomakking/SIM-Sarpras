@@ -1,3 +1,4 @@
+import QuantityPicker from '../components/QuantityPicker';
 import RupiahInput from '../components/RupiahInput';
 import ItemTypePicker from '../components/ItemTypePicker';
 import { findItemType, itemTypeFromAssetCode, nextCodeForType } from '../lib/itemTypes';
@@ -2042,13 +2043,7 @@ export default function Inventory() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Jumlah Unit *</label>
-                  <Input 
-                    type="number" 
-                    required 
-                    min="1" 
-                    value={newAsset.quantity} 
-                    onChange={e => setNewAsset({...newAsset, quantity: parseInt(e.target.value) || 1})} 
-                  />
+                  <QuantityPicker value={newAsset.quantity} onChange={(n) => setNewAsset({...newAsset, quantity: n})} />
                   <p className="text-[11px] text-slate-400">Setiap unit barang akan otomatis dibuatkan nomor label mandiri.</p>
                 </div>
                 {canSetPrice ? (

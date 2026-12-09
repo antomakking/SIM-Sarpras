@@ -1,3 +1,4 @@
+import QuantityPicker from '../components/QuantityPicker';
 import RupiahInput from '../components/RupiahInput';
 import { getCurrentUser } from '../store/auth';
 import { DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
@@ -1465,16 +1466,9 @@ export default function Facilities() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 col-span-2">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Jumlah Unit</label>
-                    <input
-                      type="number"
-                      min="1"
-                      className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                      value={newRoomAsset.quantity}
-                      onChange={(e) => setNewRoomAsset({...newRoomAsset, quantity: parseInt(e.target.value) || 1})}
-                      required
-                    />
+                    <QuantityPicker size="sm" value={newRoomAsset.quantity} onChange={(n) => setNewRoomAsset({...newRoomAsset, quantity: n})} />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Harga Satuan (Rp)</label>
