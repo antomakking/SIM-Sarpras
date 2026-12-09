@@ -97,7 +97,7 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
     'opname.approve', 'procurement.approve', 'disposal.approve', 'rooms.manage', 'feedback.submit', 'feedback.manage',
   ],
   [ROLE.WAKA]: [
-    'logs.view', 'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
+    'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
     'facilities.manage', 'rooms.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
     'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
     'disposal.manage', 'disposal.verify', 'feedback.submit',
