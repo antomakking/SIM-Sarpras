@@ -1,3 +1,4 @@
+import RupiahInput from '../components/RupiahInput';
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, FileDown, Eye, ClipboardCheck, CheckCircle2, XCircle, Gavel, AlertTriangle, Wallet } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -404,7 +405,7 @@ export default function Disposals() {
             {action.kind === 'proceeds' && (
               <>
                 <p className="text-xs text-slate-500">Dicatat oleh Bendahara sebagai penerimaan hasil penjualan barang milik sekolah (disetor sesuai ketentuan yayasan/kas daerah).</p>
-                <Field label="Nilai diterima (Rp) *"><Input type="number" min={0} value={actForm.proceeds} onChange={(e) => setActForm({ ...actForm, proceeds: e.target.value })} /></Field>
+                <Field label="Nilai diterima (Rp) *"><RupiahInput value={actForm.proceeds} onChange={(n) => setActForm({ ...actForm, proceeds: n ? String(n) : '' })} /></Field>
                 <Field label="Nomor bukti setor / kuitansi"><Input value={actForm.receiptNo} onChange={(e) => setActForm({ ...actForm, receiptNo: e.target.value })} /></Field>
                 <Field label="Catatan"><Input value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} /></Field>
               </>
@@ -414,7 +415,7 @@ export default function Disposals() {
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Tanggal pelaksanaan"><Input type="date" value={actForm.date} onChange={(e) => setActForm({ ...actForm, date: e.target.value })} /></Field>
                   <Field label="Nomor Berita Acara *"><Input value={actForm.baNumber} onChange={(e) => setActForm({ ...actForm, baNumber: e.target.value })} placeholder="mis. 005/BA-PHS/SMKIT/XII/2026" /></Field>
-                  {(action.doc.method === 'PENJUALAN') && <Field label="Hasil penjualan (Rp)"><Input type="number" min={0} value={actForm.proceeds} onChange={(e) => setActForm({ ...actForm, proceeds: e.target.value })} /></Field>}
+                  {(action.doc.method === 'PENJUALAN') && <Field label="Hasil penjualan (Rp)"><RupiahInput value={actForm.proceeds} onChange={(n) => setActForm({ ...actForm, proceeds: n ? String(n) : '' })} /></Field>}
                   {(action.doc.method === 'HIBAH' || action.doc.method === 'PENJUALAN' || action.doc.method === 'TUKAR_MENUKAR') && <Field label="Penerima / pembeli"><Input value={actForm.recipient} onChange={(e) => setActForm({ ...actForm, recipient: e.target.value })} /></Field>}
                 </div>
                 <Field label="Catatan"><textarea className={textareaCls} value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} /></Field>

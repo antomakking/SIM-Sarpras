@@ -1,3 +1,4 @@
+import RupiahInput from '../components/RupiahInput';
 import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
 import { localIsoDate } from '../lib/utils';
@@ -1306,13 +1307,7 @@ export default function Maintenance() {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Biaya Servis / Jasa (Rp)</label>
-                  <Input
-                    type="number"
-                    value={formState.cost}
-                    onChange={(e) => setFormState({ ...formState, cost: Number(e.target.value) })}
-                    placeholder="Contoh: 150000"
-                    className="h-10 text-xs rounded-xl"
-                  />
+                  <RupiahInput value={formState.cost} onChange={(n) => setFormState({ ...formState, cost: n })} placeholder="Contoh: 150.000" className="rounded-xl" />
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">

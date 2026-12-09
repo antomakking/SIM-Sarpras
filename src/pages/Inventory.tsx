@@ -1,3 +1,4 @@
+import RupiahInput from '../components/RupiahInput';
 import ItemTypePicker from '../components/ItemTypePicker';
 import { findItemType, itemTypeFromAssetCode, nextCodeForType } from '../lib/itemTypes';
 import { PhotoEditor, PhotoLightbox, PhotoStrip, PhotoThumb } from '../components/AssetPhotos';
@@ -2053,8 +2054,8 @@ export default function Inventory() {
                 {canSetPrice ? (
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Nilai Satuan (Rp)</label>
-                  <Input type="number" min={0} value={newAsset.price} onChange={e => setNewAsset({...newAsset, price: parseInt(e.target.value) || 0})} />
-                  <p className="text-[11px] text-slate-400">Kosongkan (0) bila belum diketahui: barang masuk daftar &quot;Nilai Belum Diisi&quot;.</p>
+                  <RupiahInput value={newAsset.price} onChange={(n) => setNewAsset({...newAsset, price: n})} />
+                  <p className="text-[11px] text-slate-400">Kosongkan bila belum diketahui: barang masuk daftar &quot;Nilai Belum Diisi&quot;.</p>
                 </div>
                 ) : (
                 <div className="space-y-2">

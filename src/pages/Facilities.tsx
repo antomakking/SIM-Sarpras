@@ -1,3 +1,4 @@
+import RupiahInput from '../components/RupiahInput';
 import { getCurrentUser } from '../store/auth';
 import { DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
 import ItemTypePicker from '../components/ItemTypePicker';
@@ -1478,13 +1479,7 @@ export default function Facilities() {
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Harga Satuan (Rp)</label>
                     {canSetPrice ? (
-                    <input
-                      type="number"
-                      min="0"
-                      className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                      value={newRoomAsset.price}
-                      onChange={(e) => setNewRoomAsset({...newRoomAsset, price: parseInt(e.target.value) || 0})}
-                    />
+                    <RupiahInput size="sm" value={newRoomAsset.price} onChange={(n) => setNewRoomAsset({...newRoomAsset, price: n})} />
                     ) : (
                     <div className="h-9 flex items-center rounded-md border border-dashed border-slate-300 dark:border-slate-700 px-3 text-[11px] text-slate-500">Diisi oleh Bendahara</div>
                     )}
