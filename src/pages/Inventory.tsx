@@ -32,8 +32,11 @@ import {
   FundingSource, 
   AssetUnit,
   isValueMasked,
+  isPriceMissing,
   MASKED_VALUE
 } from '../lib/assetUtils';
+import { getCurrentUser } from '../store/auth';
+import PriceFillPanel from '../components/PriceFillPanel';
 import AssetHistoryModal from '../components/AssetHistoryModal';
 import { readSheetRows, mapAssetRows, nextAssetCode, downloadTemplate } from '../utils/excelImport';
 
@@ -42,6 +45,7 @@ export default function Inventory() {
   // Guru & staf hanya melihat data; tambah/impor/ubah inventaris untuk pengelola aset
   const canEditAssets = can(role, 'assets.edit');
   const canReportDamage = can(role, 'maintenance.report');
+  const canSetPrice = can(role, 'assets.price');
   const [reportFor, setReportFor] = useState<{ assetId?: string } | null>(null);
   const navigate = useNavigate();
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
@@ -343,7 +347,9 @@ export default function Inventory() {
       // Update existing while preserving or syncing units
       setAssets(assets.map((a: any) => {
         if (a.id === editingId) {
-          const updatedAsset = { ...newAsset, id: editingId, quantity: qty };
+          const updatedAsset: any = { ...newAsset, id: editingId, quantity: qty };
+          if (canSetPrice && Number(updatedAsset.price) !== Number(a.price)) Object.assign(updatedAsset, priceStamp(updatedAsset.price));
+          if (!canSetPrice) Object.assign(updatedAsset, { price: a.price, priceStatus: a.priceStatus, priceSetBy: a.priceSetBy, priceSetAt: a.priceSetAt });
           const syncedUnits = ensureAssetUnits(updatedAsset);
           return { ...updatedAsset, units: syncedUnits };
         }
@@ -361,7 +367,8 @@ export default function Inventory() {
         ...newAsset,
         id,
         assetCode: code,
-        quantity: qty
+        quantity: qty,
+        ...(canSetPrice && Number(newAsset.price) > 0 ? priceStamp(newAsset.price) : { price: 0, priceStatus: 'BELUM' }),
       };
       assetToAdd.units = ensureAssetUnits(assetToAdd);
       setAssets([assetToAdd, ...assets]);
@@ -371,6 +378,14 @@ export default function Inventory() {
     setEditingId(null);
     setNewAsset(defaultAsset);
   };
+
+  /** Tanda bahwa nilai satuan sudah ditetapkan (oleh Bendahara/Admin). */
+  const priceStamp = (price: unknown) => ({
+    price: Math.max(0, parseInt(String(price)) || 0),
+    priceStatus: 'OK' as const,
+    priceSetBy: getCurrentUser()?.name || role,
+    priceSetAt: new Date().toISOString(),
+  });
 
   /** Tutup formulir tanpa menyimpan: foto yang baru diunggah di formulir ini dipindah ke Sampah Drive. */
   const closeForm = () => {
@@ -657,6 +672,10 @@ export default function Inventory() {
     <div className="space-y-6 print:m-0 print:p-0">
       {/* Hidden File Input for Excel Import */}
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx, .xls, .csv" onChange={handleFileChange} />
+
+      {canSetPrice && (
+        <PriceFillPanel assets={assets} setAssets={setAssets as any} defaultOpen={new URLSearchParams(window.location.search).get('nilai') === 'kosong'} />
+      )}
 
       {/* Header Area with Deep Forest Teal & Golden Amber Theme */}
       <div className="page-hero print:hidden">
@@ -993,7 +1012,7 @@ export default function Inventory() {
                         </TableCell>
 
                         <TableCell className="text-right font-semibold text-slate-800 dark:text-slate-200">
-                          {formatRupiah(asset.price)}
+                          {isPriceMissing(asset) ? <span className="inline-block text-[10px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-0.5">Belum diisi</span> : formatRupiah(asset.price)}
                         </TableCell>
                         <TableCell className="text-slate-600 dark:text-slate-300">
                           {asset.location}
@@ -2035,10 +2054,18 @@ export default function Inventory() {
                   />
                   <p className="text-[11px] text-slate-400">Setiap unit barang akan otomatis dibuatkan nomor label mandiri.</p>
                 </div>
-                {!isValueMasked() && (
+                {canSetPrice ? (
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Nilai Satuan (Rp)</label>
-                  <Input type="number" value={newAsset.price} onChange={e => setNewAsset({...newAsset, price: parseInt(e.target.value) || 0})} />
+                  <Input type="number" min={0} value={newAsset.price} onChange={e => setNewAsset({...newAsset, price: parseInt(e.target.value) || 0})} />
+                  <p className="text-[11px] text-slate-400">Kosongkan (0) bila belum diketahui: barang masuk daftar &quot;Nilai Belum Diisi&quot;.</p>
+                </div>
+                ) : (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Nilai Satuan (Rp)</label>
+                  <div className="text-xs rounded-md border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-slate-500">
+                    {editingId && !isPriceMissing(newAsset as any) ? 'Sudah ditetapkan Bendahara.' : 'Diisi oleh Bendahara. Barang ini otomatis masuk pengingat di akun Bendahara.'}
+                  </div>
                 </div>
                 )}
                 <div className="space-y-2">

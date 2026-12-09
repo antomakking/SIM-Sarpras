@@ -56,7 +56,16 @@ export interface Asset {
   units?: AssetUnit[];
   history?: AssetHistoryEvent[];
   photos?: AssetPhoto[];
+  /** BELUM: nilai satuan menunggu diisi Bendahara; OK: sudah ditetapkan */
+  priceStatus?: 'BELUM' | 'OK';
+  priceSetBy?: string;
+  priceSetAt?: string;
+  priceNote?: string;
 }
+
+/** Nilai satuan belum diisi Bendahara (barang baru dari pencatat, atau bernilai 0 tanpa konfirmasi). */
+export const isPriceMissing = (a: { price?: unknown; priceStatus?: string }) =>
+  a.priceStatus === 'BELUM' || (!a.priceStatus && !(Number(a.price) > 0));
 
 export type AssetHistoryEventType = 
   | 'ACQUISITION'       // Pengadaan / Perolehan Awal

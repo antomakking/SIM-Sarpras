@@ -63,6 +63,7 @@ export type Permission =
   | 'assets.edit'
   | 'assets.delete'
   | 'assets.viewValue'
+  | 'assets.price'
   | 'consumables.edit'
   | 'facilities.manage'
   | 'rooms.manage'
@@ -102,7 +103,7 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
     'disposal.manage', 'disposal.verify', 'feedback.submit',
   ],
   [ROLE.BENDAHARA]: [
-    'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report', 'maintenance.cost',
+    'reports.view', 'assets.viewValue', 'assets.price', 'loans.request', 'maintenance.report', 'maintenance.cost',
     'procurement.verifyBudget', 'procurement.purchase', 'disposal.verify', 'disposal.proceeds', 'feedback.submit',
   ],
   [ROLE.LAB]: [
@@ -163,6 +164,17 @@ interface WriteRule {
   remove: Permission[];
 }
 
+const PRICE_FIELDS = new Set(['price', 'priceStatus', 'priceSetBy', 'priceSetAt', 'priceNote']);
+/** Perubahan aset yang hanya menyentuh kolom nilai satuan. */
+function onlyPriceChanged(b: any, a: any) {
+  const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]);
+  for (const k of keys) {
+    if (PRICE_FIELDS.has(k)) continue;
+    if (JSON.stringify(b?.[k]) !== JSON.stringify(a?.[k])) return false;
+  }
+  return true;
+}
+
 const ASSET_WRITERS: Permission[] = ['assets.edit', 'maintenance.manage', 'procurement.receive', 'opname.manage', 'facilities.manage', 'loans.approve'];
 
 const PROCUREMENT_TRANSITIONS: Record<string, Permission[]> = {
@@ -183,7 +195,12 @@ const DISPOSAL_TRANSITIONS: Record<string, Permission[]> = {
 };
 
 export const WRITE_RULES: Record<string, WriteRule> = {
-  'iq-assets': { add: ['assets.edit', 'procurement.receive'], update: ASSET_WRITERS, remove: ['assets.delete', 'disposal.manage'] },
+  'iq-assets': {
+    add: ['assets.edit', 'procurement.receive'],
+    // Bendahara hanya boleh melengkapi nilai satuan (harga) barang
+    update: (b, a) => (onlyPriceChanged(b, a) ? [...ASSET_WRITERS, 'assets.price'] : ASSET_WRITERS),
+    remove: ['assets.delete', 'disposal.manage'],
+  },
   'iq-consumables': { add: ['consumables.edit', 'procurement.receive'], update: ['consumables.edit', 'procurement.receive', 'opname.manage'], remove: ['assets.delete'] },
   // Data ruangan (tambah, ubah, hapus, urutan) hanya Admin Utama, Kepala Sekolah, dan Waka Sarpras
   'iq-rooms': { add: ['rooms.manage'], update: ['rooms.manage'], remove: ['rooms.manage'] },

@@ -10,9 +10,10 @@ import { initialAssets, initialConsumables, initialRooms, defaultCurrentUser, in
 import { initialProcurements, initialDisposals } from '../store/lifecycleData';
 import { logout } from '../store/auth';
 import { getMode, getStatus, subscribeStatus } from '../store/sync';
-import { canAccessRoute, can } from '../store/permissions';
+import { canAccessRoute, can, normalizeRole, ROLE } from '../store/permissions';
 import { setValueMask } from '../lib/assetUtils';
 import { buildNotifications } from '../lib/notifications';
+import { isPriceMissing } from '../lib/assetUtils';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 
 type SidebarLink = { name: string; to: string; icon: React.ComponentType<{ className?: string }> };
@@ -123,6 +124,8 @@ export default function MainLayout() {
   const visibleGroups = sidebarGroups
     .map((g) => ({ ...g, links: g.links.filter((l) => canAccessRoute(currentUser?.role, l.to)) }))
     .filter((g) => g.links.length);
+
+  const priceMissingCount = React.useMemo(() => (can(currentUser?.role, 'assets.price') ? assets.filter(isPriceMissing).length : 0), [assets, currentUser?.role]);
 
   const notifications = React.useMemo(
     () =>
@@ -427,6 +430,12 @@ export default function MainLayout() {
                <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-900 dark:text-amber-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
                  <span className="flex items-center gap-2"><KeyRound className="w-4 h-4 shrink-0" /> Akun Anda masih memakai kata sandi bawaan. Demi keamanan data sekolah, segera ganti kata sandi.</span>
                  <Button size="sm" onClick={() => setShowChangePassword(true)} className="bg-amber-500 hover:bg-amber-600 text-slate-950 h-8 text-xs font-bold">Ganti Sekarang</Button>
+               </div>
+             )}
+             {priceMissingCount > 0 && normalizeRole(currentUser?.role) === ROLE.BENDAHARA && !location.pathname.startsWith('/inventory') && (
+               <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-900 dark:text-rose-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                 <span className="flex items-center gap-2"><AlertOctagon className="w-4 h-4 shrink-0" /> {priceMissingCount} barang inventaris belum memiliki nilai satuan. Mohon segera dilengkapi.</span>
+                 <Button size="sm" onClick={() => navigate('/inventory?nilai=kosong')} className="bg-rose-600 hover:bg-rose-700 text-white h-8 text-xs font-bold">Isi Nilai Sekarang</Button>
                </div>
              )}
              <Outlet />
