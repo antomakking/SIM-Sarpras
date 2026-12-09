@@ -108,7 +108,7 @@ export default function SdmSyncPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center-safe justify-center z-50 p-3 sm:p-4 overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-5xl my-6 border border-slate-100 dark:border-slate-800">
         <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 rounded-t-2xl flex items-start justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800">
           <div>

@@ -1511,7 +1511,7 @@ export default function Books() {
       {/* MODAL: TAMBAH / EDIT JUDUL BUKU                                           */}
       {/* ========================================================================= */}
       {showAddBookModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl p-6 shadow-2xl space-y-5 my-8">
             <div className="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
@@ -1695,7 +1695,7 @@ export default function Books() {
       {/* MODAL: FORM PEMINJAMAN BUKU                                               */}
       {/* ========================================================================= */}
       {showLoanModal && selectedBookForLoan && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
@@ -1840,7 +1840,7 @@ export default function Books() {
       {/* MODAL: PROSES PENGEMBALIAN BUKU                                            */}
       {/* ========================================================================= */}
       {showReturnModal && selectedLoanForReturn && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
@@ -1935,7 +1935,7 @@ export default function Books() {
           .flatMap(b => b.copies.map(c => ({ book: b, copy: c })));
 
         return (
-          <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto print:p-0 print:bg-white print:fixed print:inset-0">
+          <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center-safe justify-center p-2 sm:p-4 z-50 overflow-y-auto print:p-0 print:bg-white print:fixed print:inset-0">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden print:border-none print:shadow-none print:max-w-none print:max-h-none print:overflow-visible">
               {/* Modal Header */}
               <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-950/60 shrink-0 print:hidden">
@@ -2109,7 +2109,7 @@ export default function Books() {
       {/* MODAL: PRATINJAU & CETAK 1 LABEL QR CODE EKSEMPLAR                         */}
       {/* ========================================================================= */}
       {selectedLabelForModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto print:p-0 print:bg-white print:fixed print:inset-0">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 overflow-y-auto print:p-0 print:bg-white print:fixed print:inset-0">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5 print:border-none print:shadow-none print:p-0 print:w-auto">
             <div className="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-800 print:hidden">
               <div className="flex items-center gap-2">
@@ -2222,7 +2222,7 @@ export default function Books() {
       )}
       {/* Modal Konfirmasi Hapus Judul Buku */}
       {deleteTargetBook && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-center animate-in zoom-in-95 duration-200">
             <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-4 border border-rose-200 dark:border-rose-800">
               <Trash2 className="w-7 h-7" />
@@ -2277,7 +2277,7 @@ export default function Books() {
         </div>
       )}
       {requestBook && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 overflow-y-auto print:hidden">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center-safe justify-center z-50 p-3 overflow-y-auto print:hidden">
           <form onSubmit={submitBookRequest} className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-md my-6 p-5 space-y-4 border border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-lg font-bold text-slate-800 dark:text-white">Ajukan Pinjam Buku</h3>

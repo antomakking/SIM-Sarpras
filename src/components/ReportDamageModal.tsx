@@ -74,7 +74,7 @@ export default function ReportDamageModal({ presetAssetId, presetUnitCode, onClo
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto print:hidden">
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center-safe justify-center z-50 p-3 sm:p-4 overflow-y-auto print:hidden">
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-lg my-6 border border-slate-100 dark:border-slate-800">
         <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800">
           <div>

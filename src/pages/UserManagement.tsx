@@ -296,7 +296,7 @@ export default function UserManagement() {
 
       {/* Add/Edit Modal */}
       {showAddForm && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 max-w-lg w-full relative my-8 border border-slate-100 dark:border-slate-800">
             <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600" onClick={() => { setShowAddForm(false); setEditingId(null); setNewUser(defaultUser); }}>
               <X className="h-5 w-5" />
@@ -405,7 +405,7 @@ export default function UserManagement() {
       )}
       {/* Modal Konfirmasi Hapus Pengguna */}
       {deleteTargetUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-center animate-in zoom-in-95 duration-200">
             <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-4 border border-rose-200 dark:border-rose-800">
               <Trash2 className="w-7 h-7" />

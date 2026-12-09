@@ -42,7 +42,7 @@ export function PhotoLightbox({ photos, start = 0, title, onClose }: { photos: A
   }, [photos.length, onClose]);
   if (!p) return null;
   return (
-    <div className="fixed inset-0 z-[70] bg-slate-950/90 flex flex-col items-center justify-center p-4 print:hidden" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] bg-slate-950/90 flex flex-col items-center-safe justify-center p-4 print:hidden" onClick={onClose}>
       <div className="w-full max-w-4xl flex items-center justify-between text-white mb-3" onClick={(e) => e.stopPropagation()}>
         <div className="text-sm">
           <p className="font-semibold">{title}</p>
