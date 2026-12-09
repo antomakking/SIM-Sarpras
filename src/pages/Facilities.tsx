@@ -292,6 +292,7 @@ export default function Facilities() {
   const [isQuickAddAssetOpen, setIsQuickAddAssetOpen] = useState(false);
   const [newRoomAsset, setNewRoomAsset] = useState<any>({
     itemType: '',
+    itemTypeId: '',
     depreciationGroup: DEP_K1,
     assetCode: '',
     name: '',
@@ -418,7 +419,7 @@ export default function Facilities() {
       responsible: newRoomAsset.responsible || selectedRoomForInventory.name,
       fundingSource: (canSetPrice ? newRoomAsset.fundingSource : '') as any,
       depreciationGroup: newRoomAsset.depreciationGroup || DEP_K1,
-      ...(newRoomAsset.itemType ? { itemType: newRoomAsset.itemType, isBorrowable: newRoomAsset.isBorrowable } : {}),
+      ...(newRoomAsset.itemType ? { itemType: newRoomAsset.itemType, itemTypeId: newRoomAsset.itemTypeId, isBorrowable: newRoomAsset.isBorrowable } : {}),
       units
     };
 
@@ -426,6 +427,7 @@ export default function Facilities() {
     setIsQuickAddAssetOpen(false);
     setNewRoomAsset({
       itemType: '',
+    itemTypeId: '',
       depreciationGroup: DEP_K1,
       assetCode: '',
       name: '',
@@ -1403,17 +1405,18 @@ export default function Facilities() {
               <form onSubmit={handleQuickAddAssetToRoom} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Barang</label>
-                  <ItemTypePicker compact value={newRoomAsset.itemType} onChange={(code) => {
+                  <ItemTypePicker compact value={newRoomAsset.itemTypeId || newRoomAsset.itemType} onChange={(code) => {
                       const t = findItemType(code);
                       setNewRoomAsset((prev: any) => t ? {
                         ...prev,
                         itemType: t.code,
-                        name: !prev.name || prev.name === findItemType(prev.itemType)?.label ? t.label : prev.name,
+                        itemTypeId: t.id,
+                        name: !prev.name || prev.name === findItemType(prev.itemTypeId || prev.itemType)?.label ? t.label : prev.name,
                         category: t.category,
                         depreciationGroup: t.depreciation,
                         isBorrowable: t.borrowable,
                         assetCode: nextCodeForType(assets.map((a: any) => String(a.assetCode)), t.code),
-                      } : { ...prev, itemType: '' });
+                      } : { ...prev, itemType: '', itemTypeId: '' });
                   }} />
                   <p className="text-[10px] text-slate-500">Kode aset, kategori, izin pinjam, dan kelompok penyusutan terisi otomatis.</p>
                 </div>
