@@ -11,7 +11,11 @@ export const DEP_K1 = 'Kelompok 1 (4 Tahun / 25%)';
 export const DEP_K2 = 'Kelompok 2 (8 Tahun / 12.5%)';
 
 export interface ItemType {
+  /** Pengenal unik pilihan: kode jenis, atau kode:rincian untuk sub-jenis (mis. KS:2) */
+  id: string;
   code: string;
+  /** Rincian/sub-jenis, mis. 'Kursi guru'. Kode induk tetap memakai kode jenis. */
+  variant?: boolean;
   label: string;
   group: string;
   category: string;
@@ -27,9 +31,9 @@ const BORROWABLE = new Set([
 ]);
 
 const T = (group: string, category: string, depreciation: string, rows: [string, string, string?][]): ItemType[] =>
-  rows.map(([code, label, dep]) => ({ code, label, group, category, depreciation: dep || depreciation, borrowable: BORROWABLE.has(code) }));
+  rows.map(([code, label, dep]) => ({ id: code, code, label, group, category, depreciation: dep || depreciation, borrowable: BORROWABLE.has(code) }));
 
-export const ITEM_TYPES: ItemType[] = [
+const BASE_TYPES: ItemType[] = [
   ...T('A. Furnitur dan Perabot', 'Furnitur', DEP_K1, [
     ['MJ', 'Meja'],
     ['MB', 'Meja baca perpustakaan'],
@@ -136,9 +140,53 @@ export const ITEM_TYPES: ItemType[] = [
   ]),
 ];
 
+/**
+ * Rincian jenis barang (sub-jenis). Kode induk tetap sama dengan jenisnya (mis. semua kursi = KS),
+ * tetapi nama barang, izin pinjam, dan kelompok penyusutan bisa lebih tepat.
+ * [nama rincian, bisa dipinjam?, kelompok penyusutan]
+ */
+type V = [string, boolean?, string?];
+const VARIANTS: Record<string, V[]> = {
+  MJ: [['Meja siswa'], ['Meja guru'], ['Meja kerja / kantor'], ['Meja rapat'], ['Meja komputer'], ['Meja praktik / laboratorium'], ['Meja resepsionis / layanan'], ['Meja lipat', true], ['Meja kantin']],
+  KS: [['Kursi siswa'], ['Kursi guru'], ['Kursi kantor / putar'], ['Kursi tamu'], ['Kursi rapat'], ['Kursi laboratorium'], ['Kursi lipat', true], ['Kursi plastik', true], ['Bangku panjang / kursi tunggu']],
+  LM: [['Lemari arsip'], ['Lemari buku'], ['Lemari pakaian / jubah'], ['Lemari kaca / display'], ['Lemari besi', false, DEP_K2], ['Lemari alat / laboratorium']],
+  RK: [['Rak buku'], ['Rak arsip'], ['Rak barang / gudang'], ['Rak besi', false, DEP_K2], ['Rak dinding']],
+  SF: [['Sofa tamu'], ['Sofa ruang pimpinan']],
+  WB: [['Papan tulis whiteboard'], ['Papan tulis kapur'], ['Papan tulis kaca'], ['Papan tulis beroda', true]],
+  PC: [['PC laboratorium siswa'], ['PC kantor / guru'], ['PC all-in-one']],
+  LP: [['Laptop guru', true], ['Laptop siswa / laboratorium', true], ['Laptop kantor / administrasi', true]],
+  MN: [['Monitor komputer'], ['Monitor besar / display']],
+  PRN: [['Printer inkjet'], ['Printer laser'], ['Printer multifungsi (scan & fotokopi)'], ['Printer label / struk']],
+  AC: [['AC split'], ['AC standing / floor'], ['AC kaset / plafon']],
+  KP: [['Kipas angin dinding'], ['Kipas angin berdiri', true], ['Kipas angin plafon'], ['Kipas angin meja', true]],
+  TV: [['TV kelas'], ['TV ruang kantor / tamu']],
+  SB: [['Speaker aktif', true], ['Speaker portabel / wireless', true], ['Speaker plafon / kelas', false]],
+  MK: [['Mikrofon wireless', true], ['Mikrofon kabel', true], ['Mikrofon podium / meja', true]],
+  KMR: [['Kamera DSLR / mirrorless', true], ['Kamera video / camcorder', true], ['Webcam', true]],
+  BOL: [['Bola sepak', true], ['Bola futsal', true], ['Bola voli', true], ['Bola basket', true]],
+  KRP: [['Karpet ruangan'], ['Karpet masjid / musala']],
+  JM: [['Jam dinding'], ['Jam digital / waktu salat']],
+};
+
+export const ITEM_TYPES: ItemType[] = BASE_TYPES.flatMap((t) => {
+  const vs = VARIANTS[t.code];
+  if (!vs) return [t];
+  const rinci: ItemType[] = vs.map(([label, borrowable, dep], i) => ({
+    ...t,
+    id: `${t.code}:${i + 1}`,
+    label,
+    variant: true,
+    borrowable: borrowable ?? t.borrowable,
+    depreciation: dep || t.depreciation,
+  }));
+  // Pilihan umum tetap ada untuk yang tidak cocok dengan rincian mana pun
+  return [...rinci, { ...t, label: `${t.label.split(' (')[0]} lainnya` }];
+});
+
 export const ITEM_TYPE_GROUPS = Array.from(new Set(ITEM_TYPES.map((t) => t.group)));
 
-export const findItemType = (code?: string) => ITEM_TYPES.find((t) => t.code === code);
+/** Cari pilihan jenis barang berdasarkan pengenal (KS:2) atau kode jenis (KS). */
+export const findItemType = (id?: string) => (id ? ITEM_TYPES.find((t) => t.id === id) || ITEM_TYPES.find((t) => t.code === id && !t.variant) : undefined);
 
 /** Tebak jenis barang dari kode aset yang sudah ada, mis. INV-MJ-002-01 → MJ. */
 export function itemTypeFromAssetCode(assetCode?: string) {

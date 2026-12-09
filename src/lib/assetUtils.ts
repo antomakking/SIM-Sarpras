@@ -36,6 +36,8 @@ export interface Asset {
   assetCode: string;
   /** Kode jenis barang sesuai pedoman, mis. MJ, AC, KS */
   itemType?: string;
+  /** Pilihan rincian jenis, mis. KS:2 (Kursi guru) */
+  itemTypeId?: string;
   name: string;
   category: string;
   location: string;

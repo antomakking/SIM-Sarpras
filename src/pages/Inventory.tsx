@@ -135,6 +135,7 @@ export default function Inventory() {
   
   const defaultAsset = {
     itemType: '',
+    itemTypeId: '',
     assetCode: '',
     name: '', 
     category: 'Elektronik', 
@@ -400,15 +401,16 @@ export default function Inventory() {
   };
 
   /** Pilih jenis barang: isi kode induk berikutnya, kategori, dan kelompok penyusutan secara otomatis. */
-  const applyItemType = (code: string) => {
-    const t = findItemType(code);
+  const applyItemType = (id: string) => {
+    const t = findItemType(id);
     setNewAsset((prev: any) => {
-      if (!t) return { ...prev, itemType: '' };
+      if (!t) return { ...prev, itemType: '', itemTypeId: '' };
       const others = assets.filter((a: any) => a.id !== editingId).map((a: any) => String(a.assetCode));
       return {
         ...prev,
         itemType: t.code,
-        name: editingId ? prev.name : (!prev.name || prev.name === findItemType(prev.itemType)?.label ? t.label : prev.name),
+        itemTypeId: t.id,
+        name: editingId ? prev.name : (!prev.name || prev.name === findItemType(prev.itemTypeId || prev.itemType)?.label ? t.label : prev.name),
         category: t.category,
         depreciationGroup: t.depreciation,
         isBorrowable: t.borrowable,
@@ -2005,7 +2007,7 @@ export default function Inventory() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2 md:col-span-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900 p-3">
                   <label className="text-sm font-medium">Jenis Barang</label>
-                  <ItemTypePicker value={(newAsset as any).itemType} onChange={applyItemType} />
+                  <ItemTypePicker value={(newAsset as any).itemTypeId || (newAsset as any).itemType} onChange={applyItemType} />
                   <p className="text-[11px] text-slate-500">
                     {editingId
                       ? 'Kode induk barang yang sudah tercatat tidak diubah. Kategori, izin peminjaman, dan kelompok penyusutan menyesuaikan jenis yang dipilih.'

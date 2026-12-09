@@ -29,6 +29,7 @@ const ALIASES: Record<string, string> = {
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ');
 const optionText = (t: ItemType) => (t.label.startsWith(t.code + ' ') || t.label.includes(`(${t.code})`) ? t.label : `${t.label} (${t.code})`);
 
+
 /**
  * Pilihan jenis barang dengan pencarian cepat: ketik beberapa huruf (mis. "lem", "kur", "ac")
  * dan pilihan yang cocok langsung muncul. Bisa juga membuka daftar lengkap per golongan.
@@ -69,12 +70,12 @@ export default function ItemTypePicker({ value, onChange, compact }: { value?: s
     })
       .filter(Boolean)
       .sort((a, b) => a!.score - b!.score)
-      .slice(0, 8)
+      .slice(0, 12)
       .map((x) => x!.t);
   }, [term, active]);
 
   const pick = (t: ItemType) => {
-    onChange(t.code);
+    onChange(t.id);
     setQ('');
     setOpen(false);
     setBrowse(false);
@@ -154,7 +155,7 @@ export default function ItemTypePicker({ value, onChange, compact }: { value?: s
       )}
 
       {open && !browse && term.length > 0 && (
-        <div className="absolute z-30 mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-xl overflow-hidden">
+        <div className="absolute z-30 mt-1 w-full max-h-80 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-xl">
           {!active ? (
             <p className="px-3 py-2.5 text-xs text-slate-400">Ketik minimal 3 huruf…</p>
           ) : matches.length === 0 ? (
@@ -164,7 +165,7 @@ export default function ItemTypePicker({ value, onChange, compact }: { value?: s
           ) : (
             matches.map((t, i) => (
               <button
-                key={t.code}
+                key={t.id}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(t)}
@@ -187,7 +188,7 @@ export default function ItemTypePicker({ value, onChange, compact }: { value?: s
             <div key={g}>
               <p className="sticky top-0 bg-slate-100 dark:bg-slate-900 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">{g}</p>
               {ITEM_TYPES.filter((t) => t.group === g).map((t) => (
-                <button key={t.code} type="button" onClick={() => pick(t)} className="w-full text-left px-3 py-2 text-sm flex justify-between gap-2 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+                <button key={t.id} type="button" onClick={() => pick(t)} className="w-full text-left px-3 py-2 text-sm flex justify-between gap-2 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
                   <span>{t.label}</span>
                   <b className="font-mono text-[11px] text-slate-500">{t.code}</b>
                 </button>
