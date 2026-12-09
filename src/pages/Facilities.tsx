@@ -1,5 +1,6 @@
 import { getCurrentUser } from '../store/auth';
-import { ITEM_TYPES, ITEM_TYPE_GROUPS, DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
+import { DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
+import ItemTypePicker from '../components/ItemTypePicker';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
 import { useSdmDirectory } from '../lib/sdmDirectory';
@@ -1402,11 +1403,8 @@ export default function Facilities() {
               <form onSubmit={handleQuickAddAssetToRoom} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Barang</label>
-                  <select
-                    className="w-full h-9 rounded-md border border-slate-200 bg-white px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                    value={newRoomAsset.itemType || ''}
-                    onChange={(e) => {
-                      const t = findItemType(e.target.value);
+                  <ItemTypePicker compact value={newRoomAsset.itemType} onChange={(code) => {
+                      const t = findItemType(code);
                       setNewRoomAsset((prev: any) => t ? {
                         ...prev,
                         itemType: t.code,
@@ -1415,15 +1413,7 @@ export default function Facilities() {
                         depreciationGroup: t.depreciation,
                         assetCode: nextCodeForType(assets.map((a: any) => String(a.assetCode)), t.code),
                       } : { ...prev, itemType: '' });
-                    }}
-                  >
-                    <option value="">-- Pilih jenis barang (mis. AC, Meja, Kursi) --</option>
-                    {ITEM_TYPE_GROUPS.map(g => (
-                      <optgroup key={g} label={g}>
-                        {ITEM_TYPES.filter(t => t.group === g).map(t => <option key={t.code} value={t.code}>{t.label.includes(`(${t.code})`) || t.label.startsWith(t.code + ' ') ? t.label : `${t.label} (${t.code})`}</option>)}
-                      </optgroup>
-                    ))}
-                  </select>
+                  }} />
                   <p className="text-[10px] text-slate-500">Kode aset, kategori, dan kelompok penyusutan terisi otomatis.</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
