@@ -1,7 +1,7 @@
 import QuantityPicker from '../components/QuantityPicker';
 import RupiahInput from '../components/RupiahInput';
 import { getCurrentUser } from '../store/auth';
-import { DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
+import { DEP_K1, findItemType, nextCodeForType, nameForType } from '../lib/itemTypes';
 import ItemTypePicker from '../components/ItemTypePicker';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
@@ -1413,12 +1413,12 @@ export default function Facilities() {
                         ...prev,
                         itemType: t.code,
                         itemTypeId: t.id,
-                        name: !prev.name || prev.name === findItemType(prev.itemTypeId || prev.itemType)?.label ? t.label : prev.name,
+                        name: nameForType(prev.name, prev.itemTypeId || prev.itemType || prev.lastItemTypeId, t),
                         category: t.category,
                         depreciationGroup: t.depreciation,
                         isBorrowable: t.borrowable,
                         assetCode: nextCodeForType(assets.map((a: any) => String(a.assetCode)), t.code),
-                      } : { ...prev, itemType: '', itemTypeId: '' });
+                      } : { ...prev, itemType: '', itemTypeId: '', lastItemTypeId: prev.itemTypeId || prev.itemType || prev.lastItemTypeId });
                   }} />
                   <p className="text-[10px] text-slate-500">Kode aset, kategori, izin pinjam, dan kelompok penyusutan terisi otomatis.</p>
                 </div>

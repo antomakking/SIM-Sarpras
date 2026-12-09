@@ -204,3 +204,18 @@ export function nextCodeForType(existingCodes: string[], typeCode: string) {
   }
   return `INV-${typeCode}-${String(max + 1).padStart(3, '0')}`;
 }
+
+/**
+ * Nama barang saat jenis barang diganti: ikut berganti bila masih kosong, sama dengan nama jenis
+ * sebelumnya, atau diawali nama jenis sebelumnya (tambahan seperti merek tetap dipertahankan).
+ * Nama yang diketik sendiri dan tidak terkait jenis mana pun dibiarkan.
+ */
+export function nameForType(prevName: string | undefined, prevTypeId: string | undefined, next: ItemType) {
+  const name = String(prevName || '');
+  if (!name.trim()) return next.label;
+  const prevLabel = findItemType(prevTypeId)?.label;
+  if (prevLabel && name.toLowerCase().startsWith(prevLabel.toLowerCase())) return next.label + name.slice(prevLabel.length);
+  const auto = [...ITEM_TYPES].sort((a, b) => b.label.length - a.label.length).find((t) => name.toLowerCase().startsWith(t.label.toLowerCase()));
+  if (auto) return next.label + name.slice(auto.label.length);
+  return name;
+}
