@@ -1,3 +1,4 @@
+import { ITEM_TYPES, ITEM_TYPE_GROUPS, DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
 import { useSdmDirectory } from '../lib/sdmDirectory';
@@ -286,7 +287,9 @@ export default function Facilities() {
 
   // Quick Add Asset directly to Room
   const [isQuickAddAssetOpen, setIsQuickAddAssetOpen] = useState(false);
-  const [newRoomAsset, setNewRoomAsset] = useState({
+  const [newRoomAsset, setNewRoomAsset] = useState<any>({
+    itemType: '',
+    depreciationGroup: DEP_K1,
     assetCode: '',
     name: '',
     category: 'Elektronik',
@@ -376,6 +379,10 @@ export default function Facilities() {
   const handleQuickAddAssetToRoom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRoomForInventory || !newRoomAsset.name || !newRoomAsset.assetCode) return;
+    if (assets.some((a: any) => String(a.assetCode).toUpperCase() === String(newRoomAsset.assetCode).toUpperCase())) {
+      alert(`Kode aset ${newRoomAsset.assetCode} sudah dipakai. Pilih ulang jenis barang agar nomor berikutnya dibuat otomatis.`);
+      return;
+    }
 
     const qty = Math.max(1, parseInt(String(newRoomAsset.quantity)) || 1);
     const newId = 'ast-' + Date.now().toString();
@@ -405,13 +412,16 @@ export default function Facilities() {
       purchaseDate: localIsoDate(),
       responsible: newRoomAsset.responsible || selectedRoomForInventory.name,
       fundingSource: newRoomAsset.fundingSource as any,
-      depreciationGroup: 'Kelompok 1 (4 Tahun / 25%)',
+      depreciationGroup: newRoomAsset.depreciationGroup || DEP_K1,
+      ...(newRoomAsset.itemType ? { itemType: newRoomAsset.itemType } : {}),
       units
     };
 
     setAssets([...assets, newAssetObj]);
     setIsQuickAddAssetOpen(false);
     setNewRoomAsset({
+      itemType: '',
+      depreciationGroup: DEP_K1,
       assetCode: '',
       name: '',
       category: 'Elektronik',
@@ -1386,6 +1396,32 @@ export default function Facilities() {
             </CardHeader>
             <CardContent className="pt-5">
               <form onSubmit={handleQuickAddAssetToRoom} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Barang</label>
+                  <select
+                    className="w-full h-9 rounded-md border border-slate-200 bg-white px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                    value={newRoomAsset.itemType || ''}
+                    onChange={(e) => {
+                      const t = findItemType(e.target.value);
+                      setNewRoomAsset((prev: any) => t ? {
+                        ...prev,
+                        itemType: t.code,
+                        name: !prev.name || prev.name === findItemType(prev.itemType)?.label ? t.label : prev.name,
+                        category: t.category,
+                        depreciationGroup: t.depreciation,
+                        assetCode: nextCodeForType(assets.map((a: any) => String(a.assetCode)), t.code),
+                      } : { ...prev, itemType: '' });
+                    }}
+                  >
+                    <option value="">-- Pilih jenis barang (mis. AC, Meja, Kursi) --</option>
+                    {ITEM_TYPE_GROUPS.map(g => (
+                      <optgroup key={g} label={g}>
+                        {ITEM_TYPES.filter(t => t.group === g).map(t => <option key={t.code} value={t.code}>{t.label.includes(`(${t.code})`) || t.label.startsWith(t.code + ' ') ? t.label : `${t.label} (${t.code})`}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-slate-500">Kode aset, kategori, dan kelompok penyusutan terisi otomatis.</p>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Kode Aset</label>
@@ -1394,7 +1430,7 @@ export default function Facilities() {
                       className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 font-mono"
                       placeholder="INV-MJ-002"
                       value={newRoomAsset.assetCode}
-                      onChange={(e) => setNewRoomAsset({...newRoomAsset, assetCode: e.target.value})}
+                      onChange={(e) => setNewRoomAsset({...newRoomAsset, assetCode: e.target.value.toUpperCase()})}
                       required
                     />
                   </div>
@@ -1407,8 +1443,12 @@ export default function Facilities() {
                     >
                       <option value="Elektronik">Elektronik</option>
                       <option value="Furnitur">Furnitur</option>
+                      <option value="Alat Olahraga">Alat Olahraga</option>
+                      <option value="Alat Praktik">Alat Praktik</option>
+                      <option value="Kendaraan">Kendaraan</option>
                       <option value="Perlengkapan">Perlengkapan</option>
                       <option value="Media Belajar">Media Belajar</option>
+                      <option value="Lainnya">Lainnya</option>
                     </select>
                   </div>
                 </div>

@@ -34,6 +34,8 @@ export interface AssetPhoto {
 export interface Asset {
   id: string;
   assetCode: string;
+  /** Kode jenis barang sesuai pedoman, mis. MJ, AC, KS */
+  itemType?: string;
   name: string;
   category: string;
   location: string;
