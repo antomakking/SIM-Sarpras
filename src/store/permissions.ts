@@ -164,7 +164,7 @@ interface WriteRule {
   remove: Permission[];
 }
 
-const PRICE_FIELDS = new Set(['price', 'priceStatus', 'priceSetBy', 'priceSetAt', 'priceNote']);
+const PRICE_FIELDS = new Set(['price', 'priceStatus', 'priceSetBy', 'priceSetAt', 'priceNote', 'fundingSource', 'purchaseDate', 'lenderName']);
 /** Perubahan aset yang hanya menyentuh kolom nilai satuan. */
 function onlyPriceChanged(b: any, a: any) {
   const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]);
@@ -197,7 +197,7 @@ const DISPOSAL_TRANSITIONS: Record<string, Permission[]> = {
 export const WRITE_RULES: Record<string, WriteRule> = {
   'iq-assets': {
     add: ['assets.edit', 'procurement.receive'],
-    // Bendahara hanya boleh melengkapi nilai satuan (harga) barang
+    // Bendahara hanya boleh melengkapi data keuangan barang: nilai satuan, sumber anggaran, tanggal pengadaan
     update: (b, a) => (onlyPriceChanged(b, a) ? [...ASSET_WRITERS, 'assets.price'] : ASSET_WRITERS),
     remove: ['assets.delete', 'disposal.manage'],
   },

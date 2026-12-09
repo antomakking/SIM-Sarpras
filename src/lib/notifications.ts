@@ -40,8 +40,8 @@ export function buildNotifications(data: {
     if (noPrice.length) {
       out.push({
         id: 'price-missing',
-        title: 'Nilai satuan barang belum diisi',
-        desc: `${noPrice.length} barang menunggu nilai satuan dari Bendahara: ${noPrice.slice(0, 3).map((a) => a.name).join(', ')}${noPrice.length > 3 ? ', …' : ''}`,
+        title: 'Data keuangan barang belum dilengkapi',
+        desc: `${noPrice.length} barang menunggu nilai, sumber anggaran & tanggal pengadaan dari Bendahara: ${noPrice.slice(0, 3).map((a) => a.name).join(', ')}${noPrice.length > 3 ? ', …' : ''}`,
         type: 'danger',
         link: '/inventory?nilai=kosong',
       });

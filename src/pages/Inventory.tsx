@@ -350,7 +350,7 @@ export default function Inventory() {
         if (a.id === editingId) {
           const updatedAsset: any = { ...newAsset, id: editingId, quantity: qty };
           if (canSetPrice && Number(updatedAsset.price) !== Number(a.price)) Object.assign(updatedAsset, priceStamp(updatedAsset.price));
-          if (!canSetPrice) Object.assign(updatedAsset, { price: a.price, priceStatus: a.priceStatus, priceSetBy: a.priceSetBy, priceSetAt: a.priceSetAt });
+          if (!canSetPrice) Object.assign(updatedAsset, { price: a.price, priceStatus: a.priceStatus, priceSetBy: a.priceSetBy, priceSetAt: a.priceSetAt, fundingSource: a.fundingSource, purchaseDate: a.purchaseDate });
           const syncedUnits = ensureAssetUnits(updatedAsset);
           return { ...updatedAsset, units: syncedUnits };
         }
@@ -370,6 +370,7 @@ export default function Inventory() {
         assetCode: code,
         quantity: qty,
         ...(canSetPrice && Number(newAsset.price) > 0 ? priceStamp(newAsset.price) : { price: 0, priceStatus: 'BELUM' }),
+        ...(canSetPrice ? {} : { fundingSource: '', purchaseDate: '' }),
       };
       assetToAdd.units = ensureAssetUnits(assetToAdd);
       setAssets([assetToAdd, ...assets]);
@@ -932,10 +933,14 @@ export default function Inventory() {
                         {/* Funding Source Column */}
                         <TableCell>
                           <div className="space-y-1">
+                            {!asset.fundingSource && isPriceMissing(asset) ? (
+                            <span className="inline-block text-[10px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-0.5">Belum diisi</span>
+                            ) : (
                             <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${fundingBadge.bg} ${fundingBadge.text} ${fundingBadge.border}`}>
                               <span className={`w-1.5 h-1.5 rounded-full ${fundingBadge.dot}`}></span>
                               {asset.fundingSource || 'BOSP Reguler'}
                             </span>
+                            )}
                             {asset.fundingSource === 'Pinjam' && (
                               <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-0.5 pt-0.5">
                                 {asset.lenderName && (
@@ -1019,7 +1024,7 @@ export default function Inventory() {
                           {asset.location}
                         </TableCell>
                         <TableCell className="text-slate-600 dark:text-slate-300">
-                          {asset.purchaseDate || '-'}
+                          {asset.purchaseDate || (isPriceMissing(asset) ? 'Belum diisi' : '-')}
                         </TableCell>
                         <TableCell className="text-slate-600 dark:text-slate-300">
                           {asset.responsible || '-'}
@@ -2084,6 +2089,7 @@ export default function Inventory() {
                   </select>
                   <p className="text-[11px] text-slate-400">Menentukan apakah barang ini dapat dipilih pada menu Peminjaman & Barcode Scanner.</p>
                 </div>
+{canSetPrice ? (<>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Sumber Anggaran / Pengadaan *</label>
                   <select 
@@ -2099,8 +2105,16 @@ export default function Inventory() {
                   <p className="text-[11px] text-slate-400">Pilihan: BOSP Reguler, BOSP Kinerja, Operasional Sekolah, Hibah, Pinjam, Lainnya</p>
                 </div>
 
+                </>) : (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Sumber Anggaran & Tanggal Pengadaan</label>
+                  <div className="text-xs rounded-md border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-slate-500">
+                    {editingId && !isPriceMissing(newAsset as any) ? `${newAsset.fundingSource || '-'} · ${newAsset.purchaseDate || '-'} (ditetapkan Bendahara)` : 'Diisi oleh Bendahara bersama nilai satuan.'}
+                  </div>
+                </div>
+                )}
                 {/* Conditional Fields: Jika Sumber Dana = Pinjam */}
-                {newAsset.fundingSource === 'Pinjam' && (
+                {canSetPrice && newAsset.fundingSource === 'Pinjam' && (
                   <div className="md:col-span-2 p-4 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/70 space-y-3.5 animate-fadeIn">
                     <div className="flex items-center gap-2 text-cyan-900 dark:text-cyan-200 font-bold text-sm">
                       <Handshake className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
@@ -2181,10 +2195,12 @@ export default function Inventory() {
                     <option value="Lainnya">Lainnya...</option>
                   </select>
                 </div>
+                {canSetPrice && (
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Tanggal Pengadaan</label>
                   <Input type="date" value={newAsset.purchaseDate} onChange={e => setNewAsset({...newAsset, purchaseDate: e.target.value})} />
                 </div>
+                )}
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Penanggung Jawab</label>
                   <Input value={newAsset.responsible} onChange={e => setNewAsset({...newAsset, responsible: e.target.value})} />

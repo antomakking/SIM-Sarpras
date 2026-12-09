@@ -434,8 +434,8 @@ export default function MainLayout() {
              )}
              {priceMissingCount > 0 && normalizeRole(currentUser?.role) === ROLE.BENDAHARA && !location.pathname.startsWith('/inventory') && (
                <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-900 dark:text-rose-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-                 <span className="flex items-center gap-2"><AlertOctagon className="w-4 h-4 shrink-0" /> {priceMissingCount} barang inventaris belum memiliki nilai satuan. Mohon segera dilengkapi.</span>
-                 <Button size="sm" onClick={() => navigate('/inventory?nilai=kosong')} className="bg-rose-600 hover:bg-rose-700 text-white h-8 text-xs font-bold">Isi Nilai Sekarang</Button>
+                 <span className="flex items-center gap-2"><AlertOctagon className="w-4 h-4 shrink-0" /> {priceMissingCount} barang inventaris belum dilengkapi nilai satuan, sumber anggaran, dan tanggal pengadaan. Mohon segera dilengkapi.</span>
+                 <Button size="sm" onClick={() => navigate('/inventory?nilai=kosong')} className="bg-rose-600 hover:bg-rose-700 text-white h-8 text-xs font-bold">Lengkapi Sekarang</Button>
                </div>
              )}
              <Outlet />
