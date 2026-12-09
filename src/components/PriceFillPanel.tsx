@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { AlertOctagon, CheckCircle2, ChevronDown, ChevronUp, Save } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, ChevronDown, ChevronUp, Save, ImageOff } from 'lucide-react';
+import { PhotoLightbox, PhotoThumb } from './AssetPhotos';
 import { Button } from './ui/button';
 import { isPriceMissing, FUNDING_SOURCES } from '../lib/assetUtils';
 import { getCurrentUser } from '../store/auth';
@@ -18,6 +19,7 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
   const [open, setOpen] = useState(!!defaultOpen);
   const [draft, setDraft] = useState<Record<string, Draft>>({});
   const [saved, setSaved] = useState(0);
+  const [viewing, setViewing] = useState<any | null>(null);
 
   const draftOf = (a: any): Draft =>
     draft[a.id] || { price: '', free: false, funding: a.fundingSource || '', date: a.purchaseDate || '', lender: a.lenderName || '' };
@@ -83,12 +85,24 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
             const price = num(d.price);
             return (
               <div key={a.id} className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                <div className="flex items-start gap-3">
+                  {a.photos?.length ? (
+                    <button type="button" onClick={() => setViewing(a)} className="relative shrink-0" title="Lihat foto barang">
+                      <PhotoThumb photo={a.photos[0]} className="w-16 h-16 rounded-lg border border-slate-200 dark:border-slate-700" />
+                      {a.photos.length > 1 && <span className="absolute bottom-0.5 right-0.5 text-[9px] font-bold bg-black/60 text-white rounded px-1">+{a.photos.length - 1}</span>}
+                    </button>
+                  ) : (
+                    <div className="w-16 h-16 shrink-0 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-[9px] text-slate-400 text-center leading-tight">
+                      <ImageOff className="w-4 h-4 mb-0.5" /> Belum ada foto
+                    </div>
+                  )}
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">{a.name}</p>
                   <p className="text-[11px] text-slate-500 font-mono">{a.assetCode}</p>
                   <p className="text-[11px] text-slate-500">
                     {qty} unit · {a.location || '-'}
                   </p>
+                </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
@@ -138,6 +152,7 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
               </div>
             );
           })}
+          {viewing && <PhotoLightbox photos={viewing.photos} title={`${viewing.assetCode} · ${viewing.name}`} onClose={() => setViewing(null)} />}
           {ready.length > 1 && (
             <div className="flex justify-end">
               <Button type="button" onClick={() => save(ready)} className="bg-emerald-600 hover:bg-emerald-700 text-white">
