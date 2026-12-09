@@ -418,7 +418,7 @@ export default function Facilities() {
       responsible: newRoomAsset.responsible || selectedRoomForInventory.name,
       fundingSource: (canSetPrice ? newRoomAsset.fundingSource : '') as any,
       depreciationGroup: newRoomAsset.depreciationGroup || DEP_K1,
-      ...(newRoomAsset.itemType ? { itemType: newRoomAsset.itemType } : {}),
+      ...(newRoomAsset.itemType ? { itemType: newRoomAsset.itemType, isBorrowable: newRoomAsset.isBorrowable } : {}),
       units
     };
 
@@ -1411,10 +1411,11 @@ export default function Facilities() {
                         name: !prev.name || prev.name === findItemType(prev.itemType)?.label ? t.label : prev.name,
                         category: t.category,
                         depreciationGroup: t.depreciation,
+                        isBorrowable: t.borrowable,
                         assetCode: nextCodeForType(assets.map((a: any) => String(a.assetCode)), t.code),
                       } : { ...prev, itemType: '' });
                   }} />
-                  <p className="text-[10px] text-slate-500">Kode aset, kategori, dan kelompok penyusutan terisi otomatis.</p>
+                  <p className="text-[10px] text-slate-500">Kode aset, kategori, izin pinjam, dan kelompok penyusutan terisi otomatis.</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">

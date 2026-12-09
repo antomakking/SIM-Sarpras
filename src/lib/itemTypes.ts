@@ -16,10 +16,18 @@ export interface ItemType {
   group: string;
   category: string;
   depreciation: string;
+  /** Nilai awal Status Izin Peminjaman (barang yang mudah dibawa umumnya bisa dipinjam). */
+  borrowable: boolean;
 }
 
+/** Jenis barang yang secara bawaan boleh dipinjam (portabel/alat kegiatan). Selebihnya terpasang/menetap. */
+const BORROWABLE = new Set([
+  'LP', 'TB', 'HDD', 'PR', 'LYR', 'SB', 'AMP', 'MK', 'KMR', 'TRP', 'LGT',
+  'TKJ', 'MKT', 'BCS', 'GS', 'BOL', 'NET', 'MTS', 'ALR', 'TOA', 'TGA', 'MBL', 'MOT',
+]);
+
 const T = (group: string, category: string, depreciation: string, rows: [string, string, string?][]): ItemType[] =>
-  rows.map(([code, label, dep]) => ({ code, label, group, category, depreciation: dep || depreciation }));
+  rows.map(([code, label, dep]) => ({ code, label, group, category, depreciation: dep || depreciation, borrowable: BORROWABLE.has(code) }));
 
 export const ITEM_TYPES: ItemType[] = [
   ...T('A. Furnitur dan Perabot', 'Furnitur', DEP_K1, [
