@@ -336,7 +336,7 @@ export default function Feedback() {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center-safe justify-center z-50 p-3 overflow-y-auto">
           <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-lg my-6 p-5 space-y-4 border border-slate-100 dark:border-slate-800">
             <div className="flex items-start justify-between gap-3">
               <div>

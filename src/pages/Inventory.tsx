@@ -1946,7 +1946,7 @@ export default function Inventory() {
 
       {/* Add/Edit Modal */}
       {showAddForm && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto print:hidden">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto print:hidden">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 max-w-2xl w-full relative my-8">
             <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600" onClick={closeForm}>
               <X className="h-5 w-5" />
@@ -2185,7 +2185,7 @@ export default function Inventory() {
         const totalBookValue = depreciationData.reduce((acc, item) => acc + item.depDetails.bookValue, 0);
 
         return (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-8 max-w-5xl w-full relative my-8 max-h-[90vh] overflow-y-auto">
               <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 print:hidden" onClick={() => setShowDepreciationModal(false)}>
                 <X className="h-5 w-5" />
@@ -2308,7 +2308,7 @@ export default function Inventory() {
         const targetCondition = currentUnit?.condition || currentAsset.condition;
 
         return (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-8 max-w-md w-full relative">
               <Button variant="ghost" size="icon" className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 print:hidden" onClick={() => setShowQRFor(null)}>
                 <X className="h-5 w-5" />
@@ -2421,7 +2421,7 @@ export default function Inventory() {
       })()}
       {/* Modal Konfirmasi Hapus Aset Inventaris */}
       {deleteTargetAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-center animate-in zoom-in-95 duration-200">
             <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-4 border border-rose-200 dark:border-rose-800">
               <Trash2 className="w-7 h-7" />

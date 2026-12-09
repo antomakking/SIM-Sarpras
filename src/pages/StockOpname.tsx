@@ -1289,7 +1289,7 @@ export default function StockOpname() {
       {/* MODAL: BUAT SESI STOCK OPNAME BARU */}
       {/* ========================================================================= */}
       {showNewModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-[#33475C] via-[#3A5068] to-[#263646] text-white p-6 relative border-b border-[#4F6A85]">
@@ -1430,7 +1430,7 @@ export default function StockOpname() {
       {/* MODAL: SINKRONISASI & ADJUSTMENT STOK SISTEM */}
       {/* ========================================================================= */}
       {showAdjustModal && currentSession && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 relative text-center">
             <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4 border border-blue-200 dark:border-blue-800">
               <RefreshCw className="w-7 h-7 animate-spin-slow" />
@@ -1466,7 +1466,7 @@ export default function StockOpname() {
       {/* MODAL: UBAH CATATAN TEMUAN ITEM */}
       {/* ========================================================================= */}
       {showItemNotesModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center-safe justify-center p-4 z-50 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 relative">
             <button
               onClick={() => setShowItemNotesModal(null)}

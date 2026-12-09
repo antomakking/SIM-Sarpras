@@ -687,7 +687,7 @@ export default function Facilities() {
       {/* MODAL: DAFTAR INVENTARIS RUANGAN & KARTU INVENTARIS RUANGAN (KIR)         */}
       {/* ========================================================================= */}
       {selectedRoomForInventory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
             
             {/* Modal Header Bar */}
@@ -1150,7 +1150,7 @@ export default function Facilities() {
       {/* MODAL CETAK KARTU INVENTARIS RUANGAN (KIR)                                 */}
       {/* ========================================================================= */}
       {showPrintKIR && selectedRoomForInventory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
           <div className="bg-white text-slate-900 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
             {/* Top Toolbar */}
             <div className="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center shrink-0">
@@ -1329,7 +1329,7 @@ export default function Facilities() {
       {/* MODAL QR CODE VIEWER                                                      */}
       {/* ========================================================================= */}
       {showQRFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-2xl text-center p-6 space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -1371,7 +1371,7 @@ export default function Facilities() {
       {/* MODAL QUICK ADD ASSET DIRECTLY TO ROOM                                    */}
       {/* ========================================================================= */}
       {isQuickAddAssetOpen && selectedRoomForInventory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-lg bg-white dark:bg-slate-900 shadow-2xl">
             <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex justify-between items-center">
@@ -1495,7 +1495,7 @@ export default function Facilities() {
       {/* MODAL REALLOCATE ASSET TO THIS ROOM                                       */}
       {/* ========================================================================= */}
       {showReallocateModal && selectedRoomForInventory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl">
             <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex justify-between items-center">
@@ -1552,7 +1552,7 @@ export default function Facilities() {
       {/* MODAL TAMBAH RUANGAN                                                      */}
       {/* ========================================================================= */}
       {isAddRoomOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <CardTitle className="text-lg">Tambah Ruangan Baru</CardTitle>
@@ -1619,7 +1619,7 @@ export default function Facilities() {
       {/* MODAL EDIT RUANGAN                                                        */}
       {/* ========================================================================= */}
       {isEditRoomOpen && editingRoom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <CardTitle className="text-lg">Edit Informasi Ruangan</CardTitle>
@@ -1683,7 +1683,7 @@ export default function Facilities() {
       {/* MODAL BOOKING RUANGAN                                                     */}
       {/* ========================================================================= */}
       {isBookingOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <CardTitle className="text-lg">Formulir Booking Ruangan</CardTitle>

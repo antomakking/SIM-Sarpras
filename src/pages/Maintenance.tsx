@@ -1160,7 +1160,7 @@ export default function Maintenance() {
 
       {/* MODAL 1: ADD / RECORD MAINTENANCE (Servis Rutin / Cuci AC / Perbaikan Kerusakan) */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6 sm:p-7 max-w-2xl w-full relative max-h-[90vh] overflow-y-auto">
             <Button
               variant="ghost"
@@ -1365,7 +1365,7 @@ export default function Maintenance() {
 
       {/* MODAL 2: QUICK WASH AC MODAL */}
       {showQuickWashModal && targetAssetForAction && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6 max-w-md w-full relative">
             <Button
               variant="ghost"
@@ -1424,7 +1424,7 @@ export default function Maintenance() {
 
       {/* MODAL 3: QUICK COMPLETE REPAIR MODAL */}
       {showCompleteRepairModal && targetAssetForAction && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6 max-w-md w-full relative">
             <Button
               variant="ghost"
@@ -1481,7 +1481,7 @@ export default function Maintenance() {
 
       {/* MODAL 4: DETAIL SPK / WORK ORDER MODAL */}
       {selectedRecordForDetail && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center-safe justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6 sm:p-8 max-w-xl w-full relative">
             <Button
               variant="ghost"
