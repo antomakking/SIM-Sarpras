@@ -414,9 +414,9 @@ export default function Facilities() {
       ...(canSetPrice && (parseInt(String(newRoomAsset.price)) || 0) > 0
         ? { price: parseInt(String(newRoomAsset.price)) || 0, priceStatus: 'OK' as const, priceSetBy: getCurrentUser()?.name, priceSetAt: new Date().toISOString() }
         : { price: 0, priceStatus: 'BELUM' as const }),
-      purchaseDate: localIsoDate(),
+      purchaseDate: canSetPrice ? localIsoDate() : '',
       responsible: newRoomAsset.responsible || selectedRoomForInventory.name,
-      fundingSource: newRoomAsset.fundingSource as any,
+      fundingSource: (canSetPrice ? newRoomAsset.fundingSource : '') as any,
       depreciationGroup: newRoomAsset.depreciationGroup || DEP_K1,
       ...(newRoomAsset.itemType ? { itemType: newRoomAsset.itemType } : {}),
       units
@@ -1490,6 +1490,7 @@ export default function Facilities() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Sumber Anggaran</label>
+                    {canSetPrice ? (
                     <select
                       className="w-full h-9 rounded-md border border-slate-200 bg-white px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
                       value={newRoomAsset.fundingSource}
@@ -1499,6 +1500,9 @@ export default function Facilities() {
                         <option key={f} value={f}>{f}</option>
                       ))}
                     </select>
+                    ) : (
+                    <div className="h-9 flex items-center rounded-md border border-dashed border-slate-300 dark:border-slate-700 px-3 text-[11px] text-slate-500">Diisi oleh Bendahara</div>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Kondisi Awal</label>

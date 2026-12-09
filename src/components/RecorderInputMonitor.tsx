@@ -164,7 +164,7 @@ export default function RecorderInputMonitor() {
                 <th className="py-2 px-1">Barang</th>
                 <th className="py-2 px-1">Diinput oleh</th>
                 <th className="py-2 px-1">Persetujuan Waka Sarpras</th>
-                <th className="py-2 px-1 text-right">Nilai oleh Bendahara</th>
+                <th className="py-2 px-1 text-right">Nilai & Anggaran (Bendahara)</th>
               </tr>
             </thead>
             <tbody>
@@ -200,6 +200,8 @@ export default function RecorderInputMonitor() {
                       ) : (
                         <span className="text-slate-700 dark:text-slate-200 font-semibold">
                           {asset.priceNote ? 'Tanpa nilai' : rupiah(asset.price)}
+                          <br />
+                          <span className="font-normal text-slate-500">{asset.fundingSource || '-'} · {fmtDate(asset.purchaseDate)}</span>
                           {asset.priceSetBy && (
                             <>
                               <br />

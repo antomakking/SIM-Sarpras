@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { AlertOctagon, CheckCircle2, ChevronDown, ChevronUp, Save } from 'lucide-react';
 import { Button } from './ui/button';
-import { isPriceMissing } from '../lib/assetUtils';
+import { isPriceMissing, FUNDING_SOURCES } from '../lib/assetUtils';
 import { getCurrentUser } from '../store/auth';
+
+type Draft = { price: string; free: boolean; funding: string; date: string; lender: string };
+const num = (v: string) => parseInt(String(v || '').replace(/\D/g, '')) || 0;
 
 const rupiah = (n: number) => 'Rp ' + (n || 0).toLocaleString('id-ID');
 
@@ -13,13 +16,17 @@ const rupiah = (n: number) => 'Rp ' + (n || 0).toLocaleString('id-ID');
 export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { assets: any[]; setAssets: (next: any[]) => void; defaultOpen?: boolean }) {
   const missing = useMemo(() => assets.filter(isPriceMissing), [assets]);
   const [open, setOpen] = useState(!!defaultOpen);
-  const [draft, setDraft] = useState<Record<string, { price: string; free: boolean }>>({});
+  const [draft, setDraft] = useState<Record<string, Draft>>({});
   const [saved, setSaved] = useState(0);
+
+  const draftOf = (a: any): Draft =>
+    draft[a.id] || { price: '', free: false, funding: a.fundingSource || '', date: a.purchaseDate || '', lender: a.lenderName || '' };
+  const isReady = (d: Draft) => (d.free || num(d.price) > 0) && !!d.funding && !!d.date && (d.funding !== 'Pinjam' || !!d.lender.trim());
 
   if (!missing.length) {
     return saved ? (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-900 p-4 text-sm text-emerald-800 dark:text-emerald-300 flex items-center gap-2 print:hidden">
-        <CheckCircle2 className="w-5 h-5" /> Semua barang sudah memiliki nilai satuan. Terima kasih.
+        <CheckCircle2 className="w-5 h-5" /> Semua barang sudah dilengkapi nilai, sumber anggaran, dan tanggal pengadaan. Terima kasih.
       </div>
     ) : null;
   }
@@ -30,19 +37,28 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
     let n = 0;
     const next = assets.map((a) => {
       if (!ids.includes(a.id)) return a;
-      const d = draft[a.id];
-      const price = parseInt(String(d?.price || '').replace(/\D/g, '')) || 0;
-      if (!d || (!d.free && price <= 0)) return a;
+      const d = draftOf(a);
+      if (!isReady(d)) return a;
       n++;
-      return { ...a, price: d.free ? 0 : price, priceStatus: 'OK', priceSetBy: by, priceSetAt: at, ...(d.free ? { priceNote: 'Tanpa nilai / hibah' } : {}) };
+      return {
+        ...a,
+        price: d.free ? 0 : num(d.price),
+        fundingSource: d.funding,
+        purchaseDate: d.date,
+        ...(d.funding === 'Pinjam' ? { lenderName: d.lender.trim() } : {}),
+        priceStatus: 'OK',
+        priceSetBy: by,
+        priceSetAt: at,
+        ...(d.free ? { priceNote: 'Tanpa nilai / hibah' } : {}),
+      };
     });
-    if (!n) return alert('Isi nilai satuan (lebih dari 0) atau centang "Tanpa nilai" terlebih dahulu.');
+    if (!n) return alert('Lengkapi nilai satuan (atau centang "Tanpa nilai"), sumber anggaran, dan tanggal pengadaan terlebih dahulu.');
     setAssets(next);
     setSaved((s) => s + n);
     setDraft((d) => Object.fromEntries(Object.entries(d).filter(([k]) => !ids.includes(k))));
   };
 
-  const ready = missing.filter((a) => draft[a.id] && (draft[a.id].free || parseInt(draft[a.id].price.replace(/\D/g, '')) > 0)).map((a) => a.id);
+  const ready = missing.filter((a) => isReady(draftOf(a))).map((a) => a.id);
 
   return (
     <div className="rounded-2xl border border-rose-200 bg-rose-50/70 dark:bg-rose-950/30 dark:border-rose-900 print:hidden">
@@ -50,8 +66,8 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
         <div className="flex items-start gap-3">
           <AlertOctagon className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-sm text-rose-900 dark:text-rose-200">{missing.length} barang belum memiliki nilai satuan</p>
-            <p className="text-xs text-rose-700/80 dark:text-rose-300/80">Barang dicatat oleh petugas tanpa harga. Isi nilai satuan sesuai bukti pembelian/hibah; pengingat ini tetap muncul sampai semua terisi.</p>
+            <p className="font-bold text-sm text-rose-900 dark:text-rose-200">{missing.length} barang belum dilengkapi data keuangannya</p>
+            <p className="text-xs text-rose-700/80 dark:text-rose-300/80">Isi nilai satuan, sumber anggaran, dan tanggal pengadaan sesuai bukti pembelian/hibah. Pengingat ini tetap muncul sampai semua terisi.</p>
           </div>
         </div>
         <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
@@ -61,18 +77,17 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
       {open && (
         <div className="px-4 pb-4 space-y-2">
           {missing.map((a) => {
-            const d = draft[a.id] || { price: '', free: false };
-            const set = (p: Partial<typeof d>) => setDraft((all) => ({ ...all, [a.id]: { ...d, ...p } }));
+            const d = draftOf(a);
+            const set = (p: Partial<Draft>) => setDraft((all) => ({ ...all, [a.id]: { ...d, ...p } }));
             const qty = Number(a.quantity) || 1;
-            const price = parseInt(d.price.replace(/\D/g, '')) || 0;
+            const price = num(d.price);
             return (
-              <div key={a.id} className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 grid gap-3 md:grid-cols-[1fr_auto] items-center">
+              <div key={a.id} className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 space-y-2">
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">{a.name}</p>
                   <p className="text-[11px] text-slate-500 font-mono">{a.assetCode}</p>
                   <p className="text-[11px] text-slate-500">
-                    {qty} unit · {a.location || '-'} · {a.fundingSource || '-'}
-                    {a.purchaseDate ? ` · ${new Date(a.purchaseDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
+                    {qty} unit · {a.location || '-'}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -87,6 +102,31 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
                       className="h-9 w-40 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-8 pr-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
                     />
                   </div>
+                  <select
+                    value={d.funding}
+                    onChange={(e) => set({ funding: e.target.value })}
+                    className="h-9 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    aria-label="Sumber anggaran"
+                  >
+                    <option value="">Sumber anggaran…</option>
+                    {FUNDING_SOURCES.map((f) => <option key={f} value={f}>{f}</option>)}
+                  </select>
+                  <input
+                    type="date"
+                    value={d.date}
+                    onChange={(e) => set({ date: e.target.value })}
+                    className="h-9 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    aria-label="Tanggal pengadaan"
+                    title="Tanggal pengadaan"
+                  />
+                  {d.funding === 'Pinjam' && (
+                    <input
+                      value={d.lender}
+                      onChange={(e) => set({ lender: e.target.value })}
+                      placeholder="Pemberi pinjaman"
+                      className="h-9 w-40 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  )}
                   <label className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                     <input type="checkbox" checked={d.free} onChange={(e) => set({ free: e.target.checked })} /> Tanpa nilai
                   </label>
@@ -101,7 +141,7 @@ export default function PriceFillPanel({ assets, setAssets, defaultOpen }: { ass
           {ready.length > 1 && (
             <div className="flex justify-end">
               <Button type="button" onClick={() => save(ready)} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                <Save className="w-4 h-4 mr-1.5" /> Simpan {ready.length} Nilai Sekaligus
+                <Save className="w-4 h-4 mr-1.5" /> Simpan {ready.length} Barang Sekaligus
               </Button>
             </div>
           )}
