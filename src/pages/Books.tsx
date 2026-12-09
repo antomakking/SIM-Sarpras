@@ -1,3 +1,4 @@
+import RupiahInput from '../components/RupiahInput';
 import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove, can } from '../store/permissions';
@@ -1650,12 +1651,7 @@ export default function Books() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Harga Satuan (Rp)</label>
-                  <Input
-                    type="number"
-                    value={bookFormData.price}
-                    onChange={e => setBookFormData({ ...bookFormData, price: Number(e.target.value) })}
-                    className="text-xs h-9"
-                  />
+                  <RupiahInput size="sm" value={bookFormData.price} onChange={(n) => setBookFormData({ ...bookFormData, price: n })} />
                 </div>
               </div>
 
@@ -1886,12 +1882,7 @@ export default function Books() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Denda Keterlambatan / Kerusakan (Rp)</label>
-                <Input
-                  type="number"
-                  value={returnFormData.penaltyPaid}
-                  onChange={e => setReturnFormData({ ...returnFormData, penaltyPaid: Number(e.target.value) })}
-                  className="text-xs h-9"
-                />
+                <RupiahInput size="sm" value={returnFormData.penaltyPaid} onChange={(n) => setReturnFormData({ ...returnFormData, penaltyPaid: n })} />
               </div>
 
               <div className="space-y-1.5">

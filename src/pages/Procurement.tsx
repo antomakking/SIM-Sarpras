@@ -1,3 +1,4 @@
+import RupiahInput from '../components/RupiahInput';
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, Trash2, FileDown, CheckCircle2, XCircle, ShoppingCart, PackageCheck, Pencil, Eye, Ban, Wallet } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -435,7 +436,7 @@ export default function Procurement() {
                   <Field label="Spesifikasi"><Input value={it.specification || ''} onChange={(e) => setItem(idx, { specification: e.target.value })} /></Field>
                   <Field label="Jumlah"><Input type="number" min={1} value={it.quantity} onChange={(e) => setItem(idx, { quantity: Number(e.target.value) })} /></Field>
                   <Field label="Satuan"><Input value={it.unit} onChange={(e) => setItem(idx, { unit: e.target.value })} /></Field>
-                  <Field label="Harga satuan (Rp)"><Input type="number" min={0} value={it.estimatedPrice} onChange={(e) => setItem(idx, { estimatedPrice: Number(e.target.value) })} /></Field>
+                  <Field label="Harga satuan (Rp)"><RupiahInput value={it.estimatedPrice} onChange={(n) => setItem(idx, { estimatedPrice: n })} /></Field>
                   <button type="button" title="Hapus baris" className="h-10 text-rose-500 disabled:opacity-30" disabled={editing.items.length === 1} onClick={() => setEditing({ ...editing, items: editing.items.filter((_, i) => i !== idx) })}><Trash2 className="w-4 h-4" /></button>
                 </div>
               ))}
@@ -520,7 +521,7 @@ export default function Procurement() {
                 {action.doc.items.map((it) => (
                   <div key={it.id} className="grid grid-cols-[1fr_180px] gap-2 items-center text-sm">
                     <span>{it.name} <span className="text-slate-500 text-xs">({it.quantity} {it.unit}, est. {formatRupiah(it.estimatedPrice)})</span></span>
-                    <Input type="number" min={0} value={actForm.prices[it.id]} onChange={(e) => setActForm({ ...actForm, prices: { ...actForm.prices, [it.id]: e.target.value } })} />
+                    <RupiahInput value={actForm.prices[it.id]} onChange={(n) => setActForm({ ...actForm, prices: { ...actForm.prices, [it.id]: n ? String(n) : '' } })} />
                   </div>
                 ))}
               </>

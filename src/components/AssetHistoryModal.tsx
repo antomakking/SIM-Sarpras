@@ -1,3 +1,4 @@
+import RupiahInput from './RupiahInput';
 import { RupiahIcon } from './icons/RupiahIcon';
 import { localIsoDate } from '../lib/utils';
 import React, { useState, useMemo } from 'react';
@@ -748,14 +749,7 @@ export default function AssetHistoryModal({
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Biaya Terkait (Rp)
                   </label>
-                  <Input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    className="h-9 bg-white dark:bg-slate-950"
-                    value={newEvent.cost || ''}
-                    onChange={e => setNewEvent({ ...newEvent, cost: parseFloat(e.target.value) || 0 })}
-                  />
+                  <RupiahInput size="sm" value={newEvent.cost} onChange={(n) => setNewEvent({ ...newEvent, cost: n })} />
                 </div>
 
                 <div>
