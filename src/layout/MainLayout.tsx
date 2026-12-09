@@ -219,7 +219,7 @@ export default function MainLayout() {
 
       {/* Harmonized Sidebar: Deep Islamic Forest Teal with Gold Accents */}
       <aside className={cn(
-        "bg-[#33475C] dark:bg-[#263646] border-r border-[#3D546B] dark:border-[#3A5068] w-64 flex flex-col fixed md:sticky top-0 h-screen z-40 transition-transform",
+        "bg-[#33475C] dark:bg-[#263646] border-r border-[#3D546B] dark:border-[#3A5068] w-64 flex flex-col fixed md:sticky top-0 h-screen h-[100dvh] z-40 transition-transform",
         mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       )}>
         <div className="h-16 shrink-0 bg-transparent border-b border-white/10 hidden md:flex items-center px-4 gap-3">
@@ -270,7 +270,7 @@ export default function MainLayout() {
           </nav>
         </div>
         
-        <div className="mt-auto p-3 border-t border-white/10 shrink-0">
+        <div className="mt-auto p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-white/10 shrink-0">
           <div 
             onClick={() => setShowChangePassword(true)}
             className="flex items-center gap-3 p-2 hover:bg-white/[0.06] rounded-lg cursor-pointer transition-colors"
@@ -285,6 +285,13 @@ export default function MainLayout() {
             </div>
             <KeyRound className="w-3.5 h-3.5 text-white/40 shrink-0" />
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="md:hidden mt-2 w-full flex items-center justify-center gap-2 rounded-lg bg-rose-500/90 hover:bg-rose-600 text-white text-sm font-semibold py-2.5 transition-colors"
+          >
+            <LogOut className="w-4 h-4" /> Keluar
+          </button>
         </div>
       </aside>
 
