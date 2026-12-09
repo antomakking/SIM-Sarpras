@@ -20,6 +20,17 @@ export interface AssetUnit {
   isBorrowable?: boolean;
 }
 
+/** Foto barang. Di mode server tersimpan di Google Drive sekolah (fileId), di mode demo sebagai data URL. */
+export interface AssetPhoto {
+  id: string;
+  fileId?: string;
+  thumbId?: string;
+  dataUrl?: string;
+  thumbUrl?: string;
+  uploadedAt: string;
+  uploadedBy?: string;
+}
+
 export interface Asset {
   id: string;
   assetCode: string;
@@ -42,6 +53,7 @@ export interface Asset {
   depreciationGroup?: string;
   units?: AssetUnit[];
   history?: AssetHistoryEvent[];
+  photos?: AssetPhoto[];
 }
 
 export type AssetHistoryEventType = 

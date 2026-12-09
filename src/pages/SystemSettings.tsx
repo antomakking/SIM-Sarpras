@@ -1,7 +1,8 @@
 import { useSdmDirectory } from '../lib/sdmDirectory';
 import { localIsoDate } from '../lib/utils';
 import React, { useEffect, useRef, useState } from 'react';
-import { Settings, Save, Download, Upload, Database, AlertTriangle, CheckCircle2, School, PenLine, RotateCcw, HardDrive } from 'lucide-react';
+import { Settings, Save, Download, Upload, Database, AlertTriangle, CheckCircle2, School, PenLine, RotateCcw, HardDrive, Images } from 'lucide-react';
+import DrivePhotoPanel from '../components/DrivePhotoPanel';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { useLocalStorage } from '../hooks/useLocalStorage';
@@ -243,6 +244,12 @@ export default function SystemSettings() {
           </div>
         </Section>
       </form>
+
+      {serverMode && (
+        <Section icon={Images} title="Penyimpanan Foto Barang" desc="Foto barang yang diunggah dari menu Inventaris disimpan di Google Drive akun sekolah, bukan di database.">
+          <DrivePhotoPanel />
+        </Section>
+      )}
 
       <Section icon={Database} title="Backup & Pemulihan Data" desc={!serverMode ? 'Mode demo: data tersimpan di browser ini saja.' : info?.storage === 'postgres' ? 'Data tersimpan di database Supabase. Unduh backup manual minimal seminggu sekali dan simpan di tempat terpisah (flashdisk / Google Drive sekolah).' : 'Server membuat backup otomatis setiap hari (30 hari terakhir disimpan). Unduh backup manual secara berkala dan simpan di tempat terpisah.'}>
         <div className="flex flex-wrap gap-3">

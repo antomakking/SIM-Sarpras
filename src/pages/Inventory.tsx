@@ -1,3 +1,5 @@
+import { PhotoEditor, PhotoLightbox, PhotoStrip, PhotoThumb } from '../components/AssetPhotos';
+import { trashAssetPhoto } from '../lib/photos';
 import ReportDamageModal from '../components/ReportDamageModal';
 import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { localIsoDate } from '../lib/utils';
@@ -96,6 +98,7 @@ export default function Inventory() {
   const [singleQRLayout, setSingleQRLayout] = useState<'GRID_STANDARD' | 'THERMAL_COMPACT' | 'CARD_FULL'>('GRID_STANDARD');
   const [showDepreciationModal, setShowDepreciationModal] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [photoView, setPhotoView] = useState<any | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   
   // Printable Label Studio States
@@ -332,6 +335,9 @@ export default function Inventory() {
     const qty = Math.max(1, parseInt(String(newAsset.quantity)) || 1);
     
     if (editingId) {
+      const before: any = assets.find((a: any) => a.id === editingId);
+      const keep = new Set(((newAsset as any).photos || []).map((p: any) => p.id));
+      (before?.photos || []).filter((p: any) => !keep.has(p.id)).forEach((p: any) => void trashAssetPhoto(p));
       // Update existing while preserving or syncing units
       setAssets(assets.map((a: any) => {
         if (a.id === editingId) {
@@ -359,6 +365,16 @@ export default function Inventory() {
       setAssets([assetToAdd, ...assets]);
     }
     
+    setShowAddForm(false);
+    setEditingId(null);
+    setNewAsset(defaultAsset);
+  };
+
+  /** Tutup formulir tanpa menyimpan: foto yang baru diunggah di formulir ini dipindah ke Sampah Drive. */
+  const closeForm = () => {
+    const before: any = editingId ? assets.find((a: any) => a.id === editingId) : null;
+    const had = new Set((before?.photos || []).map((p: any) => p.id));
+    ((newAsset as any).photos || []).filter((p: any) => !had.has(p.id)).forEach((p: any) => void trashAssetPhoto(p));
     setShowAddForm(false);
     setEditingId(null);
     setNewAsset(defaultAsset);
@@ -831,6 +847,13 @@ export default function Inventory() {
                           </span>
                         </TableCell>
                         <TableCell>
+                          <div className="flex items-center gap-3">
+                          {asset.photos?.length > 0 && (
+                            <button type="button" onClick={() => setPhotoView(asset)} title="Lihat foto barang" className="shrink-0">
+                              <PhotoThumb photo={asset.photos[0]} className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700" />
+                            </button>
+                          )}
+                          <div>
                           <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                             {asset.name}
                             {isMulti && (
@@ -840,6 +863,8 @@ export default function Inventory() {
                             )}
                           </div>
                           <div className="text-xs text-slate-400 mt-0.5">{asset.category}</div>
+                          </div>
+                          </div>
                         </TableCell>
 
                         {/* Status Izin Peminjaman Column */}
@@ -1013,6 +1038,9 @@ export default function Inventory() {
                                   <p className="text-xs text-slate-500 mt-0.5">
                                     Setiap barang memiliki kode unik tersendiri untuk stiker barcode/QR dan dapat diatur kondisi fisiknya secara independen.
                                   </p>
+                                  {asset.photos?.length > 0 && (
+                                    <div className="mt-3"><PhotoStrip photos={asset.photos} title={`${asset.assetCode} · ${asset.name}`} /></div>
+                                  )}
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2">
@@ -1920,7 +1948,7 @@ export default function Inventory() {
       {showAddForm && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto print:hidden">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 max-w-2xl w-full relative my-8">
-            <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600" onClick={() => { setShowAddForm(false); setEditingId(null); setNewAsset(defaultAsset); }}>
+            <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600" onClick={closeForm}>
               <X className="h-5 w-5" />
             </Button>
             <h3 className="text-xl font-bold mb-6 text-slate-800 dark:text-white border-b pb-4">
@@ -2118,10 +2146,20 @@ export default function Inventory() {
                     <option value="Bangunan Tidak Permanen (10 Tahun / 10%)">Bangunan Tidak Permanen - 10 Tahun (10% / thn)</option>
                   </select>
                 </div>
+                <div className="md:col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <PhotoEditor
+                    photos={(newAsset as any).photos}
+                    onChange={(photos) => setNewAsset((prev: any) => ({ ...prev, photos }))}
+                    asset={{
+                      assetCode: newAsset.assetCode?.trim() || (editingId ? '' : nextAssetCode(assets.map((a: any) => String(a.assetCode)), newAsset.category)),
+                      name: newAsset.name,
+                    }}
+                  />
+                </div>
               </div>
               
               <div className="flex justify-end gap-3 pt-6 border-t mt-6">
-                <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setEditingId(null); setNewAsset(defaultAsset); }}>Batal</Button>
+                <Button type="button" variant="outline" onClick={closeForm}>Batal</Button>
                 <Button type="submit" className="bg-[#4A6987] hover:bg-[#3A5470] text-white">
                   <Save className="w-4 h-4 mr-2" /> Simpan Data Inventaris
                 </Button>
@@ -2129,6 +2167,10 @@ export default function Inventory() {
             </form>
           </div>
         </div>
+      )}
+
+      {photoView && (
+        <PhotoLightbox photos={photoView.photos} title={`${photoView.assetCode} · ${photoView.name}`} onClose={() => setPhotoView(null)} />
       )}
 
       {/* Depreciation & Amortization Modal */}
