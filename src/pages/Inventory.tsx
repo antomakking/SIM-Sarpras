@@ -411,6 +411,7 @@ export default function Inventory() {
         name: editingId ? prev.name : (!prev.name || prev.name === findItemType(prev.itemType)?.label ? t.label : prev.name),
         category: t.category,
         depreciationGroup: t.depreciation,
+        isBorrowable: t.borrowable,
         assetCode: editingId ? prev.assetCode : nextCodeForType(others, t.code),
       };
     });
@@ -2007,8 +2008,8 @@ export default function Inventory() {
                   <ItemTypePicker value={(newAsset as any).itemType} onChange={applyItemType} />
                   <p className="text-[11px] text-slate-500">
                     {editingId
-                      ? 'Kode induk barang yang sudah tercatat tidak diubah. Kategori dan kelompok penyusutan menyesuaikan jenis yang dipilih.'
-                      : 'Kode induk, kategori, dan kelompok penyusutan terisi otomatis sesuai Pedoman Pemberian Kode Aset (tetap bisa diubah).'}
+                      ? 'Kode induk barang yang sudah tercatat tidak diubah. Kategori, izin peminjaman, dan kelompok penyusutan menyesuaikan jenis yang dipilih.'
+                      : 'Kode induk, kategori, status izin peminjaman, dan kelompok penyusutan terisi otomatis sesuai Pedoman Pemberian Kode Aset (tetap bisa diubah).'}
                   </p>
                 </div>
                 <div className="space-y-2">
