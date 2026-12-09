@@ -33,8 +33,8 @@ type Filter = 'SEMUA' | 'BELUM_SETUJU' | 'BELUM_HARGA';
 export default function RecorderInputMonitor() {
   const [assets] = useLocalStorage<any[]>('iq-assets', []);
   const [reviews] = useLocalStorage<Review[]>('iq-reviews', []);
-  const [filter, setFilter] = useState<Filter>('SEMUA');
   const canReview = can(useCurrentRole(), 'review.input');
+  const [filter, setFilter] = useState<Filter>(canReview ? 'BELUM_SETUJU' : 'SEMUA');
 
   const rows = useMemo(() => {
     const byItem = new Map<string, Review[]>();
@@ -105,6 +105,17 @@ export default function RecorderInputMonitor() {
           </Link>
         </div>}
       </div>
+
+      {canReview && stats.notApproved > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-900 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-sm text-amber-900 dark:text-amber-200">
+            <b>{stats.notApproved} barang</b> dari Petugas Pencatat Aset menunggu validasi Anda.
+          </p>
+          <Link to="/reviews" className="inline-flex items-center justify-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-2">
+            Validasi Sekarang <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Stat icon={PackagePlus} label="Diinput pencatat" value={stats.total} tone="border-slate-200 bg-slate-50 text-slate-800 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100" hint="barang induk" />

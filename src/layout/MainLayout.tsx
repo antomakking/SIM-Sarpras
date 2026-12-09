@@ -439,6 +439,12 @@ export default function MainLayout() {
                  <Button size="sm" onClick={() => setShowChangePassword(true)} className="bg-amber-500 hover:bg-amber-600 text-slate-950 h-8 text-xs font-bold">Ganti Sekarang</Button>
                </div>
              )}
+             {pendingReviews > 0 && normalizeRole(currentUser?.role) === ROLE.WAKA && !location.pathname.startsWith('/reviews') && (
+               <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-900 dark:text-amber-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                 <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 shrink-0" /> {pendingReviews} input Petugas Pencatat Aset belum divalidasi. Mohon segera diperiksa.</span>
+                 <Button size="sm" onClick={() => navigate('/reviews')} className="bg-amber-500 hover:bg-amber-600 text-slate-950 h-8 text-xs font-bold">Validasi Sekarang</Button>
+               </div>
+             )}
              {priceMissingCount > 0 && normalizeRole(currentUser?.role) === ROLE.BENDAHARA && !location.pathname.startsWith('/inventory') && (
                <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-900 dark:text-rose-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
                  <span className="flex items-center gap-2"><AlertOctagon className="w-4 h-4 shrink-0" /> {priceMissingCount} barang inventaris belum dilengkapi nilai satuan, sumber anggaran, dan tanggal pengadaan. Mohon segera dilengkapi.</span>

@@ -135,10 +135,25 @@ export function buildNotifications(data: {
     ['maintenance.manage', count(data.maintenances || [], 'DILAPORKAN'), { id: 'damage-report', title: 'Laporan kerusakan baru dari guru/staf', desc: '', type: 'warning', link: '/maintenance' }],
     ['books.manage', count(data.bookLoans || [], 'MENUNGGU'), { id: 'book-request', title: 'Pengajuan pinjam buku menunggu', desc: '', type: 'info', link: '/books' }],
     ['feedback.manage', count(data.feedback || [], 'DIKIRIM'), { id: 'feedback-new', title: 'Masukan/usulan fitur baru dari pengguna', desc: '', type: 'info', link: '/feedback' }],
-    ['review.input', (data.reviews || []).filter((r) => r.status === 'PERLU_DIPERIKSA').length, { id: 'input-review', title: 'Input petugas pencatat aset perlu diperiksa', desc: '', type: 'warning', link: '/reviews' }],
   ];
   for (const [perm, n, note] of tasks) {
     if (n && allowed(perm)) out.push({ ...note, desc: `${n} dokumen/perubahan menunggu tindakan Anda.` });
+  }
+
+  // Input Petugas Pencatat Aset yang belum divalidasi Waka Sarpras: tetap muncul sampai semua diperiksa
+  if (allowed('review.input')) {
+    const pending = (data.reviews || []).filter((r) => r.status === 'PERLU_DIPERIKSA');
+    if (pending.length) {
+      const items = new Set(pending.map((r) => r.itemId || r.id)).size;
+      const names = Array.from(new Set(pending.map((r) => r.target).filter(Boolean))).slice(0, 3);
+      out.unshift({
+        id: 'input-review',
+        title: 'Input petugas pencatat aset belum divalidasi',
+        desc: `${pending.length} input (${items} data) menunggu validasi${names.length ? `: ${names.join(', ')}${items > 3 ? ', …' : ''}` : ''}.`,
+        type: 'danger',
+        link: '/reviews',
+      });
+    }
   }
 
   return out;

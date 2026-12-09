@@ -80,7 +80,7 @@ export default function Dashboard() {
   const [consumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [loans, setLoans] = useLocalStorage('iq-loans', initialLoans);
   const canApproveLoans = can(useCurrentRole(), 'loans.approve');
-  const showInputMonitor = ([ROLE.HEADMASTER, ROLE.ADMIN] as string[]).includes(normalizeRole(useCurrentRole()));
+  const showInputMonitor = ([ROLE.HEADMASTER, ROLE.ADMIN, ROLE.WAKA] as string[]).includes(normalizeRole(useCurrentRole()));
   const [books] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
   const navigate = useNavigate();
