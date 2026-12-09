@@ -1,3 +1,4 @@
+import { getCurrentUser } from '../store/auth';
 import { ITEM_TYPES, ITEM_TYPE_GROUPS, DEP_K1, findItemType, nextCodeForType } from '../lib/itemTypes';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
@@ -217,6 +218,7 @@ function SortableRoomCard({
 export default function Facilities() {
   // Tambah/ubah/urutkan ruangan hanya untuk Admin Utama, Kepala Sekolah, dan Waka Sarpras
   const canManageRooms = can(useCurrentRole(), 'rooms.manage');
+  const canSetPrice = can(useCurrentRole(), 'assets.price');
   const sdmPegawai = useSdmDirectory();
   const [rooms, setRooms] = useLocalStorage('iq-rooms', initialRooms);
   const [bookings, setBookings] = useLocalStorage('iq-bookings', initialBookings);
@@ -408,7 +410,9 @@ export default function Facilities() {
       location: selectedRoomForInventory.name,
       condition: newRoomAsset.condition as any,
       quantity: qty,
-      price: parseInt(String(newRoomAsset.price)) || 0,
+      ...(canSetPrice && (parseInt(String(newRoomAsset.price)) || 0) > 0
+        ? { price: parseInt(String(newRoomAsset.price)) || 0, priceStatus: 'OK' as const, priceSetBy: getCurrentUser()?.name, priceSetAt: new Date().toISOString() }
+        : { price: 0, priceStatus: 'BELUM' as const }),
       purchaseDate: localIsoDate(),
       responsible: newRoomAsset.responsible || selectedRoomForInventory.name,
       fundingSource: newRoomAsset.fundingSource as any,
@@ -1479,14 +1483,17 @@ export default function Facilities() {
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Harga Satuan (Rp)</label>
+                    {canSetPrice ? (
                     <input
                       type="number"
                       min="0"
                       className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
                       value={newRoomAsset.price}
                       onChange={(e) => setNewRoomAsset({...newRoomAsset, price: parseInt(e.target.value) || 0})}
-                      required
                     />
+                    ) : (
+                    <div className="h-9 flex items-center rounded-md border border-dashed border-slate-300 dark:border-slate-700 px-3 text-[11px] text-slate-500">Diisi oleh Bendahara</div>
+                    )}
                   </div>
                 </div>
 

@@ -1,5 +1,5 @@
 import { localIsoDate } from './utils';
-import { needsRoutineService, getServiceSchedule } from './assetUtils';
+import { needsRoutineService, getServiceSchedule, isPriceMissing } from './assetUtils';
 import { can, type Permission } from '../store/permissions';
 
 /** Pemberitahuan yang dihitung dari data nyata (bukan teks statis). */
@@ -33,6 +33,20 @@ export function buildNotifications(data: {
   const allowed = (perm: Permission) => can(data.role, perm);
   const today = todayStr();
   const out: AppNotification[] = [];
+
+  // Nilai satuan barang yang belum diisi Bendahara: tetap muncul sampai semuanya terisi
+  if (allowed('assets.price')) {
+    const noPrice = data.assets.filter(isPriceMissing);
+    if (noPrice.length) {
+      out.push({
+        id: 'price-missing',
+        title: 'Nilai satuan barang belum diisi',
+        desc: `${noPrice.length} barang menunggu nilai satuan dari Bendahara: ${noPrice.slice(0, 3).map((a) => a.name).join(', ')}${noPrice.length > 3 ? ', …' : ''}`,
+        type: 'danger',
+        link: '/inventory?nilai=kosong',
+      });
+    }
+  }
 
   const lowStock = data.consumables.filter((c) => Number(c.stock) <= Number(c.reorderPoint ?? 5));
   if (lowStock.length) {
