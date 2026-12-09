@@ -1,3 +1,4 @@
+import { ITEM_TYPES, ITEM_TYPE_GROUPS, findItemType, itemTypeFromAssetCode, nextCodeForType } from '../lib/itemTypes';
 import { PhotoEditor, PhotoLightbox, PhotoStrip, PhotoThumb } from '../components/AssetPhotos';
 import { trashAssetPhoto } from '../lib/photos';
 import ReportDamageModal from '../components/ReportDamageModal';
@@ -128,6 +129,7 @@ export default function Inventory() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const defaultAsset = {
+    itemType: '',
     assetCode: '',
     name: '', 
     category: 'Elektronik', 
@@ -380,8 +382,25 @@ export default function Inventory() {
     setNewAsset(defaultAsset);
   };
 
+  /** Pilih jenis barang: isi kode induk berikutnya, kategori, dan kelompok penyusutan secara otomatis. */
+  const applyItemType = (code: string) => {
+    const t = findItemType(code);
+    setNewAsset((prev: any) => {
+      if (!t) return { ...prev, itemType: '' };
+      const others = assets.filter((a: any) => a.id !== editingId).map((a: any) => String(a.assetCode));
+      return {
+        ...prev,
+        itemType: t.code,
+        name: editingId ? prev.name : (!prev.name || prev.name === findItemType(prev.itemType)?.label ? t.label : prev.name),
+        category: t.category,
+        depreciationGroup: t.depreciation,
+        assetCode: editingId ? prev.assetCode : nextCodeForType(others, t.code),
+      };
+    });
+  };
+
   const openEditForm = (asset: any) => {
-    setNewAsset(asset);
+    setNewAsset({ ...asset, itemType: asset.itemType || itemTypeFromAssetCode(asset.assetCode)?.code || '' });
     setEditingId(asset.id);
     setShowAddForm(true);
   };
@@ -748,6 +767,7 @@ export default function Inventory() {
                 <option value="Elektronik">Elektronik</option>
                 <option value="Furnitur">Furnitur</option>
                 <option value="Alat Olahraga">Alat Olahraga</option>
+                <option value="Alat Praktik">Alat Praktik</option>
                 <option value="Buku Perpustakaan">Buku Perpustakaan</option>
                 <option value="Kendaraan">Kendaraan</option>
                 <option value="Lainnya">Lainnya</option>
@@ -1957,12 +1977,34 @@ export default function Inventory() {
             
             <form onSubmit={handleAddSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2 md:col-span-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900 p-3">
+                  <label className="text-sm font-medium">Jenis Barang</label>
+                  <select
+                    className="flex h-10 w-full rounded-md border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    value={(newAsset as any).itemType || ''}
+                    onChange={e => applyItemType(e.target.value)}
+                  >
+                    <option value="">-- Pilih jenis barang (mis. AC, Meja, Kursi) --</option>
+                    {ITEM_TYPE_GROUPS.map(g => (
+                      <optgroup key={g} label={g}>
+                        {ITEM_TYPES.filter(t => t.group === g).map(t => (
+                          <option key={t.code} value={t.code}>{t.label.includes(`(${t.code})`) || t.label.startsWith(t.code + ' ') ? t.label : `${t.label} (${t.code})`}</option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-slate-500">
+                    {editingId
+                      ? 'Kode induk barang yang sudah tercatat tidak diubah. Kategori dan kelompok penyusutan menyesuaikan jenis yang dipilih.'
+                      : 'Kode induk, kategori, dan kelompok penyusutan terisi otomatis sesuai Pedoman Pemberian Kode Aset (tetap bisa diubah).'}
+                  </p>
+                </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Kode Induk Aset (Opsional)</label>
+                  <label className="text-sm font-medium">Kode Induk Aset {(newAsset as any).itemType && !editingId ? '(Otomatis)' : '(Opsional)'}</label>
                   <Input 
                     placeholder="Contoh: INV-MJ-001"
                     value={newAsset.assetCode} 
-                    onChange={e => setNewAsset({...newAsset, assetCode: e.target.value})} 
+                    onChange={e => setNewAsset({...newAsset, assetCode: e.target.value.toUpperCase()})} 
                   />
                   <p className="text-[11px] text-slate-400">Jika jumlah &gt; 1, sub-kode otomatis: INV-MJ-001-01, -02, dst.</p>
                 </div>
@@ -2009,6 +2051,7 @@ export default function Inventory() {
                     <option value="Elektronik">Elektronik</option>
                     <option value="Furnitur">Furnitur</option>
                     <option value="Alat Olahraga">Alat Olahraga</option>
+                    <option value="Alat Praktik">Alat Praktik</option>
                     <option value="Buku Perpustakaan">Buku Perpustakaan</option>
                     <option value="Kendaraan">Kendaraan</option>
                     <option value="Lainnya">Lainnya</option>
