@@ -1,7 +1,7 @@
 import QuantityPicker from '../components/QuantityPicker';
 import RupiahInput from '../components/RupiahInput';
 import ItemTypePicker from '../components/ItemTypePicker';
-import { findItemType, itemTypeFromAssetCode, nextCodeForType } from '../lib/itemTypes';
+import { nameForType, findItemType, itemTypeFromAssetCode, nextCodeForType } from '../lib/itemTypes';
 import { PhotoEditor, PhotoLightbox, PhotoStrip, PhotoThumb } from '../components/AssetPhotos';
 import { trashAssetPhoto } from '../lib/photos';
 import ReportDamageModal from '../components/ReportDamageModal';
@@ -406,13 +406,13 @@ export default function Inventory() {
   const applyItemType = (id: string) => {
     const t = findItemType(id);
     setNewAsset((prev: any) => {
-      if (!t) return { ...prev, itemType: '', itemTypeId: '' };
+      if (!t) return { ...prev, itemType: '', itemTypeId: '', lastItemTypeId: prev.itemTypeId || prev.itemType || prev.lastItemTypeId };
       const others = assets.filter((a: any) => a.id !== editingId).map((a: any) => String(a.assetCode));
       return {
         ...prev,
         itemType: t.code,
         itemTypeId: t.id,
-        name: editingId ? prev.name : (!prev.name || prev.name === findItemType(prev.itemTypeId || prev.itemType)?.label ? t.label : prev.name),
+        name: nameForType(prev.name, prev.itemTypeId || prev.itemType || prev.lastItemTypeId, t),
         category: t.category,
         depreciationGroup: t.depreciation,
         isBorrowable: t.borrowable,
