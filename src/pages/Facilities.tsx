@@ -1,3 +1,4 @@
+import { LOCATION_TYPES, LOCATION_GROUPS, locationTypeOf, capacityText, inferLocationType } from '../lib/locationTypes';
 import QuantityPicker from '../components/QuantityPicker';
 import RupiahInput from '../components/RupiahInput';
 import { getCurrentUser } from '../store/auth';
@@ -40,7 +41,8 @@ import {
   Printer, QrCode, Search, Filter, ArrowRight, ArrowRightLeft,
   CheckCircle2, AlertTriangle, XCircle, ChevronDown, ChevronUp,
   FileText, Layers, Building2, User, Phone, MapPin, Eye, Wrench,
-  BookOpen, ShieldCheck, Download
+  BookOpen, ShieldCheck, Download,
+  Users,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -143,7 +145,7 @@ function SortableRoomCard({
                 {room.name}
               </CardTitle>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                {room.description || 'Ruang pembelajaran & fasilitas'}
+                {room.description ? `${locationTypeOf(room).label} · ${room.description}` : locationTypeOf(room).label}
               </p>
             </div>
             
@@ -169,9 +171,13 @@ function SortableRoomCard({
 
         <CardContent className="px-4 sm:px-5 pb-4 pt-1 space-y-3">
           {/* Capacity pill */}
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">
-              Kapasitas: <strong className="text-slate-900 dark:text-slate-100">{room.capacity}</strong> orang
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md truncate">
+              {capacityText(room) ? (
+                <span title="Kapasitas" className="inline-flex items-center gap-1"><Users className="h-3 w-3" /><strong className="text-slate-900 dark:text-slate-100">{capacityText(room)}</strong></span>
+              ) : (
+                locationTypeOf(room).label
+              )}
             </span>
             <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
               KIR Terdata
@@ -224,6 +230,8 @@ export default function Facilities() {
   const canSetPrice = can(useCurrentRole(), 'assets.price');
   const sdmPegawai = useSdmDirectory();
   const [rooms, setRooms] = useLocalStorage('iq-rooms', initialRooms);
+  const [locGroup, setLocGroup] = useState<string>('SEMUA');
+  const shownRooms = locGroup === 'SEMUA' ? rooms : rooms.filter((r: any) => locationTypeOf(r).group === locGroup);
   const [bookings, setBookings] = useLocalStorage('iq-bookings', initialBookings);
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
   const [books] = useLocalStorage<any[]>('iq-books', initialBooks);
@@ -286,7 +294,7 @@ export default function Facilities() {
   const [showPrintKIR, setShowPrintKIR] = useState(false);
 
   // Form states
-  const [newRoom, setNewRoom] = useState<any>({ name: '', capacity: '', description: '', picName: '', picNiy: '' });
+  const [newRoom, setNewRoom] = useState<any>({ type: 'KELAS', name: '', capacity: '', description: '', picName: '', picNiy: '' });
   const [editingRoom, setEditingRoom] = useState<any>(null);
   const [newBooking, setNewBooking] = useState({ roomId: '', userName: '', date: '', timeSlot: '', purpose: '' });
 
@@ -308,34 +316,35 @@ export default function Facilities() {
 
   const handleAddRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newRoom.name || !newRoom.capacity) return;
+    if (!newRoom.name) return;
 
     const roomData = {
       id: 'r' + Date.now().toString(),
       name: newRoom.name,
-      capacity: parseInt(newRoom.capacity),
+      type: newRoom.type || inferLocationType(newRoom.name),
+      capacity: locationTypeOf(newRoom).unit ? parseInt(newRoom.capacity) || 0 : 0,
       description: newRoom.description,
       picName: (newRoom.picName || '').trim(),
       picNiy: (newRoom.picNiy || '').trim(),
     };
 
     setRooms([...rooms, roomData]);
-    setNewRoom({ name: '', capacity: '', description: '', picName: '', picNiy: '' });
+    setNewRoom({ type: 'KELAS', name: '', capacity: '', description: '', picName: '', picNiy: '' });
     setIsAddRoomOpen(false);
   };
 
   const handleEditRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingRoom || !editingRoom.name || !editingRoom.capacity) return;
+    if (!editingRoom || !editingRoom.name) return;
 
     const updatedRooms = rooms.map((r: any) => 
-      r.id === editingRoom.id ? { ...r, ...editingRoom, capacity: parseInt(editingRoom.capacity) } : r
+      r.id === editingRoom.id ? { ...r, ...editingRoom, type: editingRoom.type || inferLocationType(editingRoom.name), capacity: locationTypeOf(editingRoom).unit ? parseInt(editingRoom.capacity) || 0 : 0 } : r
     );
     setRooms(updatedRooms);
 
     // If currently viewing inventory of this room, keep it synced
     if (selectedRoomForInventory && selectedRoomForInventory.id === editingRoom.id) {
-      setSelectedRoomForInventory({ ...editingRoom, capacity: parseInt(editingRoom.capacity) });
+      setSelectedRoomForInventory({ ...editingRoom, capacity: parseInt(editingRoom.capacity) || 0 });
     }
 
     setIsEditRoomOpen(false);
@@ -533,7 +542,7 @@ export default function Facilities() {
               onClick={() => setIsAddRoomOpen(true)}
               className="hero-btn"
             >
-              <Plus className="h-4 w-4 mr-2" /> Tambah Ruangan
+              <Plus className="h-4 w-4 mr-2" /> Tambah Ruangan / Area
             </Button>
             )}
             <Button 
@@ -563,12 +572,29 @@ export default function Facilities() {
         </div>
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <Badge variant="outline" className="bg-white dark:bg-slate-900 border-emerald-300 text-emerald-800 dark:text-emerald-300">
-            {rooms.length} Ruangan Terdaftar
+            {rooms.length} Ruangan & Area Terdaftar
           </Badge>
           <Badge variant="outline" className="bg-white dark:bg-slate-900 border-emerald-300 text-emerald-800 dark:text-emerald-300">
             {assets.length} Total Aset Sarpras
           </Badge>
         </div>
+      </div>
+
+      {/* Saring per kelompok lokasi */}
+      <div className="flex flex-wrap gap-2">
+        {(['SEMUA', ...LOCATION_GROUPS] as string[]).map((g) => {
+          const n = g === 'SEMUA' ? rooms.length : rooms.filter((r: any) => locationTypeOf(r).group === g).length;
+          return (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setLocGroup(g)}
+              className={`text-xs px-3 py-1.5 rounded-full border ${locGroup === g ? 'bg-slate-800 text-white border-slate-800 dark:bg-white dark:text-slate-900' : 'border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300'}`}
+            >
+              {g === 'SEMUA' ? 'Semua Lokasi' : g} ({n})
+            </button>
+          );
+        })}
       </div>
 
       {/* Draggable Room Cards Grid */}
@@ -579,11 +605,11 @@ export default function Facilities() {
         onDragEnd={handleDragEnd}
       >
         <SortableContext 
-          items={rooms.map((r: any) => r.id)}
+          items={shownRooms.map((r: any) => r.id)}
           strategy={rectSortingStrategy}
         >
           <div className="grid gap-4 sm:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {rooms.map((room: any) => {
+            {shownRooms.map((room: any) => {
               const matchedAssets = assets.filter(ast => isAssetInRoom(ast.location, room.name));
               return (
                 <SortableRoomCard 
@@ -623,7 +649,7 @@ export default function Facilities() {
                 <CardContent className="px-4 pb-4">
                   <p className="text-xs text-slate-500 mb-2">{activeRoom.description}</p>
                   <div className="flex items-center text-xs font-medium text-slate-600 bg-slate-100 w-fit px-2 py-1 rounded">
-                    Kapasitas: {activeRoom.capacity} orang
+                    {locationTypeOf(activeRoom).label}{capacityText(activeRoom) ? ` · ${capacityText(activeRoom)}` : ''}
                   </div>
                 </CardContent>
               </Card>
@@ -721,7 +747,7 @@ export default function Facilities() {
                       KARTU INVENTARIS RUANGAN (KIR)
                     </span>
                     <span className="text-xs text-emerald-200/80 bg-black/20 px-2 py-0.5 rounded">
-                      Kapasitas: {selectedRoomForInventory.capacity} Orang
+                      {locationTypeOf(selectedRoomForInventory).label}{capacityText(selectedRoomForInventory) ? ` · Kapasitas ${capacityText(selectedRoomForInventory)}` : ''}
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-1 flex items-center gap-2">
@@ -1236,9 +1262,15 @@ export default function Facilities() {
                         <td>: {selectedRoomForInventory.description || 'Gedung Utama SMK IT'}</td>
                       </tr>
                       <tr>
-                        <td className="font-semibold py-0.5">Kapasitas Ruang</td>
-                        <td>: {selectedRoomForInventory.capacity} Orang</td>
+                        <td className="font-semibold py-0.5">Jenis Lokasi</td>
+                        <td>: {locationTypeOf(selectedRoomForInventory).label}</td>
                       </tr>
+                      {capacityText(selectedRoomForInventory) && (
+                      <tr>
+                        <td className="font-semibold py-0.5">Kapasitas</td>
+                        <td>: {capacityText(selectedRoomForInventory)}</td>
+                      </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1589,7 +1621,7 @@ export default function Facilities() {
         <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-              <CardTitle className="text-lg">Tambah Ruangan Baru</CardTitle>
+              <CardTitle className="text-lg">Tambah Ruangan / Area Baru</CardTitle>
               <button onClick={() => setIsAddRoomOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
                 <X className="h-5 w-5" />
               </button>
@@ -1597,28 +1629,43 @@ export default function Facilities() {
             <CardContent className="pt-6">
               <form onSubmit={handleAddRoom} className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nama Ruangan</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Jenis Lokasi</label>
+                  <select
+                    className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                    value={newRoom.type || inferLocationType(newRoom.name)}
+                    onChange={(e) => setNewRoom({...newRoom, type: e.target.value})}
+                  >
+                    {LOCATION_GROUPS.map((g) => (
+                      <optgroup key={g} label={g}>
+                        {LOCATION_TYPES.filter((t) => t.group === g).map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nama Ruangan / Area</label>
                   <input
                     type="text"
                     className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                    placeholder="Contoh: Lab Komputer 2"
+                    placeholder={`Contoh: ${locationTypeOf(newRoom).placeholder || 'Nama lokasi'}`}
                     value={newRoom.name}
                     onChange={(e) => setNewRoom({...newRoom, name: e.target.value})}
                     required
                   />
                 </div>
+                {locationTypeOf(newRoom).unit && (
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Kapasitas (Orang)</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Kapasitas ({locationTypeOf(newRoom).unit}) <span className="font-normal text-slate-400">(opsional)</span></label>
                   <input
-                    type="number"
-                    min="1"
+                    type="text"
+                    inputMode="numeric"
                     className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                    placeholder="Contoh: 36"
-                    value={newRoom.capacity}
-                    onChange={(e) => setNewRoom({...newRoom, capacity: e.target.value})}
-                    required
+                    placeholder={`Jumlah ${locationTypeOf(newRoom).unit}`}
+                    value={newRoom.capacity || ''}
+                    onChange={(e) => setNewRoom({...newRoom, capacity: e.target.value.replace(/\D/g, '')})}
                   />
                 </div>
+                )}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Deskripsi / Lokasi Gedung</label>
                   <textarea
@@ -1630,7 +1677,7 @@ export default function Facilities() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab Ruangan</label>
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab</label>
                     <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" list="sdm-pegawai-list" autoComplete="off" placeholder="Pilih/ketik nama dari data pegawai" value={newRoom.picName || ''} onChange={(e) => { const p = sdmPegawai.find((x) => x.nama === e.target.value); setNewRoom({...newRoom, picName: e.target.value, ...(p && p.niy ? { picNiy: p.niy } : {})}); }} />
                     <datalist id="sdm-pegawai-list">{sdmPegawai.map((p) => <option key={p.id} value={p.nama}>{p.jabatan}</option>)}</datalist>
                   </div>
@@ -1656,7 +1703,7 @@ export default function Facilities() {
         <div className="fixed inset-0 z-50 flex items-center-safe justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <Card className="w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-              <CardTitle className="text-lg">Edit Informasi Ruangan</CardTitle>
+              <CardTitle className="text-lg">Edit Ruangan / Area</CardTitle>
               <button onClick={() => { setIsEditRoomOpen(false); setEditingRoom(null); }} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
                 <X className="h-5 w-5" />
               </button>
@@ -1664,7 +1711,21 @@ export default function Facilities() {
             <CardContent className="pt-6">
               <form onSubmit={handleEditRoom} className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nama Ruangan</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Jenis Lokasi</label>
+                  <select
+                    className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                    value={editingRoom.type || inferLocationType(editingRoom.name)}
+                    onChange={(e) => setEditingRoom({...editingRoom, type: e.target.value})}
+                  >
+                    {LOCATION_GROUPS.map((g) => (
+                      <optgroup key={g} label={g}>
+                        {LOCATION_TYPES.filter((t) => t.group === g).map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nama Ruangan / Area</label>
                   <input
                     type="text"
                     className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
@@ -1673,17 +1734,19 @@ export default function Facilities() {
                     required
                   />
                 </div>
+                {locationTypeOf(editingRoom).unit && (
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Kapasitas (Orang)</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Kapasitas ({locationTypeOf(editingRoom).unit}) <span className="font-normal text-slate-400">(opsional)</span></label>
                   <input
-                    type="number"
-                    min="1"
+                    type="text"
+                    inputMode="numeric"
                     className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                    value={editingRoom.capacity}
-                    onChange={(e) => setEditingRoom({...editingRoom, capacity: e.target.value})}
-                    required
+                    placeholder={`Jumlah ${locationTypeOf(editingRoom).unit}`}
+                    value={editingRoom.capacity || ''}
+                    onChange={(e) => setEditingRoom({...editingRoom, capacity: e.target.value.replace(/\D/g, '')})}
                   />
                 </div>
+                )}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Deskripsi / Lokasi Gedung</label>
                   <textarea
@@ -1694,7 +1757,7 @@ export default function Facilities() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab Ruangan</label>
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Penanggung Jawab</label>
                     <input type="text" className="w-full flex h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100" list="sdm-pegawai-list" autoComplete="off" placeholder="Pilih/ketik nama dari data pegawai" value={editingRoom.picName || ''} onChange={(e) => { const p = sdmPegawai.find((x) => x.nama === e.target.value); setEditingRoom({...editingRoom, picName: e.target.value, ...(p && p.niy ? { picNiy: p.niy } : {})}); }} />
                     <datalist id="sdm-pegawai-list">{sdmPegawai.map((p) => <option key={p.id} value={p.nama}>{p.jabatan}</option>)}</datalist>
                   </div>
@@ -1737,7 +1800,7 @@ export default function Facilities() {
                   >
                     <option value="" disabled>-- Pilih Ruangan --</option>
                     {rooms.map((r: any) => (
-                      <option key={r.id} value={r.id}>{r.name} (Kapasitas: {r.capacity})</option>
+                      <option key={r.id} value={r.id}>{r.name}{capacityText(r) ? ` (Kapasitas: ${capacityText(r)})` : ''}</option>
                     ))}
                   </select>
                 </div>
