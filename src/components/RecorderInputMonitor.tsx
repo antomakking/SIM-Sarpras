@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardCheck, PackagePlus, ShieldCheck, ShieldAlert, BadgeDollarSign, CircleDollarSign, ArrowRight } from 'lucide-react';
+import { ClipboardCheck, PackagePlus, ShieldCheck, ShieldAlert, ArrowRight } from 'lucide-react';
 import { Card } from './ui/card';
+import RupiahIcon from './RupiahIcon';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { isPriceMissing } from '../lib/assetUtils';
 import { can } from '../store/permissions';
@@ -130,8 +131,8 @@ export default function RecorderInputMonitor() {
         <Stat icon={PackagePlus} label="Diinput pencatat" value={stats.total} tone="border-slate-200 bg-slate-50 text-slate-800 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100" hint="barang induk" />
         <Stat icon={ShieldCheck} label="Disetujui Waka" value={stats.approved} tone="border-emerald-200 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-200" hint="sudah diperiksa" />
         <Stat icon={ShieldAlert} label="Belum disetujui" value={stats.notApproved} tone="border-amber-200 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-200" hint="menunggu Waka Sarpras" />
-        <Stat icon={BadgeDollarSign} label="Sudah diberi harga" value={stats.priced} tone="border-sky-200 bg-sky-50 text-sky-900 dark:bg-sky-950/30 dark:border-sky-900 dark:text-sky-200" hint={`dari ${allAssets.length} barang`} />
-        <Stat icon={CircleDollarSign} label="Belum diberi harga" value={stats.notPriced} tone="border-rose-200 bg-rose-50 text-rose-900 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200" hint="menunggu Bendahara" />
+        <Stat icon={RupiahIcon} label="Sudah diberi harga" value={stats.priced} tone="border-sky-200 bg-sky-50 text-sky-900 dark:bg-sky-950/30 dark:border-sky-900 dark:text-sky-200" hint={`dari ${allAssets.length} barang`} />
+        <Stat icon={RupiahIcon} label="Belum diberi harga" value={stats.notPriced} tone="border-rose-200 bg-rose-50 text-rose-900 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200" hint="menunggu Bendahara" />
       </div>
 
       <div className="flex flex-wrap gap-2">
