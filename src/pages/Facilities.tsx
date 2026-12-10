@@ -141,10 +141,10 @@ function SortableRoomCard({
         <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
           <div className="flex justify-between items-start gap-2">
             <div className="min-w-0 flex-1">
-              <CardTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors truncate">
+              <CardTitle className="text-[15px] sm:text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors break-words leading-snug" title={room.name}>
                 {room.name}
               </CardTitle>
-              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 break-words mt-0.5">
                 {room.description ? `${locationTypeOf(room).label} · ${room.description}` : locationTypeOf(room).label}
               </p>
             </div>
@@ -172,7 +172,7 @@ function SortableRoomCard({
         <CardContent className="px-4 sm:px-5 pb-4 pt-1 space-y-3">
           {/* Capacity pill */}
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md truncate">
+            <span className="font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">
               {capacityText(room) ? (
                 <span title="Kapasitas" className="inline-flex items-center gap-1"><Users className="h-3 w-3" /><strong className="text-slate-900 dark:text-slate-100">{capacityText(room)}</strong></span>
               ) : (
