@@ -22,6 +22,15 @@ interface Review {
 
 const fmtDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+/** Tanggal + jam:menit:detik (WITA), mis. 9 Des 2026 · 14.32.07 WITA */
+const fmtDateTime = (iso?: string) => {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '-';
+  const tgl = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' });
+  const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Makassar' });
+  return `${tgl} · ${jam} WITA`;
+};
 const rupiah = (n: number) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
 type Filter = 'SEMUA' | 'BELUM_SETUJU' | 'BELUM_HARGA';
@@ -153,10 +162,10 @@ export default function RecorderInputMonitor() {
               <div key={asset.id} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1.5">
                 <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{asset.name}</p>
                 <p className="text-[11px] font-mono text-slate-500">{asset.assetCode} · {asset.quantity || 1} unit · {asset.location || '-'}</p>
-                <p className="text-[11px] text-slate-500">Diinput {inputBy} · {fmtDate(inputAt)}</p>
+                <p className="text-[11px] text-slate-500">Diinput {inputBy} · {fmtDateTime(inputAt)}</p>
                 <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                   {approved ? (
-                    <span className="rounded bg-emerald-50 border border-emerald-200 text-emerald-800 px-1.5 py-0.5">✓ Disetujui{approvedBy ? ` ${approvedBy}` : ''} · {fmtDate(approvedAt)}</span>
+                    <span className="rounded bg-emerald-50 border border-emerald-200 text-emerald-800 px-1.5 py-0.5">✓ Disetujui{approvedBy ? ` ${approvedBy}` : ''} · {fmtDateTime(approvedAt)}</span>
                   ) : (
                     <span className="rounded bg-amber-50 border border-amber-200 text-amber-800 px-1.5 py-0.5">Menunggu Waka Sarpras</span>
                   )}
@@ -190,14 +199,14 @@ export default function RecorderInputMonitor() {
                     <td className="py-2.5 px-1 text-xs text-slate-600 dark:text-slate-300">
                       {inputBy}
                       <br />
-                      <span className="text-slate-400">{fmtDate(inputAt)}</span>
+                      <span className="text-slate-400">{fmtDateTime(inputAt)}</span>
                     </td>
                     <td className="py-2.5 px-1 text-xs">
                       {approved ? (
                         <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                           ✓ Disetujui{approvedBy ? ` · ${approvedBy}` : ''}
                           <br />
-                          <span className="font-normal text-slate-400">{fmtDate(approvedAt)}</span>
+                          <span className="font-normal text-slate-400">{fmtDateTime(approvedAt)}</span>
                         </span>
                       ) : (
                         <span className="inline-block rounded bg-amber-50 border border-amber-200 text-amber-800 px-1.5 py-0.5 font-semibold dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-300">
@@ -216,7 +225,7 @@ export default function RecorderInputMonitor() {
                           {asset.priceSetBy && (
                             <>
                               <br />
-                              <span className="font-normal text-slate-400">{asset.priceSetBy} · {fmtDate(asset.priceSetAt)}</span>
+                              <span className="font-normal text-slate-400">{asset.priceSetBy} · {fmtDateTime(asset.priceSetAt)}</span>
                             </>
                           )}
                         </span>
