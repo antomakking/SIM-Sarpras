@@ -859,25 +859,25 @@ export default function Dashboard() {
                       style={{ backgroundColor: meta.hex }} 
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                        <h4 className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-bold text-xs sm:text-sm leading-snug text-slate-800 dark:text-slate-100 break-words">
                           {item.name}
                         </h4>
-                        <span className={`text-[10px] font-bold px-2 py-0.2 rounded-full border bg-white dark:bg-slate-900 shrink-0 ${meta.text} ${meta.border}`}>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border bg-white dark:bg-slate-900 shrink-0 tabular-nums ${meta.text} ${meta.border}`}>
                           {item.percentage}%
                         </span>
                       </div>
-                      <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                      <p className="text-[10.5px] leading-relaxed text-slate-500 dark:text-slate-400 mt-1 text-pretty">
                         {meta.desc}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800/80 text-xs">
-                    <span className="font-extrabold text-slate-900 dark:text-white">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-2 border-t border-slate-200/60 dark:border-slate-800/80 text-xs">
+                    <span className="font-extrabold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">
                       {formatRupiah(item.value)}
                     </span>
-                    <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-medium">
+                    <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
                       {item.totalUnits} Unit &bull; {item.assetCount} Item
                     </span>
                   </div>
