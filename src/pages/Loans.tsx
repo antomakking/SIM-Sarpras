@@ -3,7 +3,6 @@ import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove, can } from '../store/permissions';
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -11,14 +10,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Badge } from '../components/ui/badge';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialLoans, initialAssets, initialRooms } from '../store/data';
-import { Plus, Search, CalendarClock, Pencil, Trash2, X, Save, CheckCircle, RotateCcw, FileText, Sparkles, FileSpreadsheet, Download } from 'lucide-react';
+import { Plus, Search, CalendarClock, Pencil, Trash2, X, Save, CheckCircle, RotateCcw, FileSpreadsheet, Download } from 'lucide-react';
 import { downloadLoansPdf } from '../utils/pdfExport';
 
 export default function Loans() {
   const sdmPegawai = useSdmDirectory();
   const role = useCurrentRole();
   const canApproveLoans = can(role, 'loans.approve');
-  const navigate = useNavigate();
   const [loans, setLoans] = useLocalStorage('iq-loans', initialLoans);
   const [assets] = useLocalStorage('iq-assets', initialAssets);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);

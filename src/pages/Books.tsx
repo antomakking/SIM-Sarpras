@@ -13,38 +13,26 @@ import {
   QrCode, 
   CalendarClock, 
   CheckCircle2, 
-  AlertTriangle, 
-  Clock, 
   ChevronDown, 
   ChevronRight, 
   Bookmark, 
   RotateCcw, 
   Pencil, 
   Trash2, 
-  Sparkles, 
   Printer, 
-  ArrowRight, 
-  Users, 
   Library, 
   BadgeCheck, 
-  HelpCircle, 
   X,
-  FileSpreadsheet,
-  Layers,
-  ArrowUpRight,
   ExternalLink,
-  ShieldAlert,
-  Send
 } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialBooks, initialBookLoans, Book, BookCopy, BookLoan, initialAssets } from '../store/data';
+import { initialBooks, initialBookLoans, Book, BookCopy, BookLoan } from '../store/data';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Card } from '../components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { FUNDING_SOURCES } from '../lib/assetUtils';
-import { Barcode } from '../components/Barcode';
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function Books() {
@@ -60,7 +48,6 @@ export default function Books() {
   const [requestForm, setRequestForm] = useState({ borrowerType: 'GURU' as 'GURU' | 'TENDIK', durationDays: 7, notes: '' });
   const [books, setBooks] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans, setBookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
-  const [assets] = useLocalStorage('iq-assets', initialAssets);
 
   // Active Tab: 'CATALOG' (Koleksi & Ketersediaan) | 'LOANS' (Sirkulasi Peminjaman) | 'CONDITIONS' (Audit Kondisi) | 'PRINT_LABELS' (Cetak Barcode Buku)
   const [activeTab, setActiveTab] = useState<'CATALOG' | 'LOANS' | 'CONDITIONS' | 'PRINT_LABELS'>('CATALOG');
@@ -69,7 +56,6 @@ export default function Books() {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [fundingFilter, setFundingFilter] = useState('ALL');
-  const [conditionFilter, setConditionFilter] = useState('ALL');
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL'); // 'ALL', 'AVAILABLE', 'BORROWED_ALL'
   
   // Label Printing Filter State
@@ -390,7 +376,6 @@ export default function Books() {
   // ==========================================
   // PENGAJUAN PINJAM BUKU OLEH GURU & STAF
   // ==========================================
-  const pendingRequests = bookLoans.filter(l => l.status === 'MENUNGGU');
 
   const submitBookRequest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -823,7 +808,7 @@ export default function Books() {
               </TableHeader>
               <TableBody>
                 {filteredBooks.length > 0 ? (
-                  filteredBooks.map((book, idx) => {
+                  filteredBooks.map((book) => {
                     const isExpanded = expandedBookId === book.id;
                     const availPct = book.totalCopies > 0 ? Math.round((book.availableCopies / book.totalCopies) * 100) : 0;
 
@@ -975,7 +960,6 @@ export default function Books() {
                                   {book.copies?.map((copy) => {
                                     const isBorrow = copy.status === 'DIPINJAM';
                                     const isLost = copy.status === 'HILANG';
-                                    const isDamaged = copy.condition === 'RUSAK_BERAT' || copy.status === 'RUSAK';
 
                                     return (
                                       <div

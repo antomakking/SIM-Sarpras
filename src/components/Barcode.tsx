@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
 // Standard Code 128 Patterns (Table B)
 const CODE128_PATTERNS = [

@@ -4,7 +4,7 @@ import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
-import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Sparkles, Lock, Eye, EyeOff, KeyRound, AlertCircle, Link2 } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, X, Save, Shield, User, Mail, Lock, Eye, EyeOff, KeyRound, AlertCircle, Link2 } from 'lucide-react';
 import { commit, getMode } from '../store/sync';
 import { ALL_ROLES, ROLE, ROLE_DESCRIPTION, normalizeRole } from '../store/permissions';
 import { useLocalStorage } from '../hooks/useLocalStorage';

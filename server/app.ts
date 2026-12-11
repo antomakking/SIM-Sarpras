@@ -8,7 +8,7 @@ import type { BackupFile, LogEntry, Storage, StoredUser } from './storage';
 import { hashPassword, verifyPassword } from './password';
 import { DEFAULT_PASSWORD, buildSeedStores } from './seed';
 import { STORE_META } from '../src/store/keys';
-import { ALL_ROLES, ROLE, can, checkWrite, isAdminRole, isRecorderRole, normalizeRole, type Permission } from '../src/store/permissions';
+import { ALL_ROLES, ROLE, can, checkWrite, isRecorderRole, normalizeRole, type Permission } from '../src/store/permissions';
 import { diffCollections, itemLabel } from '../src/store/merge';
 import { SDM_OWNED_FIELDS, applyPegawai, linkInfo, suggestRole } from './sdm';
 import type { PegawaiLite } from './storage';

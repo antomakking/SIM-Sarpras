@@ -3,14 +3,14 @@ import { localIsoDate } from '../lib/utils';
 import React, { useEffect, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { QrCode, ArrowLeft, CheckCircle2, RotateCcw, Box, MapPin, Tag, AlertCircle, PlusCircle, Search, Sparkles, Lock, Unlock, ShieldAlert } from 'lucide-react';
+import { QrCode, ArrowLeft, CheckCircle2, RotateCcw, Box, MapPin, Tag, AlertCircle, PlusCircle, Search, Lock, Unlock } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { initialAssets, initialLoans, initialBooks, initialBookLoans, Book, BookCopy } from '../store/data';
-import { Asset, AssetUnit } from '../lib/assetUtils';
+import { Asset } from '../lib/assetUtils';
 import { BookOpen } from 'lucide-react';
 
 export default function Scanner() {
@@ -21,8 +21,8 @@ export default function Scanner() {
 
   const [assets, setAssets] = useLocalStorage<Asset[]>('iq-assets', initialAssets as any);
   const [loans, setLoans] = useLocalStorage('iq-loans', initialLoans);
-  const [books, setBooks] = useLocalStorage('iq-books', initialBooks);
-  const [bookLoans, setBookLoans] = useLocalStorage('iq-book-loans', initialBookLoans);
+  const [books] = useLocalStorage('iq-books', initialBooks);
+  const [bookLoans] = useLocalStorage('iq-book-loans', initialBookLoans);
 
   const [showBorrowModal, setShowBorrowModal] = useState(false);
   const [borrowerName, setBorrowerName] = useState('');
@@ -267,7 +267,7 @@ export default function Scanner() {
                       <Box className="w-4 h-4 text-emerald-600" />
                       <span>{matchedAsset.name} {matchedUnit ? `(Unit #${matchedUnit.unitNumber} - ${matchedUnit.unitCode})` : ''}</span>
                     </div>
-                    {matchedAsset.photos?.length > 0 && <PhotoStrip photos={matchedAsset.photos} title={matchedAsset.name} size="lg" />}
+                    {(matchedAsset.photos?.length ?? 0) > 0 && <PhotoStrip photos={matchedAsset.photos} title={matchedAsset.name} size="lg" />}
                     <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
                       <div className="flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-slate-400" />

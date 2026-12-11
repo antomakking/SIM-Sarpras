@@ -2,15 +2,15 @@ import { conditionSummary } from '../lib/assetUtils';
 import { localIsoDate } from '../lib/utils';
 import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
-import { Package, ArrowLeftRight, Boxes, DoorOpen, FileSpreadsheet, FileText, Calendar, CalendarClock, Wrench, Sparkles, BookOpen, ClipboardList, ClipboardCheck, Download, Printer, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Boxes, DoorOpen, FileSpreadsheet, CalendarClock, Wrench, BookOpen, ClipboardList, ClipboardCheck, Download, Printer } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialLoans, initialAssets, initialRooms, initialBooks, initialBookLoans, initialConsumables, initialSignatorySettings, initialStockOpnames, StockOpnameSession, BHP_CATEGORIES, Book, BookLoan } from '../store/data';
+import { initialLoans, initialAssets, initialRooms, initialBooks, initialConsumables, initialSignatorySettings, initialStockOpnames, StockOpnameSession, BHP_CATEGORIES, Book } from '../store/data';
 import { 
   downloadLoansPdf, 
   downloadMaintenancePdf, 
@@ -27,7 +27,6 @@ export default function Reports() {
   const [assets] = useLocalStorage('iq-assets', initialAssets);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
   const [books] = useLocalStorage<Book[]>('iq-books', initialBooks);
-  const [bookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
   const [consumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [stockOpnames] = useLocalStorage<StockOpnameSession[]>('iq-stock-opnames', initialStockOpnames);
   const [signatorySettings] = useLocalStorage('iq-signatory-settings', initialSignatorySettings);
@@ -46,7 +45,6 @@ export default function Reports() {
   const maintenanceList = highValueAssets.map((asset: any) => {
     const sch = getServiceSchedule(asset)!;
     const lastDate = sch.baseDate;
-    const nextDueDateObj = new Date(sch.nextDate + 'T00:00:00');
     const diffDays = sch.diffDays;
     
     let status = 'Aman';

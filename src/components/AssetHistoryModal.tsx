@@ -19,19 +19,12 @@ import {
   FileSpreadsheet, 
   Plus, 
   Search, 
-  Filter, 
   ArrowUpDown, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
   Layers, 
-  Building2, 
   ShieldCheck, 
   Lock, 
   Unlock, 
   Sparkles,
-  ChevronDown,
-  ChevronUp,
   Save,
   AlertCircle
 } from 'lucide-react';
@@ -39,7 +32,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
 import { 
-  Asset, 
   AssetHistoryEvent, 
   AssetHistoryEventType, 
   buildAssetHistoryTimeline, 
@@ -848,9 +840,6 @@ export default function AssetHistoryModal({
                 {displayedEvents.map((ev, index) => {
                   const badge = getEventBadge(ev.type);
                   const Icon = badge.icon;
-                  const isAcquisition = ev.type === 'ACQUISITION';
-                  const isMaintenance = ev.type === 'MAINTENANCE';
-                  const isLoan = ev.type === 'LOAN';
 
                   return (
                     <div key={ev.id || index} className="relative group animate-in fade-in duration-200">
