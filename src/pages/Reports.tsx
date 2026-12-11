@@ -1,6 +1,6 @@
 import { conditionSummary } from '../lib/assetUtils';
 import { localIsoDate } from '../lib/utils';
-import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS } from '../lib/assetUtils';
+import { needsRoutineService, getServiceSchedule } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
 import { useState } from 'react';
 import * as XLSX from 'xlsx';
@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Badge } from '../components/ui/badge';
 import { Boxes, DoorOpen, FileSpreadsheet, CalendarClock, Wrench, BookOpen, ClipboardList, ClipboardCheck, Download, Printer } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialLoans, initialAssets, initialRooms, initialBooks, initialConsumables, initialSignatorySettings, initialStockOpnames, StockOpnameSession, BHP_CATEGORIES, Book } from '../store/data';
+import { initialLoans, initialAssets, initialRooms, initialBooks, initialConsumables, initialSignatorySettings, initialStockOpnames, initialMaintenanceRecords, StockOpnameSession, BHP_CATEGORIES, Book } from '../store/data';
 import { 
   downloadLoansPdf, 
   downloadMaintenancePdf, 
@@ -28,6 +28,7 @@ export default function Reports() {
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
   const [books] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [consumables] = useLocalStorage('iq-consumables', initialConsumables);
+  const [maintenances] = useLocalStorage<any[]>('iq-maintenances', initialMaintenanceRecords);
   const [stockOpnames] = useLocalStorage<StockOpnameSession[]>('iq-stock-opnames', initialStockOpnames);
   const [signatorySettings] = useLocalStorage('iq-signatory-settings', initialSignatorySettings);
 
@@ -43,18 +44,20 @@ export default function Reports() {
   // High-value assets for maintenance schedule (>Rp 1,500,000)
   const highValueAssets = assets.filter((a: any) => needsRoutineService(a) && getServiceSchedule(a));
   const maintenanceList = highValueAssets.map((asset: any) => {
-    const sch = getServiceSchedule(asset)!;
+    const sch = getServiceSchedule(asset, new Date(), maintenances)!;
     const lastDate = sch.baseDate;
     const diffDays = sch.diffDays;
     
     let status = 'Aman';
-    if (diffDays < 0) status = 'Terlambat';
+    if (sch.status === 'DITANGANI') status = 'Ada laporan kendala';
+    else if (diffDays < 0) status = 'Terlambat';
     else if (diffDays <= 30) status = 'Segera';
 
     return {
       ...asset,
       lastServiceDate: lastDate,
       nextDueDate: sch.nextDate,
+      intervalLabel: sch.intervalLabel,
       diffDays,
       status
     };
@@ -183,7 +186,7 @@ export default function Reports() {
       'Jatuh Tempo Servis': m.nextDueDate,
       'Sisa Hari': m.diffDays,
       'Status': m.status,
-      'Interval Servis (Hari)': m.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS
+      'Interval Servis': m.intervalLabel
     }));
 
     const ws = XLSX.utils.json_to_sheet(data);
@@ -717,7 +720,7 @@ export default function Reports() {
                       <TableCell className="text-slate-600">{item.lastServiceDate}</TableCell>
                       <TableCell className="font-semibold text-emerald-700 print:text-black">{item.nextDueDate}</TableCell>
                       <TableCell>
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded ${item.status === 'Terlambat' ? 'bg-rose-100 text-rose-800' : item.status === 'Segera' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'} print:bg-transparent print:border print:border-slate-400`}>
+                        <span className={`text-xs font-semibold px-2.5 py-1 rounded ${item.status === 'Terlambat' ? 'bg-rose-100 text-rose-800' : item.status === 'Segera' ? 'bg-amber-100 text-amber-800' : item.status === 'Ada laporan kendala' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'} print:bg-transparent print:border print:border-slate-400`}>
                           {item.status}
                         </span>
                       </TableCell>

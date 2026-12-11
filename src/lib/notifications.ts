@@ -1,4 +1,4 @@
-import { needsRoutineService, getServiceSchedule, isPriceMissing } from './assetUtils';
+import { needsRoutineService, getServiceSchedule, isAirConditioner, isPriceMissing } from './assetUtils';
 import { can, type Permission } from '../store/permissions';
 
 /** Pemberitahuan yang dihitung dari data nyata (bukan teks statis). */
@@ -59,13 +59,30 @@ export function buildNotifications(data: {
   }
 
   // Jadwal pemeliharaan jatuh tempo (berdasarkan servis terakhir + interval)
-  const dueAssets = data.assets.filter((a) => needsRoutineService(a) && getServiceSchedule(a)?.status === 'TERLAMBAT');
+  const dueAssets = data.assets.filter((a) => needsRoutineService(a) && getServiceSchedule(a, new Date(), data.maintenances)?.status === 'TERLAMBAT');
   if (dueAssets.length) {
     out.push({
       id: 'maint-due',
       title: 'Jadwal pemeliharaan jatuh tempo',
       desc: `${dueAssets.length} aset perlu servis berkala: ${dueAssets.slice(0, 3).map((a) => a.name).join(', ')}${dueAssets.length > 3 ? ', …' : ''}`,
       type: 'warning',
+      link: '/maintenance',
+    });
+  }
+
+  // AC: ingatkan servis rutin (tiap 4 bulan) mulai 14 hari sebelum jatuh tempo,
+  // kecuali AC yang sedang punya laporan kendala terbuka.
+  const acSoon = data.assets.filter((a) => {
+    if (!isAirConditioner(a)) return false;
+    const sch = getServiceSchedule(a, new Date(), data.maintenances);
+    return sch?.status === 'SEGERA' && sch.diffDays <= 14;
+  });
+  if (acSoon.length) {
+    out.push({
+      id: 'ac-service-soon',
+      title: 'Servis rutin AC segera jatuh tempo',
+      desc: `${acSoon.length} AC perlu diservis dalam 14 hari: ${acSoon.slice(0, 3).map((a) => a.name).join(', ')}${acSoon.length > 3 ? ', …' : ''}`,
+      type: 'info',
       link: '/maintenance',
     });
   }

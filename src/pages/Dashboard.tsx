@@ -1,5 +1,5 @@
 import { conditionSummary, getAssetConditionStats } from '../lib/assetUtils';
-import { needsRoutineService, getServiceSchedule } from '../lib/assetUtils';
+import { needsRoutineService, getServiceSchedule, isAirConditioner } from '../lib/assetUtils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can, normalizeRole, ROLE } from '../store/permissions';
 import RecorderInputMonitor from '../components/RecorderInputMonitor';
@@ -33,7 +33,7 @@ import {
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, PieChart, Pie, Cell } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialAssets, initialConsumables, initialLoans, initialBooks, initialBookLoans, Book, BookLoan } from '../store/data';
+import { initialAssets, initialConsumables, initialLoans, initialMaintenanceRecords, initialBooks, initialBookLoans, Book, BookLoan } from '../store/data';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { ensureAssetUnits, AssetUnit, formatRupiah, isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
@@ -78,6 +78,7 @@ export default function Dashboard() {
   const showInputMonitor = ([ROLE.HEADMASTER, ROLE.ADMIN, ROLE.WAKA] as string[]).includes(normalizeRole(useCurrentRole()));
   const [books] = useLocalStorage<Book[]>('iq-books', initialBooks);
   const [bookLoans] = useLocalStorage<BookLoan[]>('iq-book-loans', initialBookLoans);
+  const [maintenances] = useLocalStorage<any[]>('iq-maintenances', initialMaintenanceRecords);
   const navigate = useNavigate();
 
   const [damagedFilter, setDamagedFilter] = useState<'ALL' | 'RUSAK_RINGAN' | 'RUSAK_BERAT'>('ALL');
@@ -270,17 +271,20 @@ export default function Dashboard() {
     [consumables],
   );
 
-  // High-value assets for maintenance schedule (>Rp 1,500,000)
+  // Aset dengan servis berkala: AC (tiap 4 bulan) dan aset bernilai tinggi (>Rp 1.500.000)
   const highValueAssets = assets.filter((a: any) => needsRoutineService(a) && getServiceSchedule(a));
 
   const maintenanceList = highValueAssets.map((asset: any) => {
-    const sch = getServiceSchedule(asset)!;
+    const sch = getServiceSchedule(asset, new Date(), maintenances)!;
     const lastDate = sch.baseDate;
     const diffDays = sch.diffDays;
     
     let status = 'Aman';
     let badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-400';
-    if (diffDays < 0) {
+    if (sch.status === 'DITANGANI') {
+      status = 'Ada laporan kendala';
+      badgeColor = 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300';
+    } else if (diffDays < 0) {
       status = 'Terlambat / Jatuh Tempo';
       badgeColor = 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-400';
     } else if (diffDays <= 30) {
@@ -296,9 +300,12 @@ export default function Dashboard() {
       nextDueDate: sch.nextDate,
       diffDays,
       status,
-      badgeColor
+      badgeColor,
+      isAC: isAirConditioner(asset),
+      intervalLabel: sch.intervalLabel,
+      onHold: sch.status === 'DITANGANI',
     };
-  }).sort((a, b) => a.diffDays - b.diffDays);
+  }).sort((a, b) => Number(a.onHold) - Number(b.onHold) || a.diffDays - b.diffDays);
 
   const filteredDamagedUnits = damagedUnitsList.filter((item) => {
     if (damagedFilter === 'RUSAK_RINGAN') return item.condition === 'RUSAK_RINGAN';
@@ -1065,8 +1072,8 @@ export default function Dashboard() {
               <Wrench className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Jadwal Pemeliharaan Aset Bernilai Tinggi</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Tenggat servis & pemeliharaan berkala berdasarkan tanggal servis terakhir (&gt;Rp 1.500.000)</p>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Jadwal Pemeliharaan Berkala</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Tenggat servis berkala sejak servis terakhir: AC tiap 4 bulan, aset lain bernilai &gt;Rp 1.500.000</p>
             </div>
           </div>
           <span className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 px-3 py-1 rounded-full text-xs font-bold border border-emerald-200/60 dark:border-emerald-800">
@@ -1091,6 +1098,11 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm mb-1">{item.name}</h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Nilai: <span className="font-medium text-slate-700 dark:text-slate-300">{formatRupiah(item.price)}</span> &bull; {item.location}</p>
+                  {item.onHold ? (
+                    <p className="text-[11px] leading-relaxed text-sky-700 dark:text-sky-300 mb-3">Pengingat servis rutin ditahan sampai laporan kendala selesai ditangani.</p>
+                  ) : item.isAC ? (
+                    <p className="text-[11px] text-slate-400 mb-3">Servis rutin AC: {item.intervalLabel.toLowerCase()}</p>
+                  ) : null}
                 </div>
 
                 <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 text-xs flex justify-between items-center">

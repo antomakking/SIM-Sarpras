@@ -488,39 +488,104 @@ export const DEFAULT_SERVICE_INTERVAL_DAYS = 180;
 /** Aset dengan nilai satuan minimal ini otomatis masuk jadwal servis berkala. */
 export const ROUTINE_SERVICE_MIN_PRICE = 1_500_000;
 
-/** Aset yang wajib dipantau jadwal servisnya: punya interval servis, atau bernilai tinggi. */
+/** AC diservis rutin setiap 4 bulan sejak servis terakhir. */
+export const AC_SERVICE_INTERVAL_MONTHS = 4;
+
+/** Apakah aset ini AC (dari jenis barang, atau dari namanya bila jenis belum diisi). */
+export function isAirConditioner(asset: any): boolean {
+  if (String(asset?.itemType || '').toUpperCase() === 'AC') return true;
+  const name = String(asset?.name || '');
+  return /(^|[^a-z])ac([^a-z]|$)/i.test(name) || /air ?conditioner|pendingin ruangan/i.test(name);
+}
+
+/** Aset yang wajib dipantau jadwal servisnya: AC, punya interval servis, atau bernilai tinggi. */
 export function needsRoutineService(asset: any): boolean {
-  return Number(asset?.maintenanceIntervalDays) > 0 || Number(asset?.price || 0) >= ROUTINE_SERVICE_MIN_PRICE;
+  return isAirConditioner(asset) || Number(asset?.maintenanceIntervalDays) > 0 || Number(asset?.price || 0) >= ROUTINE_SERVICE_MIN_PRICE;
+}
+
+const OPEN_ISSUE_STATUSES = new Set(['DILAPORKAN', 'SEDANG_DIKERJAKAN', 'TERJADWAL']);
+
+/**
+ * Laporan kendala/kerusakan yang masih terbuka untuk aset ini (dilaporkan guru/staf,
+ * atau perbaikan yang belum selesai). Servis rutin terjadwal tidak dihitung sebagai kendala.
+ */
+export function findOpenIssue(asset: any, maintenances: any[] = []): any | null {
+  if (!asset?.id) return null;
+  return (
+    maintenances.find(
+      (m: any) =>
+        m?.assetId === asset.id &&
+        OPEN_ISSUE_STATUSES.has(m.status) &&
+        (m.status === 'DILAPORKAN' || !!m.reportedBy || m.type !== 'RUTIN'),
+    ) || null
+  );
+}
+
+const toIsoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Tambah N bulan kalender; tanggal 31 dsb. dibulatkan ke akhir bulan tujuan. */
+function addMonths(base: Date, months: number): Date {
+  const d = new Date(base.getFullYear(), base.getMonth() + months, 1);
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(base.getDate(), lastDay));
+  return d;
+}
+
+/** Tanggal servis berikutnya dari tanggal dasar (YYYY-MM-DD). AC: +4 bulan; lainnya: +interval hari. */
+export function computeNextServiceDate(asset: any, baseDate: string, intervalDays?: number): string {
+  const base = new Date(String(baseDate).slice(0, 10) + 'T00:00:00');
+  if (isNaN(base.getTime())) return '';
+  if (isAirConditioner(asset)) return toIsoDate(addMonths(base, AC_SERVICE_INTERVAL_MONTHS));
+  const days = Number(intervalDays) > 0 ? Number(intervalDays) : Number(asset?.maintenanceIntervalDays) > 0 ? Number(asset.maintenanceIntervalDays) : DEFAULT_SERVICE_INTERVAL_DAYS;
+  return toIsoDate(new Date(base.getFullYear(), base.getMonth(), base.getDate() + days));
+}
+
+/** Label interval servis, mis. "Tiap 4 Bulan" (AC) atau "Tiap 180 Hari". */
+export function serviceIntervalLabel(asset: any): string {
+  if (isAirConditioner(asset)) return `Tiap ${AC_SERVICE_INTERVAL_MONTHS} Bulan`;
+  const days = Number(asset?.maintenanceIntervalDays) > 0 ? Number(asset.maintenanceIntervalDays) : DEFAULT_SERVICE_INTERVAL_DAYS;
+  return `Tiap ${days} Hari`;
 }
 
 export interface ServiceSchedule {
   intervalDays: number;
+  intervalLabel: string;
   /** Tanggal dasar perhitungan: servis terakhir, atau tanggal perolehan bila belum pernah diservis. */
   baseDate: string;
   baseIsPurchase: boolean;
   nextDate: string;
   diffDays: number;
-  status: 'TERLAMBAT' | 'SEGERA' | 'AMAN';
+  /** DITANGANI: AC sedang punya laporan kendala terbuka, jadi pengingat servis rutin ditahan. */
+  status: 'TERLAMBAT' | 'SEGERA' | 'AMAN' | 'DITANGANI';
+  /** Laporan kendala yang menahan pengingat (hanya bila status DITANGANI). */
+  openIssue?: any;
 }
 
-/** Hitung jadwal servis berikutnya. Mengembalikan null bila aset belum punya tanggal apa pun. */
-export function getServiceSchedule(asset: any, today = new Date()): ServiceSchedule | null {
+/**
+ * Hitung jadwal servis berikutnya. Mengembalikan null bila aset belum punya tanggal apa pun.
+ * AC: diingatkan servis setiap 4 bulan sejak servis terakhir, selama tidak ada laporan kendala
+ * yang masih terbuka. Setelah perbaikan selesai, hitungan 4 bulan mulai lagi dari tanggal servis itu.
+ */
+export function getServiceSchedule(asset: any, today = new Date(), maintenances: any[] = []): ServiceSchedule | null {
   const baseDate = String(asset?.lastServiceDate || asset?.purchaseDate || '').slice(0, 10);
   const base = new Date(baseDate + 'T00:00:00');
   if (!baseDate || isNaN(base.getTime())) return null;
-  const intervalDays = Number(asset?.maintenanceIntervalDays) > 0 ? Number(asset.maintenanceIntervalDays) : DEFAULT_SERVICE_INTERVAL_DAYS;
-  const next = new Date(base.getTime() + intervalDays * 86400000);
+  const nextDate = computeNextServiceDate(asset, baseDate);
+  const next = new Date(nextDate + 'T00:00:00');
   const t = new Date(today);
   t.setHours(0, 0, 0, 0);
   const diffDays = Math.round((next.getTime() - t.getTime()) / 86400000);
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const intervalDays = Math.round((next.getTime() - base.getTime()) / 86400000);
+  const openIssue = isAirConditioner(asset) ? findOpenIssue(asset, maintenances) : null;
   return {
     intervalDays,
+    intervalLabel: serviceIntervalLabel(asset),
     baseDate,
     baseIsPurchase: !asset?.lastServiceDate,
-    nextDate: `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`,
+    nextDate,
     diffDays,
-    status: diffDays < 0 ? 'TERLAMBAT' : diffDays <= 30 ? 'SEGERA' : 'AMAN',
+    status: openIssue ? 'DITANGANI' : diffDays < 0 ? 'TERLAMBAT' : diffDays <= 30 ? 'SEGERA' : 'AMAN',
+    ...(openIssue ? { openIssue } : {}),
   };
 }
 
