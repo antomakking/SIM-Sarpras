@@ -164,14 +164,14 @@ export default function Dashboard() {
       bg: 'bg-purple-50 dark:bg-purple-950/50', 
       text: 'text-purple-700 dark:text-purple-300', 
       border: 'border-purple-200 dark:border-purple-800',
-      desc: 'Alokasi Prestasi & Kinerja Kemendikbudristek'
+      desc: 'Alokasi Prestasi & Kinerja Kemendikdasmen'
     },
     'Operasional Sekolah': { 
       hex: '#5E7C9A', 
       bg: 'bg-emerald-50 dark:bg-emerald-950/50', 
       text: 'text-emerald-700 dark:text-emerald-300', 
       border: 'border-emerald-200 dark:border-emerald-800',
-      desc: 'Dana Yayasan & Komite Sekolah'
+      desc: 'Dana Yayasan dan Masyarakat'
     },
     'Hibah': { 
       hex: '#D97706', 
