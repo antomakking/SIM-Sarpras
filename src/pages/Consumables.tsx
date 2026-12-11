@@ -8,16 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
-import { Badge } from '../components/ui/badge';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialConsumables, BHP_CATEGORIES, BhpCategoryInfo, initialRooms } from '../store/data';
+import { initialConsumables, BHP_CATEGORIES, initialRooms } from '../store/data';
 import { 
   ArrowDownToLine, 
   ArrowUpFromLine, 
   Search, 
   X, 
   Upload, 
-  Plus, 
   History, 
   ArrowDownCircle, 
   Pencil, 
@@ -27,14 +25,12 @@ import {
   FileText,
   Printer,
   Download,
-  Building2,
   GraduationCap,
   Monitor,
   Droplets,
   HeartPulse,
   Info,
   Layers,
-  ChevronRight,
   CheckCircle2,
   AlertTriangle,
   FolderOpen
@@ -733,7 +729,7 @@ export default function Consumables() {
               </p>
 
               <div className="space-y-3">
-                {BHP_CATEGORIES.map((cat, idx) => (
+                {BHP_CATEGORIES.map((cat) => (
                   <div key={cat.code} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">

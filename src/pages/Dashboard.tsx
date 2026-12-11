@@ -1,5 +1,4 @@
 import { conditionSummary, getAssetConditionStats } from '../lib/assetUtils';
-import { localIsoDate } from '../lib/utils';
 import { needsRoutineService, getServiceSchedule } from '../lib/assetUtils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can, normalizeRole, ROLE } from '../store/permissions';
@@ -25,23 +24,19 @@ import {
   ShieldAlert,
   Inbox,
   Sparkles,
-  Search,
   QrCode,
   PieChart as PieChartIcon,
-  Wallet,
   Landmark,
-  FileSpreadsheet,
   BookOpen,
-  Bookmark,
   ClipboardCheck
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, PieChart, Pie, Cell } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialAssets, initialConsumables, initialLoans, initialMaintenanceRecords, initialBooks, initialBookLoans, Book, BookLoan } from '../store/data';
+import { initialAssets, initialConsumables, initialLoans, initialBooks, initialBookLoans, Book, BookLoan } from '../store/data';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { ensureAssetUnits, AssetUnit, FUNDING_SOURCES, FundingSource, formatRupiah, isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
+import { ensureAssetUnits, AssetUnit, formatRupiah, isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
 
 const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -281,7 +276,6 @@ export default function Dashboard() {
   const maintenanceList = highValueAssets.map((asset: any) => {
     const sch = getServiceSchedule(asset)!;
     const lastDate = sch.baseDate;
-    const nextDueDateObj = new Date(sch.nextDate + 'T00:00:00');
     const diffDays = sch.diffDays;
     
     let status = 'Aman';

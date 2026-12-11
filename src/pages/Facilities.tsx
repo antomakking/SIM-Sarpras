@@ -35,14 +35,12 @@ import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialRooms, initialBookings, initialAssets, initialBooks } from '../store/data';
+import { initialRooms, initialBookings, initialAssets } from '../store/data';
 import { 
   Calendar, Plus, DoorOpen, X, Pencil, Sparkles, Package, Boxes, 
-  Printer, QrCode, Search, Filter, ArrowRight, ArrowRightLeft,
-  CheckCircle2, AlertTriangle, XCircle, ChevronDown, ChevronUp,
-  FileText, Layers, Building2, User, Phone, MapPin, Eye, Wrench,
-  BookOpen, ShieldCheck, Download,
-  Users,
+  Printer, QrCode, Search, ArrowRight, ArrowRightLeft,
+  CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
+  Building2, Eye, Users,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -234,7 +232,6 @@ export default function Facilities() {
   const shownRooms = locGroup === 'SEMUA' ? rooms : rooms.filter((r: any) => locationTypeOf(r).group === locGroup);
   const [bookings, setBookings] = useLocalStorage('iq-bookings', initialBookings);
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
-  const [books] = useLocalStorage<any[]>('iq-books', initialBooks);
 
   // DnD Sensors
   const sensors = useSensors(

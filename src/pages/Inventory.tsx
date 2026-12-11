@@ -5,7 +5,6 @@ import { nameForType, findItemType, itemTypeFromAssetCode, nextCodeForType } fro
 import { PhotoEditor, PhotoLightbox, PhotoStrip, PhotoThumb } from '../components/AssetPhotos';
 import { trashAssetPhoto } from '../lib/photos';
 import ReportDamageModal from '../components/ReportDamageModal';
-import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { localIsoDate } from '../lib/utils';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { canRemove, can } from '../store/permissions';
@@ -20,9 +19,9 @@ import { initialAssets, initialRooms, initialMaintenanceRecords, initialLoans, i
 import { 
   Plus, Search, QrCode, Scan, Printer, Upload, Circle, Pencil, Trash2, X, Save, 
   TrendingDown, ChevronDown, ChevronUp, Layers, CheckCircle2, AlertTriangle, XCircle, 
-  Filter, Sparkles, SlidersHorizontal, Wallet, Building2, Calendar, Handshake, Info,
-  CheckSquare, XOctagon, ToggleLeft, ToggleRight, Share2, Lock, Unlock, Tag, FileText,
-  MapPin, User, Settings2, RotateCcw, LayoutGrid, Check, Copy, ExternalLink, History, Download
+  Filter, Sparkles, Wallet, Building2, Calendar, Handshake, 
+  Share2, Lock, Unlock, Tag, 
+  MapPin, Settings2, RotateCcw, LayoutGrid, Check, History, Download
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -32,8 +31,6 @@ import {
   getConditionBadgeColor, 
   getFundingSourceBadgeColor, 
   FUNDING_SOURCES, 
-  FundingSource, 
-  AssetUnit,
   isValueMasked,
   isPriceMissing,
   MASKED_VALUE
@@ -53,7 +50,7 @@ export default function Inventory() {
   const navigate = useNavigate();
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
-  const [maintenances, setMaintenances] = useLocalStorage<any[]>('iq-maintenances', initialMaintenanceRecords);
+  const [maintenances] = useLocalStorage<any[]>('iq-maintenances', initialMaintenanceRecords);
   const [loans] = useLocalStorage<any[]>('iq-loans', initialLoans);
   const [stockOpnames] = useLocalStorage<any[]>('iq-stock-opnames', initialStockOpnames);
 
@@ -103,7 +100,6 @@ export default function Inventory() {
   const [unitSearchTerm, setUnitSearchTerm] = useState<string>('');
   
   const [showQRFor, setShowQRFor] = useState<{ assetId: string; unitCode?: string } | null>(null);
-  const [singleQRLayout, setSingleQRLayout] = useState<'GRID_STANDARD' | 'THERMAL_COMPACT' | 'CARD_FULL'>('GRID_STANDARD');
   const [showDepreciationModal, setShowDepreciationModal] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [photoView, setPhotoView] = useState<any | null>(null);
@@ -129,7 +125,6 @@ export default function Inventory() {
   const [printQrSize, setPrintQrSize] = useState<'SM' | 'MD' | 'LG'>('MD');
   const [printCopiesPerLabel, setPrintCopiesPerLabel] = useState<number>(1);
   const [showPrintSettings, setShowPrintSettings] = useState<boolean>(false);
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const [deleteTargetAsset, setDeleteTargetAsset] = useState<any | null>(null);
   

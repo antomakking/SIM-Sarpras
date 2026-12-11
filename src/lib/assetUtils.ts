@@ -366,7 +366,6 @@ export function buildAssetHistoryTimeline(
 
       if (matchId || matchCode || matchName) {
         const dateStr = m.serviceDate || m.createdAt || '';
-        const isRepair = m.type === 'PERBAIKAN' || m.type === 'DARURAT';
         const typeLabel = m.type === 'RUTIN' ? 'Servis Rutin Berkala' : (m.type === 'DARURAT' ? 'Perbaikan Darurat' : 'Perbaikan Kerusakan');
         
         events.push({

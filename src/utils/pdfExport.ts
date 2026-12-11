@@ -871,7 +871,7 @@ export function downloadAssetHistoryPdf(
     didParseCell: (data) => {
       if (data.section === 'body') {
         // Highlight acquisition or maintenance rows
-        const typeCell = String(data.row.raw?.[2] || '');
+        const typeCell = String((data.row.raw as unknown[] | undefined)?.[2] || '');
         if (typeCell === 'Pengadaan') {
           data.cell.styles.fillColor = [240, 253, 244]; // emerald-50
         } else if (typeCell.includes('Pemeliharaan')) {

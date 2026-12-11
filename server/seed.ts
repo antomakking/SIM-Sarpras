@@ -54,7 +54,7 @@ export function buildSeedStores(mode: 'demo' | 'empty'): Record<string, unknown>
     'iq-procurements': initialProcurements,
     'iq-disposals': initialDisposals,
     'iq-reviews': [],
-      'iq-feedback': [],
+    'iq-feedback': [],
     'iq-signatory-settings': initialSignatorySettings,
   };
 }

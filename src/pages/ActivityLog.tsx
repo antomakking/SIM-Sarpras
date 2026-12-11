@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, getMode } from '../store/sync';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
-import { Search, History, Clock, RotateCcw, Sparkles, RefreshCw } from 'lucide-react';
+import { Search, History, Clock, RotateCcw, RefreshCw } from 'lucide-react';
 
 interface LogRow {
   id: string;

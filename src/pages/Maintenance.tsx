@@ -10,28 +10,20 @@ import ReportDamageModal from '../components/ReportDamageModal';
 import React, { useState, useMemo } from 'react';
 import { 
   Wrench, 
-  Sparkles, 
   Plus, 
   Search, 
-  Filter, 
-  Calendar, 
   Clock, 
   CheckCircle2, 
   AlertTriangle, 
-  XCircle, 
   FileText, 
   Printer, 
   ArrowRight, 
   CheckCircle, 
   History, 
-  Layers, 
   Wind, 
   Monitor, 
   Zap, 
-  Maximize2, 
   ChevronRight, 
-  Phone, 
-  Building2, 
   Info, 
   Save, 
   X,
@@ -41,16 +33,14 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { initialAssets, initialMaintenanceRecords, MaintenanceRecord, initialRooms } from '../store/data';
+import { initialAssets, initialMaintenanceRecords, MaintenanceRecord } from '../store/data';
 
 export default function Maintenance() {
   // Pelapor (guru/staf, petugas pencatat, dll.) hanya membuat laporan kerusakan; tindak lanjut & biaya oleh Waka Sarpras/Kepala Lab.
   const canManageMaint = can(getCurrentUser()?.role, 'maintenance.manage');
   const [assets, setAssets] = useLocalStorage('iq-assets', initialAssets);
   const [maintenances, setMaintenances] = useLocalStorage('iq-maintenances', initialMaintenanceRecords);
-  const [rooms] = useLocalStorage('iq-rooms', initialRooms);
 
   const [activeTab, setActiveTab] = useState<'jadwal' | 'perbaikan' | 'riwayat' | 'spk'>('jadwal');
   const [searchQuery, setSearchQuery] = useState('');
@@ -69,8 +59,6 @@ export default function Maintenance() {
 
   // Selected targets for modals
   const [targetAssetForAction, setTargetAssetForAction] = useState<any>(null);
-  const [targetUnitForAction, setTargetUnitForAction] = useState<any>(null);
-  const [targetMaintenanceForAction, setTargetMaintenanceForAction] = useState<MaintenanceRecord | null>(null);
 
   // Form State for new/edit maintenance
   const [formState, setFormState] = useState({
