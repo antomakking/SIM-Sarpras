@@ -2,7 +2,7 @@ import RupiahInput from '../components/RupiahInput';
 import { RupiahIcon } from '../components/icons/RupiahIcon';
 import { isValueMasked, MASKED_VALUE } from '../lib/assetUtils';
 import { localIsoDate } from '../lib/utils';
-import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS } from '../lib/assetUtils';
+import { needsRoutineService, getServiceSchedule, DEFAULT_SERVICE_INTERVAL_DAYS, isAirConditioner, computeNextServiceDate, serviceIntervalLabel } from '../lib/assetUtils';
 import { getSignatorySettings } from '../utils/pdfExport';
 import { getCurrentUser } from '../store/auth';
 import { can } from '../store/permissions';
@@ -83,20 +83,20 @@ export default function Maintenance() {
   // Calculate Routine Maintenance Schedule (Cuci AC, Servis PC, Cek Genset, dll)
   const scheduledAssets = useMemo(() => {
     return assets.filter((asset: any) => needsRoutineService(asset) && getServiceSchedule(asset)).map((asset: any) => {
-      const sch = getServiceSchedule(asset)!;
+      const sch = getServiceSchedule(asset, new Date(), maintenances)!;
       const lastDateStr = sch.baseDate;
       const interval = sch.intervalDays;
       const nextDateStr = sch.nextDate;
       const diffDays = sch.diffDays;
-      const scheduleStatus: 'AMAN' | 'SEGERA' | 'TERLAMBAT' = sch.status;
+      const scheduleStatus = sch.status;
 
       // Check if it's an AC or similar appliance
-      const isAC = asset.name?.toLowerCase().includes('ac') || asset.name?.toLowerCase().includes('air conditioner');
+      const isAC = isAirConditioner(asset);
       const isComputer = asset.name?.toLowerCase().includes('komputer') || asset.name?.toLowerCase().includes('pc');
       const isGenset = asset.name?.toLowerCase().includes('genset');
 
       let defaultServiceTitle = `Servis Rutin Berkala (${interval} Hari)`;
-      if (isAC) defaultServiceTitle = `Cuci Steam AC & Pembersihan Filter (Siklus ${interval} Hari)`;
+      if (isAC) defaultServiceTitle = `Cuci Steam AC & Pembersihan Filter (${sch.intervalLabel})`;
       if (isComputer) defaultServiceTitle = `Pembersihan Hardware Lab & Cek Thermal Pasta (${interval} Hari)`;
       if (isGenset) defaultServiceTitle = `Pengecekan Aki, Oli Mesin & Filter Genset (${interval} Hari)`;
 
@@ -106,13 +106,15 @@ export default function Maintenance() {
         nextServiceDateStr: nextDateStr,
         diffDays,
         scheduleStatus,
+        intervalLabel: sch.intervalLabel,
+        openIssue: sch.openIssue,
         isAC,
         isComputer,
         isGenset,
         defaultServiceTitle
       };
-    }).sort((a, b) => a.diffDays - b.diffDays);
-  }, [assets]);
+    }).sort((a, b) => Number(a.scheduleStatus === 'DITANGANI') - Number(b.scheduleStatus === 'DITANGANI') || a.diffDays - b.diffDays);
+  }, [assets, maintenances]);
 
   // List of all currently damaged units / assets needing repair
   const damagedItemsList = useMemo(() => {
@@ -268,8 +270,7 @@ export default function Maintenance() {
     if (!canManageMaint) return;
 
     const newRecordId = `m-${Date.now()}`;
-    const nextDueDateObj = new Date(new Date(formState.serviceDate).getTime() + (formState.intervalDays || 90) * 24 * 60 * 60 * 1000);
-    const nextDueDate = localIsoDate(nextDueDateObj);
+    const nextDueDate = computeNextServiceDate(selectedAsset, formState.serviceDate, formState.intervalDays);
 
     const newRecord: MaintenanceRecord = {
       id: newRecordId,
@@ -610,6 +611,7 @@ export default function Maintenance() {
                   <option value="TERLAMBAT">🔴 Jatuh Tempo / Terlambat</option>
                   <option value="SEGERA">🟡 Segera (&lt; 30 Hari)</option>
                   <option value="AMAN">🟢 Aman</option>
+                  <option value="DITANGANI">🔵 Ada laporan kendala</option>
                 </select>
               </>
             )}
@@ -638,7 +640,7 @@ export default function Maintenance() {
             <div className="text-xs text-slate-700 dark:text-slate-300 space-y-1">
               <p className="font-bold text-slate-900 dark:text-white">Panduan Siklus Cuci AC & Pemeliharaan Rutin:</p>
               <p>
-                Siklus standar cuci AC sekolah adalah <strong>tiap 3 Bulan (90 Hari)</strong>. Klik tombol <strong>"Catat Cuci Selesai"</strong> ketika teknisi selesai mencuci steam AC — sistem otomatis menghitung tanggal cuci berikutnya, memulihkan status ke BAIK, dan mencatatnya ke buku riwayat pemeliharaan.
+                AC otomatis diingatkan untuk diservis <strong>tiap 4 bulan sejak servis terakhir</strong>. Bila ada laporan kendala yang belum selesai, pengingat ditahan dan hitungan dimulai lagi setelah perbaikan dicatat selesai. Klik <strong>"Catat Cuci Selesai"</strong> ketika teknisi selesai mencuci steam AC. Sistem lalu menghitung tanggal servis berikutnya, memulihkan status ke BAIK, dan mencatatnya ke riwayat pemeliharaan.
               </p>
             </div>
           </div>
@@ -693,10 +695,11 @@ export default function Maintenance() {
 
                         <TableCell>
                           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Tiap {asset.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS} Hari
+                            {asset.intervalLabel}
                           </div>
                           <p className="text-[11px] text-slate-400">
-                            {asset.maintenanceIntervalDays === 90 ? '(Triwulan / 3 Bulan)' : 
+                            {asset.isAC ? '(Servis rutin AC)' :
+                             asset.maintenanceIntervalDays === 90 ? '(Triwulan / 3 Bulan)' : 
                              asset.maintenanceIntervalDays === 180 ? '(Semester / 6 Bulan)' : 
                              asset.maintenanceIntervalDays === 30 ? '(Bulanan)' : 'Rutin'}
                           </p>
@@ -721,7 +724,11 @@ export default function Maintenance() {
                         </TableCell>
 
                         <TableCell>
-                          {asset.scheduleStatus === 'TERLAMBAT' ? (
+                          {asset.scheduleStatus === 'DITANGANI' ? (
+                            <span title={asset.openIssue?.ticketNumber ? `Tiket ${asset.openIssue.ticketNumber}` : undefined} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                              <Wrench className="w-3 h-3" /> Ada laporan kendala
+                            </span>
+                          ) : asset.scheduleStatus === 'TERLAMBAT' ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                               <AlertTriangle className="w-3 h-3" /> Terlambat {Math.abs(asset.diffDays)} hari!
                             </span>
@@ -1078,11 +1085,11 @@ export default function Maintenance() {
                     <td className="border border-slate-300 p-2 font-mono">{a.assetCode}</td>
                     <td className="border border-slate-300 p-2 font-semibold">{a.name}</td>
                     <td className="border border-slate-300 p-2">{a.location}</td>
-                    <td className="border border-slate-300 p-2">Tiap {a.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS} Hari</td>
+                    <td className="border border-slate-300 p-2">{a.intervalLabel}</td>
                     <td className="border border-slate-300 p-2">{formatDateIndo(a.lastServiceDateStr)}</td>
                     <td className="border border-slate-300 p-2 font-bold">{formatDateIndo(a.nextServiceDateStr)}</td>
                     <td className="border border-slate-300 p-2 text-center font-bold">
-                      {a.scheduleStatus}
+                      {a.scheduleStatus === 'DITANGANI' ? 'ADA KENDALA' : a.scheduleStatus}
                     </td>
                   </tr>
                 ))}
@@ -1244,6 +1251,11 @@ export default function Maintenance() {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Siklus Servis Berkala (Hari)</label>
+                  {isAirConditioner(assets.find((a: any) => a.id === formState.assetId)) ? (
+                    <div className="w-full min-h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs px-3 py-2.5 font-medium text-slate-600 dark:text-slate-300">
+                      Tiap 4 bulan sejak servis terakhir (aturan servis rutin AC)
+                    </div>
+                  ) : (
                   <select
                     value={formState.intervalDays}
                     onChange={(e) => setFormState({ ...formState, intervalDays: Number(e.target.value) })}
@@ -1251,10 +1263,11 @@ export default function Maintenance() {
                   >
                     <option value={30}>Tiap 30 Hari (1 Bulan - Sangat Intensif)</option>
                     <option value={60}>Tiap 60 Hari (2 Bulan)</option>
-                    <option value={90}>Tiap 90 Hari (3 Bulan - Standar Cuci AC)</option>
+                    <option value={90}>Tiap 90 Hari (3 Bulan)</option>
                     <option value={180}>Tiap 180 Hari (6 Bulan / 1 Semester)</option>
                     <option value={365}>Tiap 365 Hari (1 Tahun)</option>
                   </select>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -1376,12 +1389,12 @@ export default function Maintenance() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Siklus Servis:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">Tiap {targetAssetForAction.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS} Hari</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">{serviceIntervalLabel(targetAssetForAction)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Jadwal Cuci Berikutnya:</span>
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                  {formatDateIndo(localIsoDate(new Date(Date.now() + (targetAssetForAction.maintenanceIntervalDays || DEFAULT_SERVICE_INTERVAL_DAYS) * 86400000)))}
+                  {formatDateIndo(computeNextServiceDate(targetAssetForAction, localIsoDate()))}
                 </span>
               </div>
               <div className="flex justify-between">

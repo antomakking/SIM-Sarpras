@@ -218,7 +218,7 @@ export function downloadLoansPdf(loans: any[], startDate?: string, endDate?: str
 export function downloadMaintenancePdf(maintenanceList: any[]) {
   const { doc, startY } = createSchoolPdfDocument({
     title: 'Jadwal Pemeliharaan & Servis Berkala Aset',
-    subtitle: `Aset Bernilai Tinggi (min. Rp 1.500.000) & Aset Berjadwal Servis | Total: ${maintenanceList.length} Item`,
+    subtitle: `AC (tiap 4 bulan), Aset Bernilai Tinggi (min. Rp 1.500.000) & Aset Berjadwal Servis | Total: ${maintenanceList.length} Item`,
     orientation: 'landscape'
   });
 
