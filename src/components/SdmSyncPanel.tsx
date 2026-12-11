@@ -50,7 +50,7 @@ function printCredentials(rows: SyncResp['created']) {
   const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Akun SIM Sarpras & SIM Pegawai</title>
   <style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px 8px;font-size:13px;text-align:left}h2{margin:0 0 4px}p{font-size:12px;color:#444}</style></head><body>
-  <h2>Akun Login SIM Sarpras & SIM Pegawai</h2><p>Alamat: sim-sarpras-smkit.vercel.app — kata sandi sementara wajib diganti saat pertama masuk. Serahkan langsung kepada pemilik akun.</p>
+  <h2>Akun Login SIM Sarpras & SIM Pegawai</h2><p>Alamat: SIM Sarpras sarpras.smk.iqis.sch.id · SIM Pegawai ptk.smk.iqis.sch.id — kata sandi sementara wajib diganti saat pertama masuk. Serahkan langsung kepada pemilik akun.</p>
   <table><thead><tr><th>Nama</th><th>Email login</th><th>Peran</th><th>Kata sandi sementara</th></tr></thead><tbody>
   ${rows.map((r) => `<tr><td>${esc(r.nama)}</td><td>${esc(r.email)}</td><td>${esc(r.role)}</td><td><b>${esc(r.password)}</b></td></tr>`).join('')}
   </tbody></table></body></html>`);
