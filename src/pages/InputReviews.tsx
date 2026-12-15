@@ -21,6 +21,8 @@ export interface InputReview {
   status: 'PERLU_DIPERIKSA' | 'SUDAH_DIPERIKSA';
   checkedBy?: string;
   checkedAt?: string;
+  /** Ringkasan kolom yang diubah (lama → baru), dicatat server. */
+  details?: string;
 }
 
 const LINK: Record<string, string> = {
@@ -71,7 +73,7 @@ export default function InputReviews() {
     return all
       .filter((r) => r.status === tab)
       .filter((r) => officer === ALL || officerKey(r) === officer)
-      .filter((r) => !term || [r.target, r.by, r.menu].some((v) => String(v || '').toLowerCase().includes(term)))
+      .filter((r) => !term || [r.target, r.by, r.menu, r.details].some((v) => String(v || '').toLowerCase().includes(term)))
       .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   }, [all, tab, q, officer]);
 
@@ -214,6 +216,7 @@ export default function InputReviews() {
                 <TableCell className="text-xs">{r.menu}</TableCell>
                 <TableCell className="text-xs">
                   {LINK[r.key] ? <Link to={LINK[r.key]} className="text-emerald-700 dark:text-emerald-300 hover:underline">{r.target}</Link> : r.target}
+                  {r.details && <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 max-w-md">{r.details}</p>}
                 </TableCell>
                 <TableCell><StatusBadge status={r.action === 'Hapus' ? 'DITOLAK' : r.action === 'Tambah' ? 'DITERIMA' : 'DIAJUKAN'} label={r.action} /></TableCell>
                 <TableCell className="text-right pr-4 text-xs">

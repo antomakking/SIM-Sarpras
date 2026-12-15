@@ -21,7 +21,7 @@ import {
   TrendingDown, ChevronDown, ChevronUp, Layers, CheckCircle2, AlertTriangle, XCircle, 
   Filter, Sparkles, Wallet, Building2, Calendar, Handshake, 
   Share2, Lock, Unlock, Tag, 
-  MapPin, Settings2, RotateCcw, LayoutGrid, Check, History, Download
+  MapPin, Settings2, RotateCcw, LayoutGrid, Check, History, Download, FilePenLine
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -38,6 +38,8 @@ import {
 import { getCurrentUser } from '../store/auth';
 import PriceFillPanel from '../components/PriceFillPanel';
 import AssetHistoryModal from '../components/AssetHistoryModal';
+import EditHistoryModal from '../components/EditHistoryModal';
+import { canViewEditHistory } from '../store/editHistory';
 import { readSheetRows, mapAssetRows, nextAssetCode, downloadTemplate } from '../utils/excelImport';
 
 export default function Inventory() {
@@ -46,6 +48,8 @@ export default function Inventory() {
   const canEditAssets = can(role, 'assets.edit');
   const canReportDamage = can(role, 'maintenance.report');
   const canSetPrice = can(role, 'assets.price');
+  const canSeeEdits = canViewEditHistory(role);
+  const [editHistoryFor, setEditHistoryFor] = useState<any | null>(null);
   const [reportFor, setReportFor] = useState<{ assetId?: string } | null>(null);
   const navigate = useNavigate();
   const [assets, setAssets] = useLocalStorage<any[]>('iq-assets', initialAssets);
@@ -1060,6 +1064,9 @@ export default function Inventory() {
                             {canEditAssets && (<button onClick={() => openEditForm(asset)} className="p-1 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors" title="Edit Data">
                               <Pencil className="w-4 h-4" />
                             </button>)}
+                            {canSeeEdits && (<button onClick={() => setEditHistoryFor(asset)} className="p-1 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors" title="Riwayat Pengeditan (kapan, oleh siapa, apa yang diubah)">
+                              <FilePenLine className="w-4 h-4" />
+                            </button>)}
                             {canRemove(role, 'iq-assets') && (<button onClick={() => handleDelete(asset)} className="p-1 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors" title="Hapus Aset">
                               <Trash2 className="w-4 h-4" />
                             </button>)}
@@ -1097,6 +1104,16 @@ export default function Inventory() {
                                   >
                                     <History className="w-3.5 h-3.5 mr-1.5 text-amber-600" /> Riwayat & Rekam Jejak
                                   </Button>
+                                  {canSeeEdits && (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => setEditHistoryFor(asset)}
+                                      className="text-xs text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50"
+                                    >
+                                      <FilePenLine className="w-3.5 h-3.5 mr-1.5" /> Riwayat Pengeditan
+                                    </Button>
+                                  )}
                                   <Button 
                                     size="sm" 
                                     variant="outline" 
@@ -1998,6 +2015,15 @@ export default function Inventory() {
             </Button>
             <h3 className="text-xl font-bold mb-6 text-slate-800 dark:text-white border-b pb-4">
               {editingId ? 'Edit Data Inventaris' : 'Tambah Inventaris Baru'}
+              {editingId && canSeeEdits && (
+                <button
+                  type="button"
+                  onClick={() => setEditHistoryFor(assets.find((a: any) => a.id === editingId) || newAsset)}
+                  className="ml-3 align-middle inline-flex items-center gap-1 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:underline"
+                >
+                  <FilePenLine className="w-3.5 h-3.5" /> Lihat riwayat pengeditan
+                </button>
+              )}
             </h3>
             
             <form onSubmit={handleAddSubmit} className="space-y-4">
@@ -2561,6 +2587,7 @@ export default function Inventory() {
         />
       )}
       {reportFor && <ReportDamageModal presetAssetId={reportFor.assetId} onClose={() => setReportFor(null)} />}
+      {editHistoryFor && <EditHistoryModal storeKey="iq-assets" item={editHistoryFor} onClose={() => setEditHistoryFor(null)} />}
     </div>
   );
 }

@@ -33,8 +33,11 @@ import {
   Layers,
   CheckCircle2,
   AlertTriangle,
-  FolderOpen
+  FolderOpen,
+  FilePenLine
 } from 'lucide-react';
+import EditHistoryModal from '../components/EditHistoryModal';
+import { canViewEditHistory } from '../store/editHistory';
 
 const STANDARD_UNITS = [
   { value: 'rim', label: 'Rim (Kertas)' },
@@ -61,6 +64,8 @@ export default function Consumables() {
   const role = useCurrentRole();
   // Guru & staf hanya melihat stok; pencatatan BHP oleh pengelola
   const canEditBhp = can(role, 'consumables.edit');
+  const canSeeEdits = canViewEditHistory(role);
+  const [editHistoryFor, setEditHistoryFor] = useState<any | null>(null);
   const [consumables, setConsumables] = useLocalStorage('iq-consumables', initialConsumables);
   const [rooms] = useLocalStorage('iq-rooms', initialRooms);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -685,6 +690,13 @@ export default function Consumables() {
                           title="Edit Data"
                         >
                           <Pencil className="w-4 h-4" />
+                        </button>)}
+                        {canSeeEdits && (<button 
+                          onClick={() => setEditHistoryFor(item)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors" 
+                          title="Riwayat Pengeditan (kapan, oleh siapa, apa yang diubah)"
+                        >
+                          <FilePenLine className="w-4 h-4" />
                         </button>)}
                         {canRemove(role, 'iq-consumables') && (<button 
                           onClick={() => { setSelectedItem(item.id); setIsDeleteOpen(true); }}
@@ -1513,6 +1525,7 @@ export default function Consumables() {
           </div>
         </div>
       )}
+      {editHistoryFor && <EditHistoryModal storeKey="iq-consumables" item={editHistoryFor} onClose={() => setEditHistoryFor(null)} />}
     </div>
   );
 }
