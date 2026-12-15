@@ -10,6 +10,10 @@ import { DEFAULT_PASSWORD, buildSeedStores } from './seed';
 import { STORE_META } from '../src/store/keys';
 import { ALL_ROLES, ROLE, can, checkWrite, isRecorderRole, normalizeRole, type Permission } from '../src/store/permissions';
 import { diffCollections, itemLabel } from '../src/store/merge';
+import {
+  EDIT_HISTORY_KEYS, EDIT_HISTORY_MAX, EDIT_HISTORY_STORE, canViewEditHistory, diffItem, itemCodeOf, itemNameOf, summarizeChanges, visibleChanges,
+  type EditEntry,
+} from '../src/store/editHistory';
 import { SDM_OWNED_FIELDS, applyPegawai, linkInfo, suggestRole } from './sdm';
 import type { PegawaiLite } from './storage';
 import { DriveError, driveConfigured, drivePhoto, drivePing, driveTrash, driveUpload, isDriveId } from './drive';
@@ -237,7 +241,7 @@ export function createApp(storage: Storage) {
   /* ---------------------------------- Data ---------------------------------- */
 
   app.get('/api/data', requireAuth, h(async (req, res) => {
-    const wanted = typeof req.query.keys === 'string' ? req.query.keys.split(',') : Object.keys(STORE_META);
+    const wanted = (typeof req.query.keys === 'string' ? req.query.keys.split(',') : Object.keys(STORE_META)).filter((k) => k in STORE_META);
     const stores: Record<string, { value: unknown; version: number }> = await storage.getStores(wanted.filter((k) => k !== USERS_KEY));
     if (wanted.includes(USERS_KEY)) stores[USERS_KEY] = await readUsersStore();
     res.json({ stores, dataMode: (await storage.getMeta()).dataMode });
@@ -248,7 +252,7 @@ export function createApp(storage: Storage) {
   }));
 
   /** Catat perubahan oleh petugas pencatat aset ke daftar 'Perlu Diperiksa' (iq-reviews). */
-  async function recordInputReview(key: string, before: unknown, after: unknown, me: StoredUser) {
+  async function recordInputReview(key: string, before: unknown, after: unknown, me: StoredUser, details?: Map<string, string>) {
     const diff = diffCollections(before ?? [], after);
     if (!diff) return;
     const now = new Date().toISOString();
@@ -258,6 +262,7 @@ export function createApp(storage: Storage) {
       ...diff.removed.map((x) => ({ x, action: 'Hapus' })),
     ].slice(0, 100).map(({ x, action }) => ({
       id: crypto.randomUUID(),
+      ...(details?.get(String(x.id ?? '')) ? { details: details.get(String(x.id ?? '')) } : {}),
       key,
       menu: STORE_META[key as keyof typeof STORE_META]?.menu ?? key,
       itemId: String(x.id ?? ''),
@@ -273,6 +278,34 @@ export function createApp(storage: Storage) {
       const cur = (await storage.getStores(['iq-reviews']))['iq-reviews'];
       const list = Array.isArray(cur?.value) ? (cur!.value as unknown[]) : [];
       const res = await storage.putStore('iq-reviews', [...entries, ...list].slice(0, 2000), cur?.version, 'Sistem');
+      if (res.ok) return;
+    }
+  }
+
+  /** Hitung perubahan per kolom pada data barang yang disimpan. Item baru dicatat sebagai "Tambah". */
+  function buildEditEntries(key: string, before: unknown, after: unknown, me: StoredUser): EditEntry[] {
+    const diff = diffCollections(before ?? [], after);
+    if (!diff) return [];
+    const at = new Date().toISOString();
+    const base = (x: Record<string, any>) => ({
+      id: crypto.randomUUID(), key, itemId: String(x.id ?? ''), itemCode: itemCodeOf(x), itemName: itemNameOf(x),
+      at, by: me.name, byId: me.id, role: normalizeRole(me.role),
+    });
+    const out: EditEntry[] = [];
+    for (const x of diff.added.slice(0, 500)) out.push({ ...base(x), action: 'Tambah', changes: [] });
+    for (const u of diff.updated) {
+      const changes = diffItem(key, u.before, u.after);
+      if (changes.length) out.push({ ...base(u.after), action: 'Ubah', changes });
+    }
+    return out;
+  }
+
+  async function saveEditHistory(entries: EditEntry[]) {
+    if (!entries.length) return;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const cur = (await storage.getStores([EDIT_HISTORY_STORE]))[EDIT_HISTORY_STORE];
+      const list = Array.isArray(cur?.value) ? (cur!.value as EditEntry[]) : [];
+      const res = await storage.putStore(EDIT_HISTORY_STORE, [...entries, ...list].slice(0, EDIT_HISTORY_MAX), cur?.version, 'Sistem');
       if (res.ok) return;
     }
   }
@@ -374,10 +407,46 @@ export function createApp(storage: Storage) {
     const logs: NewLog[] = changes.slice(0, 50).map((c) => ({ ...actor(me), menu, ...c }));
     if (changes.length > 50) logs.push({ ...actor(me), menu, action: 'Ubah', target: menu, details: `… dan ${changes.length - 50} perubahan lain` });
     await storage.addLogs(logs);
+    let edits: EditEntry[] = [];
+    if (EDIT_HISTORY_KEYS.has(key)) {
+      try {
+        edits = buildEditEntries(key, ok.previous, value, me);
+        await saveEditHistory(edits);
+      } catch (err) {
+        console.error('[edit-history]', err);
+      }
+    }
     if (isRecorderRole(me.role) && RECORDER_REVIEW_KEYS.has(key)) {
-      await recordInputReview(key, ok.previous, value, me).catch((err) => console.error('[review]', err));
+      const details = new Map(edits.filter((e) => e.action === 'Ubah').map((e) => [e.itemId, summarizeChanges(e.changes)]));
+      await recordInputReview(key, ok.previous, value, me, details).catch((err) => console.error('[review]', err));
     }
     res.json({ version: ok.version });
+  }));
+
+  /* ---------------------------- Riwayat pengeditan ---------------------------- */
+
+  /** Riwayat pengeditan satu barang (Inventaris / BHP), terbaru dahulu. */
+  app.get('/api/edit-history', requireAuth, h(async (req, res) => {
+    const me = req.user!;
+    if (!canViewEditHistory(me.role)) return res.status(403).json({ error: 'Anda tidak memiliki akses ke riwayat pengeditan.' });
+    const key = String(req.query.key || '');
+    const itemId = String(req.query.itemId || '');
+    if (!EDIT_HISTORY_KEYS.has(key) || !itemId) return res.status(400).json({ error: 'Barang tidak dikenal.' });
+    const stores = await storage.getStores([EDIT_HISTORY_STORE, 'iq-reviews']);
+    const all = Array.isArray(stores[EDIT_HISTORY_STORE]?.value) ? (stores[EDIT_HISTORY_STORE].value as EditEntry[]) : [];
+    const entries = all
+      .filter((e) => e.key === key && e.itemId === itemId)
+      .map((e) => ({ ...e, changes: visibleChanges(e.changes || [], me.role) }))
+      .filter((e) => e.action === 'Tambah' || e.changes.length > 0)
+      .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    // Penginput awal dari catatan Verifikasi Input bila barang dibuat sebelum riwayat ini ada
+    let createdBy: { by: string; at: string } | null = null;
+    if (!entries.some((e) => e.action === 'Tambah')) {
+      const reviews = Array.isArray(stores['iq-reviews']?.value) ? (stores['iq-reviews'].value as any[]) : [];
+      const r = reviews.filter((x) => x.key === key && String(x.itemId) === itemId && x.action === 'Tambah').sort((a, b) => String(a.at).localeCompare(String(b.at)))[0];
+      if (r) createdBy = { by: String(r.by || ''), at: String(r.at || '') };
+    }
+    res.json({ entries, createdBy });
   }));
 
   /* ----------------------------------- Log ---------------------------------- */
