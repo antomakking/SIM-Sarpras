@@ -1,6 +1,6 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { NavLink, Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Box, Warehouse, QrCode, ClipboardList, Menu, X, LogOut, Search, Sun, Moon, CalendarClock, History, Users, Bell, AlertTriangle, CheckCircle, Wrench, BookOpen, ClipboardCheck, ShoppingCart, Trash2, Settings, KeyRound, CloudOff, Loader2, Cloud, AlertOctagon, FileBarChart, ShieldCheck, MessageSquarePlus } from 'lucide-react';
+import { LayoutDashboard, Box, Warehouse, QrCode, ClipboardList, Menu, X, LogOut, Search, Sun, Moon, CalendarClock, History, Users, Bell, AlertTriangle, CheckCircle, Wrench, BookOpen, ClipboardCheck, ShoppingCart, Trash2, Settings, KeyRound, CloudOff, Loader2, Cloud, AlertOctagon, FileBarChart, ShieldCheck, MessageSquarePlus, SprayCan } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -36,6 +36,7 @@ const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
     label: 'Layanan',
     links: [
       { name: 'Fasilitas dan Ruangan', to: '/facilities', icon: Warehouse },
+      { name: 'Kebersihan', to: '/kebersihan', icon: SprayCan },
       { name: 'Peminjaman', to: '/loans', icon: CalendarClock },
       { name: 'Pindai QR / Barcode', to: '/scanner', icon: QrCode },
       { name: 'Masukan & Usulan', to: '/feedback', icon: MessageSquarePlus },

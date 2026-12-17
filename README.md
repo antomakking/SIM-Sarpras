@@ -9,6 +9,7 @@ Sistem Informasi Manajemen Sarana & Prasarana sekolah yang mencakup **seluruh si
 | Pemanfaatan | **Peminjaman**, **Fasilitas dan Ruangan**, **Pindai QR** | Peminjaman barang/ruang, jadwal ruangan, pindai label. |
 | Pemeliharaan | **Pemeliharaan** | Tiket servis/perbaikan, jadwal servis berkala, biaya. |
 | Pengawasan | **Stok Opname**, **Laporan**, **Log Aktivitas** | Sensus fisik, KIR, Buku Inventaris, laporan PDF/Excel, jejak audit. |
+| Kebersihan | **Kebersihan** | Penilaian kebersihan berkala per area (kelas, ruang guru, pimpinan, toilet, masjid, area umum) oleh Waka Sarpras / Kepala Sekolah; indeks 0–100 umum dan per bagian di beranda. |
 | Penghapusan | **Penghapusan Aset** | Usulan → pemeriksaan tim → persetujuan Kepala Sekolah → Berita Acara; unit otomatis keluar dari inventaris. |
 
 ## Cara kerja

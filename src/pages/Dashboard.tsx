@@ -3,6 +3,7 @@ import { needsRoutineService, getServiceSchedule, isAirConditioner } from '../li
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can, normalizeRole, ROLE } from '../store/permissions';
 import RecorderInputMonitor from '../components/RecorderInputMonitor';
+import CleanlinessSummary from '../components/CleanlinessSummary';
 import React, { useState } from 'react';
 import { Card } from '../components/ui/card';
 import QuickActions from '../components/QuickActions';
@@ -363,6 +364,8 @@ export default function Dashboard() {
       </div>
       
       {showInputMonitor && <RecorderInputMonitor />}
+
+      <CleanlinessSummary />
 
       {/* ========================================================================= */}
       {/* PRIMARY DASHBOARD SUMMARY CARDS VIEW (Total Assets, Damaged Items, Pending Loans) */}

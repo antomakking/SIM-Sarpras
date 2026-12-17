@@ -30,8 +30,8 @@ export const ALL_ROLES: RoleName[] = [
 
 export const ROLE_DESCRIPTION: Record<RoleName, string> = {
   [ROLE.ADMIN]: 'Seluruh menu, kelola pengguna, pengaturan sistem, backup & restore.',
-  [ROLE.HEADMASTER]: 'Menyetujui pengadaan & penghapusan, mengesahkan berita acara stok opname, melihat semua laporan & log.',
-  [ROLE.WAKA]: 'Mengelola seluruh siklus aset: usulan pengadaan, penerimaan barang, inventaris, pemeliharaan, stok opname, penghapusan, peminjaman; memeriksa hasil input petugas pencatat aset.',
+  [ROLE.HEADMASTER]: 'Menyetujui pengadaan & penghapusan, mengesahkan berita acara stok opname, menilai kebersihan sekolah, melihat semua laporan & log.',
+  [ROLE.WAKA]: 'Mengelola seluruh siklus aset: usulan pengadaan, penerimaan barang, inventaris, pemeliharaan, stok opname, penghapusan, peminjaman; menilai kebersihan sekolah; memeriksa hasil input petugas pencatat aset.',
   [ROLE.BENDAHARA]: 'Verifikasi anggaran usulan pengadaan, mencatat pembelian & biaya servis, tim pemeriksa & hasil penjualan penghapusan.',
   [ROLE.LAB]: 'Mengelola aset & peminjaman di ruangan/lab yang menjadi tanggung jawabnya, perpustakaan, dan usulan kebutuhan.',
   [ROLE.STAFF]: 'Mengajukan peminjaman barang & ruangan, melapor kerusakan, dan mengusulkan kebutuhan barang.',
@@ -88,19 +88,22 @@ export type Permission =
   | 'disposal.approve'
   | 'disposal.proceeds'
   | 'feedback.submit'
-  | 'feedback.manage';
+  | 'feedback.manage'
+  | 'cleaning.inspect'
+  | 'cleaning.manage';
 
 const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
   [ROLE.ADMIN]: 'ALL',
   [ROLE.HEADMASTER]: [
     'logs.view', 'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report',
     'opname.approve', 'procurement.approve', 'disposal.approve', 'rooms.manage', 'feedback.submit', 'feedback.manage',
+    'cleaning.inspect', 'cleaning.manage',
   ],
   [ROLE.WAKA]: [
     'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
     'facilities.manage', 'rooms.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
     'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
-    'disposal.manage', 'disposal.verify', 'feedback.submit',
+    'disposal.manage', 'disposal.verify', 'feedback.submit', 'cleaning.inspect', 'cleaning.manage',
   ],
   [ROLE.BENDAHARA]: [
     'reports.view', 'assets.viewValue', 'assets.price', 'loans.request', 'maintenance.report', 'maintenance.cost',
@@ -144,6 +147,7 @@ const ROUTE_ACCESS: Record<string, Permission[] | 'ALL'> = {
   '/users': ['users.manage'],
   '/settings': ['settings.manage'],
   '/feedback': 'ALL',
+  '/kebersihan': 'ALL',
 };
 
 export function canAccessRoute(role: string | undefined, path: string): boolean {
@@ -260,6 +264,9 @@ export const WRITE_RULES: Record<string, WriteRule> = {
     update: (b, a) => (b.status === 'DIKIRIM' && a.status === 'DIBATALKAN' ? ['feedback.submit', 'feedback.manage'] : ['feedback.manage']),
     remove: ['feedback.manage'],
   },
+  // Kebersihan: area & jadwal dikelola Waka Sarpras / Kepala Sekolah; penilaian oleh pemeriksa
+  'iq-clean-areas': { add: ['cleaning.manage'], update: ['cleaning.manage'], remove: ['cleaning.manage'] },
+  'iq-clean-checks': { add: ['cleaning.inspect'], update: ['cleaning.inspect'], remove: ['cleaning.manage'] },
   'iq-signatory-settings': { add: ['settings.manage'], update: ['settings.manage'], remove: ['settings.manage'] },
 };
 
