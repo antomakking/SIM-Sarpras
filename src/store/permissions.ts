@@ -89,7 +89,7 @@ export type Permission =
   | 'disposal.proceeds'
   | 'feedback.submit'
   | 'feedback.manage'
-  | 'cleaning.inspect'
+  /** Kepsek & Waka Sarpras: menilai kebersihan di Aplikasi Kebersihan (SIM Sarpras menampilkan tautannya). */
   | 'cleaning.manage';
 
 const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
@@ -97,13 +97,13 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[] | 'ALL'> = {
   [ROLE.HEADMASTER]: [
     'logs.view', 'reports.view', 'assets.viewValue', 'loans.request', 'maintenance.report',
     'opname.approve', 'procurement.approve', 'disposal.approve', 'rooms.manage', 'feedback.submit', 'feedback.manage',
-    'cleaning.inspect', 'cleaning.manage',
+    'cleaning.manage',
   ],
   [ROLE.WAKA]: [
     'reports.view', 'review.input', 'assets.edit', 'assets.viewValue', 'consumables.edit',
     'facilities.manage', 'rooms.manage', 'books.manage', 'loans.request', 'loans.approve', 'maintenance.report',
     'maintenance.manage', 'opname.count', 'opname.manage', 'procurement.propose', 'procurement.receive',
-    'disposal.manage', 'disposal.verify', 'feedback.submit', 'cleaning.inspect', 'cleaning.manage',
+    'disposal.manage', 'disposal.verify', 'feedback.submit', 'cleaning.manage',
   ],
   [ROLE.BENDAHARA]: [
     'reports.view', 'assets.viewValue', 'assets.price', 'loans.request', 'maintenance.report', 'maintenance.cost',
@@ -265,8 +265,7 @@ export const WRITE_RULES: Record<string, WriteRule> = {
     remove: ['feedback.manage'],
   },
   // Kebersihan: area & jadwal dikelola Waka Sarpras / Kepala Sekolah; penilaian oleh pemeriksa
-  'iq-clean-areas': { add: ['cleaning.manage'], update: ['cleaning.manage'], remove: ['cleaning.manage'] },
-  'iq-clean-checks': { add: ['cleaning.inspect'], update: ['cleaning.inspect'], remove: ['cleaning.manage'] },
+  // iq-clean-areas & iq-clean-checks diisi dari Aplikasi Kebersihan (terpisah); di SIM Sarpras hanya dibaca.
   'iq-signatory-settings': { add: ['settings.manage'], update: ['settings.manage'], remove: ['settings.manage'] },
 };
 

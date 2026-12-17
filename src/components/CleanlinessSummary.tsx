@@ -5,7 +5,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useCurrentRole } from '../hooks/useCurrentRole';
 import { can } from '../store/permissions';
 import { cn } from '../lib/utils';
-import { computeIndex, periodStart, bandOf, fmtScore, type CleanArea, type CleanCheck } from '../lib/cleanliness';
+import { computeIndex, periodStart, bandOf, fmtScore, KEBERSIHAN_APP_URL, type CleanArea, type CleanCheck } from '../lib/cleanliness';
 
 /** Ringkasan indeks kebersihan (30 hari terakhir) untuk beranda SIM Sarpras. */
 export default function CleanlinessSummary() {
@@ -21,16 +21,16 @@ export default function CleanlinessSummary() {
   if (!stats.totalAreas) {
     if (!canManage) return null;
     return (
-      <button
-        type="button" onClick={() => navigate('/kebersihan')}
+      <a
+        href={KEBERSIHAN_APP_URL} target="_blank" rel="noopener"
         className="w-full text-left rounded-2xl border border-dashed border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 flex items-center gap-3"
       >
         <SprayCan className="w-5 h-5 text-emerald-600 shrink-0" />
         <span className="text-sm text-slate-700 dark:text-slate-200 flex-1">
-          <b>Kebersihan Sekolah</b> siap dipakai. Siapkan daftar area (kelas, ruang guru, toilet, dll.) untuk mulai menilai.
+          <b>Kebersihan Sekolah</b> siap dipakai. Buka Aplikasi Kebersihan dengan akun yang sama untuk menyiapkan daftar area dan mulai menilai.
         </span>
         <ChevronRight className="w-4 h-4 text-slate-400" />
-      </button>
+      </a>
     );
   }
 

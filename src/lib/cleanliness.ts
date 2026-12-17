@@ -11,6 +11,9 @@
  *   (setiap area berbobot sama). Area yang belum dinilai dalam periode tidak ikut dihitung.
  */
 import { localIsoDate } from './utils';
+
+/** Aplikasi Kebersihan (terpisah) tempat penilaian diisi. Datanya tersimpan bersama SIM Sarpras. */
+export const KEBERSIHAN_APP_URL = 'https://kebersihan.smk.iqis.sch.id';
 import { inferLocationType } from './locationTypes';
 
 export type SectionId = 'KELAS' | 'GURU' | 'PIMPINAN' | 'TOILET' | 'LAB' | 'IBADAH' | 'UMUM' | 'LAIN';

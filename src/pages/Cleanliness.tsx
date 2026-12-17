@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   SprayCan, ClipboardCheck, Plus, X, Search, CalendarClock, History, LayoutGrid, ListChecks, MapPin, Pencil, Trash2,
-  Download, AlertTriangle, CheckCircle2, Info, Building2,
+  Download, AlertTriangle, CheckCircle2, Info, Building2, ExternalLink,
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, Cell } from 'recharts';
 import { Button } from '../components/ui/button';
@@ -14,7 +14,7 @@ import { localIsoDate, cn } from '../lib/utils';
 import { useSdmDirectory } from '../lib/sdmDirectory';
 import {
   SECTIONS, SCALE, FREQUENCIES, PERIODS, sectionOf, sectionForRoom, frequencyOf, scoreOf, bandOf, fmtScore, periodStart,
-  computeIndex, weeklyTrend, newId,
+  computeIndex, weeklyTrend, newId, KEBERSIHAN_APP_URL,
   type CleanArea, type CleanCheck, type ItemScore, type PeriodId, type SectionId, type AreaStat,
 } from '../lib/cleanliness';
 
@@ -366,8 +366,10 @@ const QUICK_AREAS: { name: string; section: SectionId }[] = [
 export default function Cleanliness() {
   const role = useCurrentRole();
   const me = getCurrentUser();
-  const canInspect = can(role, 'cleaning.inspect');
-  const canManage = can(role, 'cleaning.manage');
+  // Penilaian dan pengaturan area dilakukan di Aplikasi Kebersihan (terpisah); SIM Sarpras hanya menampilkan hasilnya.
+  const isInspector = can(role, 'cleaning.manage');
+  const canInspect = false;
+  const canManage = false;
   const [areasRaw, setAreas] = useLocalStorage<CleanArea[]>('iq-clean-areas', []);
   const [checksRaw, setChecks] = useLocalStorage<CleanCheck[]>('iq-clean-checks', []);
   const [rooms] = useLocalStorage<any[]>('iq-rooms', []);
@@ -485,13 +487,18 @@ export default function Cleanliness() {
             <h1 className="hero-title"><span className="hero-accent">Kebersihan</span> Sekolah</h1>
             <p className="hero-desc">
               Pemantauan kebersihan ruang kelas, ruang guru, ruang pimpinan, toilet, masjid, dan area umum. Setiap area dinilai berkala oleh
-              pemeriksa, lalu dirangkum menjadi indeks 0–100 untuk sekolah dan setiap bagian.
+              pemeriksa di Aplikasi Kebersihan, lalu dirangkum menjadi indeks 0–100 untuk sekolah dan setiap bagian.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <Button variant="outline" className="hero-btn" onClick={exportExcel}><Download className="w-4 h-4 mr-1.5" />Unduh Excel</Button>
             {canInspect && activeAreas.length > 0 && (
               <Button className="hero-btn-primary" onClick={() => setInspect({})}><ClipboardCheck className="w-4 h-4 mr-1.5" />Nilai Kebersihan</Button>
+            )}
+            {isInspector && (
+              <a href={KEBERSIHAN_APP_URL} target="_blank" rel="noopener" className="hero-btn-primary inline-flex items-center justify-center h-10 px-4 rounded-xl text-sm font-semibold">
+                <ExternalLink className="w-4 h-4 mr-1.5" />Buka Aplikasi Kebersihan
+              </a>
             )}
           </div>
         </div>
@@ -515,7 +522,9 @@ export default function Cleanliness() {
           <p className="text-sm text-slate-500 max-w-md mx-auto">
             {canManage
               ? 'Mulai dengan mengambil daftar ruangan yang sudah ada, lalu tambahkan toilet, masjid, dan area umum.'
-              : 'Waka Sarpras atau Kepala Sekolah akan menyiapkan daftar area yang dinilai.'}
+              : isInspector
+                ? 'Daftar area dan penilaian diisi di Aplikasi Kebersihan dengan akun yang sama. Hasilnya otomatis tampil di sini.'
+                : 'Waka Sarpras atau Kepala Sekolah akan menyiapkan daftar area yang dinilai.'}
           </p>
           {canManage && (
             <div className="flex flex-wrap justify-center gap-2">
@@ -687,7 +696,7 @@ export default function Cleanliness() {
               )}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">Daftar area dan jadwal dikelola Waka Sarpras dan Kepala Sekolah.</p>
+            <p className="text-sm text-slate-500">Daftar area dan jadwal diatur Waka Sarpras dan Kepala Sekolah di Aplikasi Kebersihan.</p>
           )}
           {canManage && (
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
