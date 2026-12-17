@@ -9,6 +9,7 @@ Sistem Informasi Manajemen Sarana & Prasarana sekolah yang mencakup **seluruh si
 | Pemanfaatan | **Peminjaman**, **Fasilitas dan Ruangan**, **Pindai QR** | Peminjaman barang/ruang, jadwal ruangan, pindai label. |
 | Pemeliharaan | **Pemeliharaan** | Tiket servis/perbaikan, jadwal servis berkala, biaya. |
 | Pengawasan | **Stok Opname**, **Laporan**, **Log Aktivitas** | Sensus fisik, KIR, Buku Inventaris, laporan PDF/Excel, jejak audit. |
+| Kebersihan | **Kebersihan** | Menampilkan indeks kebersihan 0–100 (umum dan per bagian), riwayat penilaian, dan Excel. Penilaian diisi di Aplikasi Kebersihan terpisah (repo sim-kebersihan) dengan akun yang sama; datanya tersimpan di store `iq-clean-areas` dan `iq-clean-checks`. |
 | Penghapusan | **Penghapusan Aset** | Usulan → pemeriksaan tim → persetujuan Kepala Sekolah → Berita Acara; unit otomatis keluar dari inventaris. |
 
 ## Cara kerja
